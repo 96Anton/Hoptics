@@ -1,0 +1,47 @@
+// Hoptics offline support (service worker). Not used inside Claude, where service workers are blocked.
+// Only the app's own files are handled; nothing is sent anywhere.
+// - Files fetched with a fingerprint (all program files and models): kept under their fingerprint and served from the
+//   phone after the first download. A changed file has a new fingerprint, so an old copy can never be served for it.
+// - Files without one (the page, icons, fonts, videos): fresh from the network when online, the saved copy offline.
+const FILES = 'hoptics-files-v1', PAGES = 'hoptics-pages-v1';
+const SHELL = ['./', 'index.html', 'hot.js', 'manifest.webmanifest', 'icon.svg', 'logo.svg', 'icon-192.png', 'icon-512.png', 'demo-poster.jpg', 'demo.mp4',
+  'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2',
+  'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-600-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2', 'LICENSES.txt'];
+
+self.addEventListener('install', e => { e.waitUntil(caches.open(PAGES).then(c => c.addAll(SHELL)).catch(() => {})); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hoptics-') && k !== FILES && k !== PAGES).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+
+const base = u => u.split('#')[0].replace(/[?&]__sri=[^&]*$/, '');
+const keyFor = r => { const u = base(r.url); return u + (u.includes('?') ? '&' : '?') + '__sri=' + encodeURIComponent(r.integrity); }; // one entry per file version
+
+async function fingerprinted(req) {
+  const c = await caches.open(FILES), key = keyFor(req);
+  const hit = await c.match(key);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok && res.type === 'basic') {
+    const path = base(req.url);
+    for (const k of await c.keys()) if (base(k.url) === path && k.url !== key) c.delete(k); // drop older versions
+    await c.put(key, res.clone());
+  }
+  return res;
+}
+
+async function fresh(req) {
+  const c = await caches.open(PAGES);
+  try {
+    const res = await fetch(req);
+    if (res.ok && res.type === 'basic' && res.status === 200) c.put(req.mode === 'navigate' ? 'index.html' : req, res.clone());
+    return res;
+  } catch (err) {
+    const hit = await c.match(req.mode === 'navigate' ? 'index.html' : req, {ignoreSearch: true});
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin || r.headers.has('range')) return;
+  e.respondWith(r.integrity ? fingerprinted(r) : fresh(r));
+});

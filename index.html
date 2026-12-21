@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoptics Lab</title>
+<meta name="description" content="Film a jump or a lift, see the physics: flight time, landing force and flips, or bar speed, depth and bar path for every rep, drawn as a game HUD on your video. Free, no account, and your video never leaves your phone.">
+<meta name="theme-color" content="#080b14">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="Hoptics Lab – see the physics of your jumps and lifts">
+<meta property="og:description" content="Flight time, landing force, height, speed and flips from your own video, as a game HUD. Free, no account, on your phone only.">
+<meta property="og:image" content="icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="claude:search" content="A browser tool that analyses parkour and freerunning videos: it splits a video into clips, tracks the athlete through occlusions and flips, and measures flights, landings, contact forces, bar swings (grip force, centrifugal g), rotations per axis and limb speeds. Results appear as a neon game-HUD overlay with a timeline of phases, cards per move, charts, share card and progress tracking. Also known as a parkour line analyser or motion physics app.">
+<style>@font-face{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}@font-face{font-family:Barlow,sans-serif;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}@font-face{font-family:Barlow,sans-serif;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}@font-face{font-family:Barlow,sans-serif;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#10152a;--line:#232b4a;--ink:#e9f0ff;--mute:#9aa6c8;--cy:#3ef2ff;--mg:#ff3ea5;--li:#c4ff3e;--warn:#ffcf3e;--bad:#ff5c5c;--or:#ff9a3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hud{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-within{outline:2px solid var(--cy);outline-offset:2px}
+.go{background:var(--cy);color:#041018;border-color:var(--cy);font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:18px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+.small{font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.recalc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 10px;font-size:13px;color:var(--mut,#9aa)}
+.recalc input{width:74px;margin-left:4px}
+.recalc button{padding:6px 12px}
+.timeline .ev{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--c)}
+.timeline .ev b{position:absolute;top:2px;left:-7px;font-size:12px;line-height:1;color:var(--c);font-weight:700}
+.moments{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x proximity}
+.moment{flex:0 0 auto;width:104px;padding:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);border-top:3px solid var(--c);background:var(--panel);text-align:left;min-height:0;scroll-snap-align:start}
+.moment canvas{display:block;width:100%;height:auto;background:#000}
+.moment div{padding:5px 7px;font-size:12px;line-height:1.3}
+.moment b{display:block;color:var(--c);font-family:"Chakra Petch",sans-serif;font-size:13px}
+.summary{display:grid;gap:12px;margin-top:12px}
+.sgroup{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sgroup h3{font-size:15px;margin:0 0 8px;color:var(--cy);letter-spacing:.04em;text-transform:uppercase}
+.srow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow .v{font-family:"Chakra Petch",sans-serif;font-weight:700;text-align:right}
+.srow .c{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.trim{display:grid;gap:6px;margin:4px 0 8px}
+.strip{position:relative;height:54px;border-radius:8px;background:#0c1124;touch-action:none;cursor:pointer;user-select:none;margin:0 10px}
+.strip canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
+.strip .shade{position:absolute;top:0;bottom:0;background:rgba(5,7,14,.72)}.strip .shade.l{left:0;border-radius:8px 0 0 8px}.strip .shade.r{right:0;border-radius:0 8px 8px 0}
+.strip .ph{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none}
+.strip .hnd{position:absolute;top:-6px;bottom:-6px;width:22px;margin-left:-11px;display:grid;place-items:center;cursor:ew-resize;outline:none}
+.strip .hnd i{display:block;width:12px;height:100%;border-radius:6px;background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.strip .hnd.e i{background:var(--li);box-shadow:0 0 8px var(--li)}.strip .hnd:focus-visible i{outline:2px solid #fff;outline-offset:2px}
+.strip .sibs{position:absolute;inset:0;pointer-events:none}.strip .sib{position:absolute;top:4px;bottom:4px;min-height:0;padding:0;border:1px dashed #ffcf3e;background:rgba(255,207,62,.12);color:#ffcf3e;font:700 13px "Chakra Petch",sans-serif;border-radius:6px;pointer-events:auto}
+.strip .aband{position:absolute;left:0;right:0;bottom:2px;height:5px;margin:0}
+.trow{display:flex;gap:6px;flex-wrap:wrap}
+.aband{position:relative;height:5px;border-radius:3px;margin-top:3px}.aband b{position:absolute;top:0;bottom:0;background:var(--mg);border-radius:3px}
+.ai{line-height:1.5}.ai button,.aires button{min-height:34px;margin-left:6px;font-size:13px;padding:0 10px}
+.aires{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px}.aires p{margin:4px 0}
+.trow button{min-height:38px;padding:0 10px;font-size:14px}
+.hdr{flex-wrap:nowrap;align-items:flex-start}.hdr h2{flex:1;min-width:0}
+input[type=text],input:not([type]),textarea{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:#0a0f20;color:var(--ink);padding:8px 12px}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+.spotstage:has(#spotCv[width="10"]){display:none}
+.act .ghost{background:none}
+.viewbar{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;gap:4px;background:#121a38;border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;background:none;color:var(--mute);font-weight:600;border-radius:9px;padding:0 6px}
+.seg button[aria-checked=true]{background:var(--cy);color:#0b1020}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border-radius:999px;min-height:44px;padding:0 14px}
+.chips button[aria-pressed=true],.chips button[aria-checked=true]{border-color:var(--cy);color:var(--cy)}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0d1430,#080b14 70%)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding-block:14px}
+.logo{font-size:26px;font-weight:700;flex:none;display:flex;align-items:center}.logo b{color:var(--cy)}.logo .lab{font-style:normal;font-size:.42em;letter-spacing:.14em;color:var(--mute,#9aa6c8);border:1px solid currentColor;border-radius:4px;padding:1px 4px 0;margin-left:7px;align-self:center}.logo img{width:46px;height:46px;margin-right:6px}
+header .wrap{position:relative;padding-right:64px}
+.menubtn{position:absolute;top:18px;right:max(12px,env(safe-area-inset-right));width:44px;height:44px;min-height:0;padding:0;display:grid;place-content:center;gap:5px;background:transparent;border:1px solid transparent;border-radius:12px}
+.menubtn span{display:block;width:20px;height:2px;border-radius:2px;background:#9aa8cc;transition:transform .2s,opacity .2s}
+.menubtn:hover,.menubtn:focus-visible,.menubtn[aria-expanded=true]{border-color:var(--line);background:rgba(255,255,255,.03)}
+.menubtn[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}.menubtn[aria-expanded=true] span:nth-child(2){opacity:0}.menubtn[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.menu{position:absolute;top:66px;right:max(12px,env(safe-area-inset-right));z-index:50;min-width:220px;display:grid;padding:6px;border-radius:14px;background:#0d1222;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.menu.hidden{display:none}.menu button{background:transparent;border:0;text-align:left;justify-content:flex-start;padding:12px 14px;border-radius:10px;font-size:16px;color:#dbe3f7}
+.menu button:hover,.menu button:focus-visible{background:rgba(62,242,255,.08)}.menu button[aria-current=page]{color:var(--cy)}
+.menu button.hidden{display:none}
+@media(prefers-reduced-motion:reduce){.menubtn span{transition:none}}
+header .tag{color:var(--mute);font-size:14px}
+.modesw{display:flex;gap:3px;padding:3px;border-radius:12px;background:#0b1124;border:1px solid var(--line);flex:none}
+.modesw button{min-height:38px;border:0;border-radius:9px;background:none;color:var(--mute);font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:15px;padding:0 14px}
+.modesw button[aria-pressed=true]{background:var(--cy);color:#041018}
+@media(max-width:520px){header .tag{flex-basis:100%}.modesw button{padding:0 11px}}
+.mpick{position:fixed;inset:0;z-index:45;background:rgba(5,7,14,.97);display:grid;place-items:center;padding:16px;overflow:auto}.mpick.hidden{display:none}
+.viewbar .vsave{align-self:flex-start}.mpbox{max-width:720px;width:100%;display:grid;gap:14px;text-align:center}
+.mpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.mpgrid{grid-template-columns:1fr}}
+.mpgrid button{display:grid;gap:6px;justify-items:center;padding:20px 16px;min-height:0;border-radius:16px;background:var(--panel);text-align:center}
+.mpgrid button:hover,.mpgrid button:focus-visible{border-color:var(--cy)}
+.mpgrid svg{width:56px;height:56px;fill:none;stroke:var(--cy);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mpgrid b{font-family:"Chakra Petch",sans-serif;font-size:22px}.mpgrid span{font-size:14px;color:var(--mute)}
+.legal h3{font-family:"Chakra Petch",system-ui,sans-serif;font-size:18px;margin:0 0 6px}.legal p{margin:0 0 8px;line-height:1.5}.legal a{color:var(--cy)}
+</style>
+<header><div class="wrap"><div class="logo hud"><img src="logo.svg" alt="" width="46" height="46">HOP<b>TICS</b><i class="lab">LAB</i></div><div class="modesw" role="group" aria-label="What to analyse"><button type="button" data-mode="jump" aria-pressed="true">Jumps</button><button type="button" data-mode="lift" aria-pressed="false">Lifts</button></div><div class="tag" id="tagLine">See the physics of every jump: parkour, tricking, trampoline, climbing.</div>
+<button id="menuBtn" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+<nav id="menu" class="menu hidden" aria-label="Pages">
+<button data-go="load">Home</button>
+<button data-go="mode" id="menuMode">Switch to lifting</button>
+<button data-go="res" id="menuRes" class="hidden">Your last result</button>
+<button data-go="spotBtn">Measure a spot</button>
+<button data-go="battleBtn">Battles</button>
+<button data-go="howBtn">How it measures</button>
+<button data-go="exploreBtn">News &amp; research</button>
+<button data-go="dataBtn">Your data</button>
+<button data-go="legalBtn">Terms &amp; privacy</button>
+</nav></div></header>
+
+<style>
+#load .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:28px}
+@media(max-width:760px){#load .hero{display:flex;flex-direction:column;gap:0;padding-block:18px}#load .hero>div:first-child{display:contents}#load .hero>div:first-child>*{order:3}#load .hero>div:first-child>#ctaRow{order:2;margin-top:14px}#load .hero>div:first-child>.trust{order:2}#load .hero>div:first-child>h1{order:0;margin-bottom:14px}#load .hero>div:last-child{order:1}#load .steps3{margin:14px 0}}
+.demo{touch-action:pan-y;cursor:ew-resize;max-width:min(440px,calc(80vh * .5625));margin:0 auto}.demo video{aspect-ratio:9/16;object-fit:cover}
+#load .hero>div:last-child{max-width:440px;width:100%;margin:0 auto}
+@media(max-width:760px){.demo{max-width:min(100%,calc(52vh * .5625))}#load .hero>div:last-child .small{font-size:13px;margin:6px 0 0}}
+.demoscrub{width:100%;margin:2px 0 0;accent-color:var(--cy);height:44px}
+#load h1{font-size:clamp(32px,6vw,50px)}
+#load h1 em{font-style:normal;color:var(--cy)}
+.demo{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
+.demo video{display:block;width:100%}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.steps3 div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.steps3 b{display:block;font-family:"Chakra Petch",sans-serif;font-size:18px;color:var(--cy)}
+.steps3 span{font-size:14px;color:var(--mute)}
+label.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;cursor:pointer}
+details.guide{margin-top:14px;font-size:15px}
+details.guide summary{cursor:pointer;color:var(--cy)}
+.err{color:var(--bad);font-weight:600}
+.trust{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:14px;color:var(--mute)}
+.trust span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--li);box-shadow:0 0 6px var(--li);margin-right:7px;vertical-align:1px}
+.more{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.more button{background:none;border-color:transparent;color:var(--mute);font-size:15px;min-height:40px;padding:0 10px;display:inline-flex;align-items:center;gap:8px}
+.more button:hover{color:var(--cy);border-color:var(--line)}
+.more svg,.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+<main>
+<section id="load" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>See the physics of your <em>whole line</em></h1>
+      <div class="steps3">
+        <div><b>Film</b><span>Still camera, 60 fps or more. Several clips in one video is fine.</span></div>
+        <div><b>Upload</b><span>Pick the video. It never leaves your phone.</span></div>
+        <div><b>Analyse</b><span>See flights, landings, flips and forces on your video.</span></div>
+      </div>
+      <div class="row" id="ctaRow">
+        <label class="btn go" for="file">Choose a video</label>
+        <button id="sampleBtn">Try a sample clip</button>
+      </div>
+      <p class="trust"><span>Free</span><span>No account</span><span>Your video never leaves your phone</span></p>
+      <nav class="more" aria-label="More in Hoptics"><button id="spotBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15 15 3l6 6L9 21z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/></svg>Measure a spot</button><button id="battleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Battles</button><button id="howBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M7 9l5 3 5-3M12 12v8"/></svg>How it measures</button><button id="exploreBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v14H4z"/><path d="M15 8h5v9a2 2 0 0 1-2 2h-3"/><path d="M7 9h5M7 12h5M7 15h3"/></svg>News &amp; research</button><button id="dataBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your data</button></nav>
+      <input id="file" type="file" accept="video/*" class="hidden">
+      <p id="loadErr" class="err" role="alert"></p>
+      <details class="guide"><summary>How to film for the best numbers</summary>
+        <ul><li>Camera completely still (tripod, or held against something)</li><li>Side-on to the movement where you can; moves towards the camera are measured with less certainty</li><li>Camera at about hip height and roughly level; a camera on the floor looking up at a high drop measures heights about 20% short</li><li>Keep the whole body big in the picture: far-away athletes (small in frame) are tracked much worse in swings and flips</li><li>60 fps minimum; 120 fps or more for sharper landings and flips</li><li>Good light and clothes that contrast with the background</li></ul>
+      </details>
+    </div>
+    <div>
+      <div class="demo" id="demoBox"><video id="demoVid" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="A real parkour and climbing line analysed by Hoptics, with the overlay on the video"></video></div>
+      <input id="demoScrub" class="demoscrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Scrub through the demo">
+      <p class="small">A real 7-second line, analysed by Hoptics: up a wall, over the top and back down, filmed with a moving phone. Drag across the video to scrub.</p>
+    </div>
+  </div>
+  <div id="progressHome"></div>
+</section>
+
+<style>
+#prep{padding-block:28px;max-width:640px}
+.stages{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.stages li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.stages i{width:14px;height:14px;border-radius:50%;margin-top:5px;border:2px solid var(--line)}
+.stages li.run i{border-color:var(--cy);box-shadow:0 0 8px var(--cy)}
+.stages li.done i{background:var(--li);border-color:var(--li)}
+.stages li.skip{opacity:.5}
+.stages small{display:block;color:var(--mute);font-size:14px}
+.bar{height:12px;border-radius:6px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg));transition:width .2s}
+</style>
+<section id="prep" class="wrap hidden">
+  <h2>Preparing your video</h2>
+  <ul class="stages" id="stages"></ul>
+  <p class="small">Everything runs on this device. Keep this screen open.</p>
+  <p class="err" id="prepErr" role="alert"></p>
+  <button id="prepBack" class="hidden">Back</button>
+</section>
+
+<style>
+#clips{padding-block:18px}
+.cliplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:14px 0}
+.clipcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
+.clipcard.off{opacity:.5}
+.clipcard .cv{position:relative;border-radius:10px;overflow:hidden;background:#000}
+.clipcard canvas{display:block;width:100%;touch-action:manipulation;cursor:crosshair}
+.clipcard h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.clipcard label{display:flex;gap:8px;align-items:center;font-size:15px}
+.clipcard input[type=range]{width:100%;accent-color:var(--mg)}
+.status{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:6px;background:var(--mute)}
+.dot.ok{background:var(--li);box-shadow:0 0 6px var(--li)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.field{display:grid;gap:6px}
+.field label,.field .lbl{font-weight:600}
+.field input[type=number]{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:#0a0f20;padding:0 12px;width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);background:rgba(62,242,255,.1)}
+.body{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.hints{list-style:none;counter-reset:h;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.hints li{counter-increment:h;display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--mute)}
+.hints li::before{content:counter(h);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--cy);color:var(--cy);font:700 13px "Chakra Petch",sans-serif}
+.hints b{color:var(--ink)}
+details.adv{grid-column:1/-1}details.adv summary{cursor:pointer;color:var(--cy);font-weight:600;min-height:32px}details.adv[open] summary{margin-bottom:10px}
+details.adv .body{margin-top:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.hzd{margin:4px 0 8px}.hzd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--cy)}.hzd input{width:100%}.hzd button{min-height:44px;margin-top:4px}
+.howhero{padding:18px 16px;border-radius:18px;margin:10px 0 14px;background:radial-gradient(120% 120% at 0% 0%,rgba(62,242,255,.16),transparent 60%),radial-gradient(120% 120% at 100% 100%,rgba(255,62,165,.12),transparent 60%),#0d1222;border:1px solid rgba(62,242,255,.25)}
+.howk{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:22px;margin:0 0 6px;color:var(--cy);letter-spacing:.02em}.howl{margin:0 0 14px;line-height:1.45}
+.howstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.howstats div{background:rgba(8,11,20,.6);border-radius:12px;padding:10px 6px;text-align:center}.howstats b{display:block;font-family:"Chakra Petch",sans-serif;font-size:24px;color:#e9f0ff}.howstats span{font-size:12px;color:#9aa6c8}
+.howlist{display:grid;gap:10px}.howc{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:14px;border-radius:16px;background:#0d1222;border:1px solid #1c2440}
+.howi{display:flex;flex-direction:column;align-items:center;gap:4px}.howi svg{width:40px;height:40px;padding:8px;border-radius:12px;background:rgba(62,242,255,.1);stroke:var(--cy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.howi span{font-family:"Chakra Petch",sans-serif;font-size:12px;color:#8a94b4}
+.howc h3{margin:2px 0 4px;font-size:17px}.howc p{margin:0 0 8px;color:#c7d0ea;line-height:1.45;font-size:15px}.howt{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(196,255,62,.1);color:#c4ff3e;border:1px solid rgba(196,255,62,.25)}
+.exrand{margin:18px 0 4px;padding:14px;border-radius:18px;border:1px dashed rgba(255,62,165,.45);background:rgba(255,62,165,.05)}
+.exrc{background:#0b1020;min-height:150px}.extag{display:table;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#0a0d18;background:#ff3ea5;border-radius:999px;padding:2px 9px;margin-bottom:6px}
+.exdice{margin-top:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}.exdice svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.exdice svg circle{fill:currentColor;stroke:none}
+.exrc.spin{animation:exspin .35s ease}@keyframes exspin{0%{opacity:.2;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.exrc.spin{animation:none}}
+.exfeat{display:block;text-decoration:none;color:inherit;margin:12px 0 8px;padding:18px 16px;border-radius:18px;background:radial-gradient(120% 120% at 0% 0%,rgba(196,255,62,.14),transparent 60%),radial-gradient(120% 120% at 100% 100%,rgba(62,242,255,.12),transparent 60%),#0d1222;border:1px solid rgba(196,255,62,.35)}
+.exfeat h3{font-family:"Chakra Petch",sans-serif;font-size:24px;margin:8px 0 2px;color:#e9f0ff}.exfeat p{margin:6px 0;line-height:1.45;color:#c7d0ea}
+.exbadge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#c4ff3e;color:#0a0d18;font-weight:700;letter-spacing:.03em}
+.exs{display:block;font-size:13px;color:#8fa0c8}.exfeat .exs{margin:0}
+.exgo{display:inline-block;margin-top:6px;font-size:13px;color:var(--cy);white-space:nowrap}
+.exmini{gap:14px;flex-wrap:wrap;margin:0 0 8px}.exmini a{font-size:13px;color:#9aa8cc}
+.exh{font-family:"Chakra Petch",sans-serif;font-size:18px;margin:22px 0 10px;color:#e9f0ff}
+.exlist{display:grid;gap:10px}.exl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;padding:14px;border-radius:16px;background:#0d1222;border:1px solid #1c2440;text-decoration:none;color:inherit}
+.exl:hover,.exl:focus-visible,.exfeat:hover,.exfeat:focus-visible{border-color:rgba(62,242,255,.55)}.exl b{font-size:16px;color:#e9f0ff}.exl p{margin:6px 0 0;color:#c7d0ea;line-height:1.45;font-size:15px}
+.excreator{text-align:center;font-size:12px;color:#6f7ca3;margin:28px 0 8px}.excreator a{color:#8fa0c8}
+.linkbtn{background:none;border:0;padding:0;min-height:0;color:var(--cy);text-decoration:underline;font:inherit;cursor:pointer}
+@media(max-width:560px){.exl{grid-template-columns:1fr}.exl .exgo{justify-self:start}}
+.howproof{margin-top:14px}.howrow{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;padding:8px 0;border-top:1px solid #1c2440;font-size:14px}.howrow b{color:#e9f0ff;white-space:nowrap}
+</style>
+<section id="clips" class="wrap hidden">
+  <div class="row hdr" style="justify-content:space-between"><h2>Check the clips</h2><span class="small" id="clipsInfo"></span></div>
+  <ol class="hints"><li><span><b>Tap</b> the athlete if the wrong person is highlighted</span></li><li><span><b>Drag</b> the cyan and lime handles to trim; tap the strip to look</span></li><li><span><b>✂ Split</b> cuts at the white line</span></li></ol>
+  <div class="legend"><span style="--c:#3ef2ff">vertical lines</span><span style="--c:#ff3ea5">horizon</span><span style="--c:#c4ff3e">athlete</span></div>
+  <p class="small" style="margin:4px 0 0">The magenta horizon is found automatically. It only needs your help if it is clearly wrong.</p>
+  <div class="cliplist" id="clipList"></div>
+  <div class="panel">
+    <div class="body">
+      <div class="field"><label for="height">Your height in shoes (cm)</label><input id="height" type="number" inputmode="decimal" min="120" max="220" placeholder="e.g. 178"><span class="small">Sets the real-world scale. Remembered on this device.</span></div>
+      <div class="field"><label for="mass">Body mass (kg)</label><input id="mass" type="number" inputmode="decimal" min="25" max="200" placeholder="e.g. 72"><span class="small">Optional. Needed for forces in newtons and power in watts.</span></div>
+      <div class="field"><span class="lbl">Sport</span>
+        <div class="seg" role="group" aria-label="Sport" id="sportSeg"><button type="button" data-s="parkour" aria-pressed="true">Parkour</button><button type="button" data-s="tricking" aria-pressed="false">Tricking</button><button type="button" data-s="trampoline" aria-pressed="false">Trampoline</button><button type="button" data-s="climbing" aria-pressed="false">Climbing</button></div>
+        <span class="small" id="sportTxt"></span>
+      </div>
+      <details class="adv"><summary>Advanced: tracking model and speed</summary><div class="body">
+      <div class="field"><span class="lbl">Tracking</span>
+        <div class="seg" role="group" aria-label="Tracking model"><button type="button" id="modStd" aria-pressed="true">Standard</button><button type="button" id="modPre" aria-pressed="false">Precise</button></div>
+        <span class="small" id="modTxt">Fast, good for most clips.</span>
+      </div>
+      <div class="field"><span class="lbl">Speed</span>
+        <div class="seg" role="group" aria-label="Analysis speed"><button type="button" id="spFast" aria-pressed="false">Fast</button><button type="button" id="spBal" aria-pressed="true">Balanced</button><button type="button" id="spMax" aria-pressed="false">Max accuracy</button></div>
+        <span class="small" id="spTxt">Every frame around jumps, flips and landings; every 2nd frame while walking or standing.</span>
+      </div>
+      </div></details>
+    </div>
+    <p class="small" id="setupMsg" role="status"></p>
+    <div class="row"><button id="back1">Back</button><button class="go" id="analyseBtn" disabled>Analyse</button></div>
+  </div>
+</section>
+
+<style>
+#proc{padding-block:24px}
+#proc .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){#proc .cols{grid-template-columns:minmax(0,1fr)}}
+#pv{width:100%;max-height:70vh;object-fit:contain;display:block;border-radius:14px;border:1px solid var(--line);background:#000}
+.teaser{background:linear-gradient(100deg,rgba(62,242,255,.12),rgba(255,62,165,.06));border:1px solid var(--cy);border-radius:12px;padding:12px 14px;animation:tz .5s ease-out}
+.teaser .k{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.teaser .v{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:40px;line-height:1.05;color:var(--cy);text-shadow:0 0 14px rgba(62,242,255,.45)}.teaser .v small{font-size:16px;color:var(--ink);margin-left:6px;text-shadow:none}
+.teaser p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+@keyframes tz{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.tipbox{background:#0c1124;border:1px solid var(--line);border-left:3px solid var(--li);border-radius:10px;padding:14px;min-height:96px}
+.tipbox b{font-family:"Chakra Petch",sans-serif;color:var(--li);display:block;margin-bottom:4px}
+</style>
+<section id="proc" class="wrap hidden">
+  <div class="cols">
+    <div><canvas id="pv" aria-label="Live tracking preview"></canvas></div>
+    <div class="panel">
+      <h2 id="procTitle">Tracking</h2>
+      <div class="bar"><i id="procBar"></i></div>
+      <p id="procTxt" class="small" role="status">Starting…</p>
+      <div class="teaser hidden" id="teaser" aria-live="polite"></div>
+      <div class="tipbox" id="tipBox" aria-live="polite"></div>
+      <p class="small">Keep this screen open while it works.</p>
+      <button id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#res{padding-block:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-selected=true]{border-color:var(--cy);color:var(--cy);background:rgba(62,242,255,.1)}
+.rcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.rcols{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stage video{display:block;width:100%;max-height:72vh;object-fit:contain}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage.theater{position:fixed;inset:0;z-index:50;border-radius:0;border:0;display:flex;align-items:center}
+.stage.theater video{max-height:100vh;height:100%}
+#closeTheater{position:fixed;top:10px;right:10px;z-index:51}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.ctrl input[type=range]{flex:1 1 160px;accent-color:var(--cy)}
+.ctrl button{padding:0 12px}
+.ctrl button[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
+.timeline{position:relative;height:34px;margin-top:12px;border-radius:8px;overflow:hidden;background:#0c1124;border:1px solid var(--line);cursor:pointer;touch-action:pan-y}
+.timeline div{position:absolute;top:0;bottom:0}
+.timeline .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #fff}
+.tlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.tlegend .mk::before{content:none}
+.tlegend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.chip .k{font-size:13px;color:var(--mute)}
+.chip .v{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:24px}
+.chip .v small{font-size:13px;color:var(--mute);margin-left:3px}
+.moves{display:grid;gap:10px;margin-top:12px;max-height:72vh;overflow:auto;padding-right:4px}
+.move{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:12px;cursor:pointer;text-align:left;display:block;width:100%;min-height:0}
+.move[aria-current=true]{box-shadow:0 0 0 2px var(--cy)}
+.move h3{font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.move h3 span{font-family:Barlow,sans-serif;font-weight:500;font-size:13px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 12px;margin-top:8px}
+.kv div{font-size:13px;color:var(--mute)}
+.kv b{display:block;font-family:"Chakra Petch",sans-serif;font-size:18px;color:var(--ink)}
+.badge{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);margin-left:6px;white-space:nowrap}
+.switch{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-weight:600;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--cy)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.chart h3{font-size:16px;margin-bottom:6px}
+.chart canvas{width:100%;height:170px;display:block;touch-action:pan-y;cursor:crosshair}
+.warns{margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--warn);background:rgba(255,207,62,.07);border-radius:6px;font-size:15px}
+.warns p{margin:4px 0}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:860px){.foot{grid-template-columns:minmax(0,1fr)}}
+.foot h3{font-size:19px}
+.foot ul{margin:0;padding-left:18px}
+.hero2{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;background:linear-gradient(100deg,rgba(62,242,255,.10),rgba(255,62,165,.06) 60%,transparent);border:1px solid var(--line);border-left:4px solid var(--cy);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+.hero2:empty{display:none}
+.hero2 .big .k{font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.hero2 .big .v{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(40px,9vw,64px);line-height:1;color:var(--cy);text-shadow:0 0 18px rgba(62,242,255,.45)}
+.hero2 .big .v small{font-size:.38em;color:var(--ink);margin-left:6px;text-shadow:none}
+.hero2 .sub{display:flex;gap:22px;flex-wrap:wrap}
+.hero2 .sub div{font-size:13px;color:var(--mute)}.hero2 .sub b{display:block;font-family:"Chakra Petch",sans-serif;font-size:24px;color:var(--ink)}
+.hero2 .dlt{font-size:13px;color:var(--li)}
+.hero2 .samp{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}.hero2 .samp b{color:var(--ink)}.hero2 .samp label{min-height:44px;margin-left:auto}
+.hero2 .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+details.adjust{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.adjust summary{cursor:pointer;color:var(--cy);font-weight:600}
+details.adjust .recalc{margin:10px 0 2px}
+.note{margin-top:22px;font-size:14px;color:var(--mute);max-width:80ch}
+</style>
+<section id="res" class="wrap hidden">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="hero2" id="heroStat" aria-live="polite"></div>
+  <div class="rcols">
+    <div>
+      <div class="stage" id="resStage">
+        <video id="vid2" playsinline muted preload="auto"></video>
+        <canvas id="hud" aria-label="Video with physics overlay"></canvas>
+      </div>
+      <button id="closeTheater" class="hidden">Close</button>
+      <div class="viewbar">
+        <div class="seg" role="radiogroup" aria-label="What moves in the player">
+          <button role="radio" aria-checked="true" data-view="video">Video</button>
+          <button role="radio" aria-checked="false" data-view="skeleton">Skeleton</button>
+          <button role="radio" aria-checked="false" data-view="character">Hoptic</button>
+        </div>
+        <div class="chips hidden" id="skelChips" role="radiogroup" aria-label="Background">
+          <button role="radio" data-skel="frame" aria-checked="true">Video frame</button>
+          <button role="radio" data-skel="surfaces" aria-checked="false">Surfaces</button></div>
+        <button type="button" id="vidSave" class="vsave">⤓ Save video (video)</button>
+      </div>
+      <div class="ctrl">
+        <button id="playBtn">Play</button>
+        <button id="prevF" aria-label="Previous frame">◀</button>
+        <button id="nextF" aria-label="Next frame">▶</button>
+        <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position in clip">
+        <button data-rate="0.25" aria-pressed="true">¼×</button>
+        <button data-rate="1" aria-pressed="false">1×</button>
+        <button id="fsBtn">Full screen</button>
+      </div>
+      <div class="timeline" id="timeline" role="group" aria-label="Timeline with key moments; tap to jump"></div>
+      <div class="tlegend"><span class="mk" style="--c:#3ef2ff">▲ takeoff</span><span class="mk" style="--c:#c4ff3e">▼ landing</span><span class="mk" style="--c:#ff3ea5">◆ swing</span><span class="mk" style="--c:#ffcf3e">↻ flip</span><span class="mk" style="--c:#ff8a3e">⏸ hesitation</span><span class="mk" style="--c:#9aa6c8">▨ estimated</span></div>
+      <div class="moments" id="moments" role="group" aria-label="Key moments; tap to jump"></div>
+      <div class="aires hidden" id="aiRes" aria-live="polite"></div>
+    </div>
+    <div>
+      <div class="chips hidden" id="chips" aria-hidden="true"></div>
+      <div class="warns hidden" id="warnBox"></div>
+      <div class="summary" id="moves"></div>
+      <div class="icard fpcard" id="fpCard"><div class="ih"><h3>Your line fingerprint</h3></div><div class="fp"><canvas id="fpCv" width="360" height="360" aria-label="Line fingerprint: a picture unique to this line"></canvas><div><p class="small">Your line, grown as a flower. Time runs clockwise from the top. Outer petals are your speed, middle petals your height, inner petals the force through your body, coloured by phase. The seeds are every frame, stamens are landings (longer = harder), gold whorls are flips. No two lines grow the same flower.</p><div class="row"><button id="fpBtn">Save fingerprint</button></div><div class="beatbox"><div class="row"><button id="beatBtn" class="go">▶ Play your beat</button><button id="beatSave" class="hidden">Save beat</button><button id="beatVid">Add beat to video</button></div><p class="small" id="beatTxt">Your line as music, in time with the video: hard underground hip hop, turning into hard rock or metal when you land hard and move fast. Landings hit, the music muffles while you are in the air. Add it to the video to watch it first, then save it.</p></div></div></div></div>
+      <div class="insights" id="insights"></div>
+      <details class="adjust" id="adjustBox"><summary>Numbers look off? Adjust height, mass or sport</summary>
+  <form class="recalc" id="rcForm"><label>Height in shoes <input id="rcHeight" type="number" inputmode="decimal" min="120" max="220"> cm</label><label>Mass <input id="rcMass" type="number" inputmode="decimal" min="25" max="200" placeholder="optional"> kg</label><label>Sport <select id="rcSport"><option value="parkour">Parkour</option><option value="tricking">Tricking</option><option value="trampoline">Trampoline</option><option value="climbing">Climbing</option></select></label><button type="button" id="rcBtn">Recalculate</button><span class="small">Uses the saved tracking, so it takes about a second.</span></form>
+      </details>
+    </div>
+  </div>
+  <div class="panel hidden" id="routeBox">
+    <h3>Line map</h3>
+    <div><div id="routeSvg"></div><p class="small">Your line from the side: the path of your centre of mass. Cyan = in the air, lime = on the ground, magenta = swing. Tap a label to jump there.</p></div>
+  </div>
+
+  <label class="switch"><input type="checkbox" id="expert"> Expert view: charts and full data export</label>
+  <div id="expertBox" class="hidden">
+    <div class="charts">
+      <div class="chart"><h3>Speed (m/s)</h3><canvas id="cS" aria-label="Chart of speed over time"></canvas></div>
+      <div class="chart"><h3>Contact force (body weights)</h3><canvas id="cF" aria-label="Chart of contact force over time"></canvas></div>
+      <div class="chart"><h3>Rotation speed (°/s)</h3><canvas id="cR" aria-label="Chart of rotation speed over time"></canvas></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="csvBtn" class="hidden">Export all data (CSV)</button></div>
+  </div>
+
+  <div class="panel rate" id="rateBox">
+    <div class="row" style="justify-content:space-between"><h3>How useful was this result?</h3><span class="small" id="rateMsg" role="status">One tap. Saved on this phone only.</span></div>
+    <div class="stars" role="group" aria-label="Rate from 1 to 5"><button type="button" data-r="1" aria-label="1 of 5">1</button><button type="button" data-r="2" aria-label="2 of 5">2</button><button type="button" data-r="3" aria-label="3 of 5">3</button><button type="button" data-r="4" aria-label="4 of 5">4</button><button type="button" data-r="5" aria-label="5 of 5">5</button></div>
+    <div class="why hidden" id="rateWhy" role="group" aria-label="What mattered most? Optional"><span class="small">What mattered most? (optional)</span><button type="button" data-w="Numbers look wrong">Numbers look wrong</button><button type="button" data-w="Hard to understand">Hard to understand</button><button type="button" data-w="Too slow">Too slow</button><button type="button" data-w="Missing something">Missing something</button><button type="button" data-w="Loved the numbers">Loved the numbers</button><button type="button" data-w="Fun to share">Fun to share</button></div>
+  </div>
+  <div class="foot">
+    <div class="panel">
+      <h3>Share</h3>
+      <p class="small">A card for the selected move, or a slow-motion clip of it with the overlay. Both carry the Hoptics mark.</p>
+      <div class="row"><button id="resBattle" class="go">Challenge a friend with this</button><button id="cardBtn">Save share card</button><button id="clipBtn">Save slow-mo clip</button></div>
+      <p class="small" id="shareMsg" role="status"></p>
+    </div>
+    <div class="panel">
+      <h3>For your next attempt</h3>
+      <ul id="tips"></ul>
+    </div>
+    <div class="panel">
+      <h3>Try again</h3>
+      <p class="small">Film the line again and Hoptics compares the key numbers with this one.</p>
+      <button class="go" id="againCmp">Try again and compare</button>
+      <button id="againNew">Analyse a different video</button>
+    </div>
+  </div>
+  <div id="progressRes"></div>
+  <p class="note">How it works: each clip is tracked frame by frame and cleaned of glitches. When the athlete is hidden, Hoptics predicts where they are, searches the whole frame and checks clothing colours, then tracks backwards to fill the gap; frames it could not see are filled with physics and marked as estimated. Depth comes from the 3D pose and body size, the vertical from scene lines, and both are checked against gravity in every flight. Forces come from how the centre of mass accelerates. Treat all numbers as estimates.</p>
+</section>
+
+<style>
+.rate{margin-top:20px}.rate h3{font-size:19px}
+.stars{display:flex;gap:8px;flex-wrap:wrap}.stars button{width:52px;font:700 18px "Chakra Petch",sans-serif}
+.stars button[aria-pressed=true]{background:var(--cy);color:#041018;border-color:var(--cy)}
+.why{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.why .small{flex:1 1 100%}.why button{min-height:38px;font-size:14px;border-radius:99px}
+.why button[aria-pressed=true]{border-color:var(--li);color:var(--li)}
+.prog{margin-top:26px;display:grid;gap:14px}
+.prog h2{font-size:24px}
+.pb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pb div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.pb b{display:block;font-family:"Chakra Petch",sans-serif;font-size:22px}
+.ach{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.ach div{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.ach div.got{border-color:var(--li)}
+.ach i{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);margin-top:2px}
+.ach .got i{background:var(--li);border-color:var(--li);box-shadow:0 0 8px var(--li)}
+.ach span{font-size:14px;color:var(--mute)}
+.ach strong{display:block}
+.bstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.bstats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.bstats b{display:block;font-family:"Chakra Petch",sans-serif;font-size:24px;color:var(--ink)}.bstats span{font-size:12px;color:var(--mute)}.bstats .fire b{color:var(--or)}
+.bname{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.bname input{width:130px;min-height:36px}
+.bseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bseg button{display:grid;gap:2px;padding:8px 6px;min-height:58px;text-align:center}.bseg b{font-family:"Chakra Petch",sans-serif;font-size:16px}.bseg span{font-size:11px;color:var(--mute)}
+.bseg button[aria-checked=true]{border-color:var(--mg);background:rgba(255,62,165,.1)}
+.btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.btile{display:grid;gap:2px;text-align:left;padding:10px 12px;min-height:76px;border-radius:14px;position:relative}
+.btile small{font-size:12px;color:var(--mute)}.btile b{font-family:"Chakra Petch",sans-serif;font-size:22px;color:var(--ink)}.btile i{font-style:normal;font-size:12px;color:var(--mute)}
+.btile[aria-pressed=true]{border-color:var(--cy);background:rgba(62,242,255,.09);box-shadow:0 0 0 1px var(--cy) inset}.btile .bnew{position:absolute;top:8px;right:8px;font-size:10px;background:var(--li);color:#0a0d18;border-radius:999px;padding:1px 6px}
+.bsend .go{flex:1}
+.bincoming{margin:0 0 14px;padding:16px;border-radius:18px;border:1px solid var(--mg);background:radial-gradient(120% 120% at 0 0,rgba(255,62,165,.18),transparent 60%),#0d1222}
+.bincoming h3{font-family:"Chakra Petch",sans-serif;font-size:22px;margin:4px 0}.bincoming .row{margin-top:10px}
+.vs{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#0d1222}.vs.win{border-color:var(--li)}.vs.lose{border-color:rgba(255,92,92,.6)}.vs.live{border-color:rgba(62,242,255,.5)}
+.vshead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.vshead b{font-size:15px}.chip{font-size:11px;border-radius:999px;padding:2px 9px;background:#1c2440;color:var(--ink);white-space:nowrap}
+.chip.win{background:var(--li);color:#0a0d18}.chip.lose{background:var(--bad);color:#0a0d18}.chip.live{background:var(--cy);color:#0a0d18}.chip.crew{background:var(--mg);color:#0a0d18}
+.vsrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0}.vsrow .me{text-align:left}.vsrow .them{text-align:right}.vsrow small{display:block;font-size:11px;color:var(--mute)}
+.vsrow strong{font-family:"Chakra Petch",sans-serif;font-size:20px}.vsrow .lead{color:var(--li)}.vsrow em{font-style:normal;font-family:"Chakra Petch",sans-serif;font-size:12px;color:var(--mg)}
+.vsbar{height:6px;border-radius:6px;background:#1c2440;overflow:hidden;margin:4px 0 2px}.vsbar span{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mg))}
+.vsmetric{font-size:12px;color:var(--mute);text-align:center}.vsnote{font-size:13px;color:var(--mute);margin:6px 0 0}
+.vs .row{margin-top:8px;gap:6px}.vs .row button{min-height:40px;font-size:14px}
+.board{display:grid;gap:4px;margin:4px 0}.board div{display:grid;grid-template-columns:26px 1fr auto;gap:8px;padding:6px 8px;border-radius:10px;background:#111830}.board .me{background:rgba(62,242,255,.12)}.board b{font-family:"Chakra Petch",sans-serif}
+.rival{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:#0d1222}
+.rival .rec{font-family:"Chakra Petch",sans-serif;font-size:22px}.rival .rec .w{color:var(--li)}.rival .rec .l{color:var(--bad)}.rival small{display:block;color:var(--mute);font-size:12px}.rival button{min-height:38px}
+.bstreak{font-size:13px;color:var(--or);font-weight:600}
+.bbadges{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:24px}.badge{min-width:0;overflow:hidden;text-align:center;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:#0d1222;opacity:.45}
+.badge.on{opacity:1;border-color:rgba(255,207,62,.6);background:radial-gradient(100% 100% at 50% 0,rgba(255,207,62,.15),transparent 70%),#0d1222}.badge svg{width:34px;height:34px}.badge b{display:block;font-size:13px;margin-top:4px}.badge small{display:block;font-size:11px;color:var(--mute);line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.winfx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(5,7,14,.82);padding:20px}.winfx.hidden{display:none}#winConf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wincard{position:relative;max-width:420px;width:100%;text-align:center;padding:24px 18px;border-radius:22px;border:1px solid var(--li);background:radial-gradient(120% 90% at 50% 0,rgba(196,255,62,.2),transparent 60%),#0d1222;animation:winpop .45s cubic-bezier(.2,1.4,.4,1)}
+.winkick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--li)}.wincard h2{font-family:"Chakra Petch",sans-serif;font-size:40px;margin:4px 0 8px;line-height:1}.wincard p{color:#c7d0ea;margin:6px 0}
+@keyframes winpop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.wincard{animation:none}}
+.chal #weekList div{padding:10px 12px;border-radius:10px;background:rgba(62,242,255,.07);border:1px solid var(--cy);margin-bottom:8px}
+.chal #weekList div.done{border-color:var(--li);background:rgba(196,255,62,.08)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:#10152a;border:1px solid var(--li);color:var(--ink);border-radius:12px;padding:12px 18px;font-family:"Chakra Petch",sans-serif;font-weight:600;box-shadow:0 0 24px rgba(196,255,62,.35);max-width:90vw}
+</style>
+<div class="toast hidden" id="toast" role="status"></div>
+<div id="vidPrev" class="mpick hidden" role="dialog" aria-modal="true" aria-labelledby="vpH"><div class="mpbox"><h2 id="vpH" class="hud">Your video</h2><video id="vpVid" controls playsinline style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video><p class="small" id="vpTxt" role="status" style="margin:0"></p><div class="row" style="justify-content:center"><button class="go" id="vpSave">⤓ Download</button><button id="vpShare" class="hidden">Share</button><button id="vpClose">Close</button></div></div></div>
+<div id="modePick" class="mpick hidden" role="dialog" aria-modal="true" aria-labelledby="mpH"><div class="mpbox"><div class="logo hud" style="justify-content:center"><img src="logo.svg" alt="" width="46" height="46">HOP<b>TICS</b><i class="lab">LAB</i></div><h2 id="mpH">What do you want to analyse?</h2>
+<div class="mpgrid"><button type="button" data-pick="jump"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="26" cy="8" r="3.5"/><path d="M25 13l-4 11 8 5-3 11M21 24l-9 3M25 15l9 4 4-6M6 42c8-14 22-20 36-16"/></svg><b>Jumps &amp; climbing</b><span>Parkour, tricking, trampoline and climbing: flights, landings, flips and forces.</span></button>
+<button type="button" data-pick="lift"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14h40M8 9v10M40 9v10M12 11v6M36 11v6"/><circle cx="24" cy="8" r="3.2"/><path d="M24 12v13M17 14l7 6 7-6M24 25l-7 7 3 10M24 25l7 7-3 10"/></svg><b>Lifting</b><span>Squat, bench press, deadlift, snatch and clean &amp; jerk: bar speed, depth, bar path, left vs right.</span></button></div>
+<p class="small">Both are in the app. Switch any time at the top of the page.</p></div></div>
+
+<style>
+#lock{position:fixed;inset:0;z-index:50;background:rgba(5,7,14,.97);display:grid;place-items:center;padding:20px}#lock.hidden{display:none}#lock .panel{max-width:420px}
+#pin1,#pinIn{width:170px}
+.insights{display:grid;gap:12px;margin-top:12px}
+.icard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.icard .ih{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.icard h3{margin:0;font-family:"Chakra Petch",sans-serif;font-size:18px}
+.icard .ih b{font-family:"Chakra Petch",sans-serif;font-size:26px}.icard .ih b small{font-size:13px;color:var(--mute);margin-left:2px}
+.sbar{height:6px;border-radius:3px;background:#1a2140;margin:6px 0 8px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:3px}
+.rstrip{position:relative;height:16px;border-radius:4px;background:#1a2140;margin-top:8px;overflow:hidden}.rstrip i{position:absolute;top:0;bottom:0;border-right:2px solid var(--panel)}
+.cbar{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px}.cbar i{display:block;height:100%}
+.tscroll{overflow-x:auto;margin-top:8px}.ttab{width:100%;border-collapse:collapse;font-size:14px}.ttab th,.ttab td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.ttab th{color:var(--mute);font-weight:600}
+#routeBox{margin-top:16px}.routecols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.routecols{grid-template-columns:minmax(0,1fr)}}
+#routeSvg svg{width:100%;height:auto;background:#0c1124;border-radius:10px;border:1px solid var(--line)}
+#routeSvg .gl{stroke:#1f2748;stroke-width:1}#routeSvg .gt{fill:#56607e;font:11px Barlow,sans-serif}
+#routeSvg .ml{fill:#3ef2ff;font:700 13px "Chakra Petch",sans-serif}#routeSvg .ms{fill:#e9f0ff;font:12px Barlow,sans-serif}#routeSvg .mk{cursor:pointer}
+.fpcard{margin-bottom:12px}.beatbox{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.fpcard .fp{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:12px;align-items:start;margin-top:8px}@media(max-width:420px){.fpcard .fp{grid-template-columns:minmax(0,1fr)}}
+.fp canvas{width:100%;max-width:360px;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:8px}
+.spotstage{margin:12px 0;max-width:900px}.spotstage canvas{max-width:100%;max-height:75vh;width:auto;height:auto;border-radius:12px;border:1px solid var(--line);background:#000;touch-action:none;cursor:crosshair;display:block}
+.spot{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.spot img{width:120px;border-radius:8px;border:1px solid var(--line)}
+#battle .panel{margin-top:14px}#bCode,#bIn{width:100%;background:#0c1124;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:14px ui-monospace,monospace}
+#weekList div{padding:4px 0}#weekList .done{color:var(--li)}
+</style>
+<section id="lift" class="wrap hidden"><p class="small">Loading lifting…</p></section>
+
+<section id="spot" class="wrap hidden">
+  <div class="row hdr" style="justify-content:space-between"><h2>Measure a spot</h2><button id="spotBack">Back</button></div>
+  <p class="small">A photo or video of the spot with you (or a friend) standing upright in it, close to what you want to measure. Hoptics finds the person and uses your height as the ruler; then tap two points to measure a gap, a wall or a rail. Everything stays on this device.</p>
+  <div class="row"><label class="btn go" for="spotFile">Choose a photo or video</label></div>
+  <input id="spotFile" type="file" accept="image/*,video/*" class="hidden">
+  <div class="row hidden" id="spotTimeRow"><input id="spotTime" type="range" min="0" max="1" step="0.01" value="0" aria-label="Frame of the video" style="flex:1"><button id="spotUse">Use this frame</button></div>
+  <div class="spotstage"><canvas id="spotCv" width="10" height="10" aria-label="The spot; tap two points to measure"></canvas></div>
+  <p id="spotMsg" class="small" role="status"></p>
+  <div id="spotTools" class="hidden">
+    <div class="row"><button id="spotRef">Set the ruler by hand</button><button id="spotUndo">Remove last</button></div>
+    <div class="row hidden" id="spotRefRow"><label>Length <input id="spotRefLen" type="number" inputmode="decimal" min="1" style="width:110px"> cm</label><button id="spotRefOk">Set ruler</button></div>
+    <div class="summary" id="spotList"></div>
+    <div class="row"><input id="spotName" placeholder="Name this spot, e.g. Library rail" aria-label="Spot name" style="flex:1;min-width:180px"><button id="spotSave" class="go" disabled>Save spot</button></div>
+    <p class="small">Only things at about the same distance from the camera as the person measure right: nearer things look bigger, farther things smaller. A level camera at hip height helps.</p>
+  </div>
+  <h3 class="hud" style="margin-top:22px">Your spot book</h3>
+  <div id="spotBook"></div>
+</section>
+
+<section id="how" class="wrap hidden">
+  <div class="row hdr" style="justify-content:space-between"><h2>How Hoptics measures</h2><button id="howBack">Back</button></div>
+  <div class="howhero"><p class="howk">A sports lab in one phone video</p><p class="howl">From a single clip, Hoptics rebuilds your body in 3D, frame by frame, and lets the laws of physics do the measuring.</p>
+    <div class="howstats"><div><b>33</b><span>body points per frame</span></div><div><b>14</b><span>body segments weighed</span></div><div><b>60+</b><span>frames per second</span></div></div></div>
+  <div class="howlist"><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M8 10h8M12 13l-3 7M12 13l3 7"/></svg><span>01</span></div><div><h3>Your body, as 33 points</h3><p>Every frame of your video goes through Google's BlazePose model, a pose AI that finds 33 points on your body, in 3D, many times a second.</p><span class="howt">33 body points · 3D · every frame</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 8-8"/><path d="M12 8v4l3 2"/><path d="M4 4v4h4"/></svg><span>02</span></div><div><h3>Never loses you for long</h3><p>Hoptics zooms in around you for detail. If you disappear behind a wall, Hoptics looks for the thing that moves most near where it last saw you, and finds you again. A path search then rules out teleporting, impossible spins and swapped left and right.</p><span class="howt">motion search · Viterbi path</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V8M18 20V8M3 8l9-5 9 5"/></svg><span>03</span></div><div><h3>The room becomes a ruler</h3><p>Upright lines in the scene (posts, door frames, wall edges) tell Hoptics how the camera is tilted. Your height turns pixels into metres, and your body's size in the picture tells how far away you are.</p><span class="howt">horizon from scene lines · your height as scale</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4-12 14-12 18 0"/><circle cx="12" cy="6" r="1.5"/></svg><span>04</span></div><div><h3>Gravity does the measuring</h3><p>In the air only gravity acts, so every jump follows a perfect arc. Hoptics fits that arc and reads off your takeoff speed, angle, height and distance, all from the flight time. The same arc checks the result: it must fall at 9.8 m/s².</p><span class="howt">ballistic fit · gravity check</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14"/><path d="M8 19l2-6 4 2 2-7"/></svg><span>05</span></div><div><h3>Touchdown to the frame</h3><p>A foot that stands still in the picture is touching something. Touchdown is the first frame your foot reaches the level it then stands at. Takeoff and landing are timed frame by frame, down to a 60th of a second.</p><span class="howt">contact from stillness · frame-by-frame timing</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10"/><path d="M7 9l5 5 5-5"/><path d="M4 20h16"/></svg><span>06</span></div><div><h3>Landing force, from momentum</h3><p>How fast you stop tells how hard you land. Your centre of mass is built from 14 body segments with their real share of your weight (the de Leva model used in sports labs), and the force is shown in body weights.</p><span class="howt">14 body segments · body weights (BW)</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5"/><path d="M4 4v5h5"/></svg><span>07</span></div><div><h3>Flips, twists and swings</h3><p>Hoptics follows how your whole body turns in 3D: flip and twist speed, how tight your tuck is, and how many full turns you made. Flips are hard for any pose AI, so Hoptics takes a second look at them with a bigger, more precise model, even turning the picture upside down. That second look has a time limit, so it never holds up your analysis. On a bar it measures the swing's radius and the force on your grip.</p><span class="howt">rotation in 3D · precise second look · grip force</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span>08</span></div><div><h3>A body that makes sense</h3><p>A body cannot fold through itself. Shoulders on the hips, a head on the hips, legs on the shoulders or a stretched shin are thrown out. Legs that leave the picture carry on from the hips, knees slightly bent, only for as long as they are out: the moment they are back in the picture, the real legs return, even when the phone has followed you far across the room.</p><span class="howt">impossible poses blocked · legs predicted</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg><span>09</span></div><div><h3>Flow, rhythm and silent landings</h3><p>How smooth you move, where you hesitate, the beat of your steps, and how quietly you land, from the sound of the clip. A video AI also names the kind of move you did.</p><span class="howt">flow score · landing sound · MoViNet</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12l3 3 5-6"/></svg><span>10</span></div><div><h3>Every number grades itself</h3><p>Each move carries a confidence level and the reasons behind it: how much was hidden, whether the flight fell at real gravity, whether the pose was steady, and whether the move ran towards the camera.</p><span class="howt">confidence on every move</span></div></article></div>
+  <div class="panel howproof"><h3 class="hud" style="font-size:18px">Tested against a tape measure</h3>
+    <p class="small">Calibration jumps filmed and measured by hand, then analysed in the app:</p>
+    <div class="howrow"><span>Standing drop</span><span>measured <b>2.50 m</b></span><span>Hoptics <b>2.49 m</b></span></div>
+    <div class="howrow"><span>Drop from a wall</span><span>measured <b>1.40 m</b></span><span>Hoptics <b>1.44 m</b></span></div>
+    <div class="howrow"><span>Backflip on flat ground</span><span>measured <b>0 m</b></span><span>Hoptics <b>within 4 cm</b></span></div></div>
+  <div class="panel"><h3 class="hud" style="font-size:18px">What makes Hoptics different</h3><p class="small">Most analysis apps hand you a table of numbers. Hoptics hands you a clip worth posting: your own video with a game-style HUD of your speed, height and landing force, ready to share. Under the look is real physics, checked against a tape measure, and every number tells you how sure it is.</p></div>
+  <div class="howhero" id="howLift" style="margin-top:20px"><p class="howk">Lifting</p><p class="howl">For squat, bench press, deadlift, snatch and clean &amp; jerk, Hoptics follows the bar itself, and your body around it.</p></div>
+  <div class="howlist"><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg><span>L1</span></div><div><h3>It follows the bar, tied to you</h3><p>Hoptics finds the end of the bar (from the side, the middle of the round plate) and follows it frame by frame. Once the bar is on your back or in your hands, it is tied to you: it cannot wander off to a banner, a rack or another person. Only the lifter under the bar is measured, not spotters or judges. Black plates and a bare silver bar work too: Hoptics then follows the plate's outline, the shiny end of the bar, or the bar itself just outside your hands. Your hands help as two more points on the bar, but only when the bar is seen right beside them, so a misread hand or black gloves are never trusted. When your hands clearly leave the bar and it stands still in the rack, the set is over and the bar is no longer tied to you.</p><span class="howt">bar tracking · locked to the lifter</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span>L2</span></div><div><h3>Only real reps count</h3><p>A rep counts only when the bar goes all the way down and back up, compared with your deepest movement in the clip. Walking out, breathing and small wobbles while you pause at the bottom are ignored, and in a squat your hips must go down with the bar. You can also tell Hoptics how many reps you did.</p><span class="howt">full reps only · optional rep count</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8l-3 3 3 3M15 8l3 3-3 3"/></svg><span>L3</span></div><div><h3>A moving phone is taken out</h3><p>Filmed by hand? Points on the background show how the phone moved and zoomed, and that is taken away, so camera shake is not counted as bar movement.</p><span class="howt">camera shake removed</span></div></article>
+  <article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 9v6M20 9v6"/></svg><span>L4</span></div><div><h3>The plate is the ruler</h3><p>Full-size plates are 45 cm across, coloured or black, so the plate itself turns pixels into centimetres. From the front, the bar helps find them: on a standard bar the plates sit 1.31 m apart, so Hoptics looks for two equal plates at that spacing, even when your clip starts with the bar already on your back. Your height checks it. With smaller plates or an empty bar, your height sets the scale.</p><span class="howt">45 cm plates · checked by your height</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 17c3-1 4-9 7-9s3 4 5 4 2-6 3-8"/></svg><span>L5</span></div><div><h3>Speed of every rep</h3><p>From the bar's height in every frame comes its speed: the average speed from the bottom to the top of each rep, its fastest moment, and the spot where it slows down most (your sticking point). On the way down, short flickers that no loaded bar could make are smoothed away; the way up, where every rep number comes from, is used exactly as measured.</p><span class="howt">mean and peak speed · sticking point</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v14"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg><span>L6</span></div><div><h3>Force and power on the bar</h3><p>The force is the bar's weight, plus what it took to speed it up. Power is that force times the speed. That is why Hoptics asks how much is on the bar.</p><span class="howt">force in newtons · power in watts</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M8 10h8M12 13l-3 7M12 13l3 7"/></svg><span>L7</span></div><div><h3>Your body, side and front</h3><p>The same pose AI measures depth (your hip against your knee), how far your torso leans and how the bar travels. Filmed from the front or back, it compares your left and right: bar tilt, hip shift and knees. Tilt is measured against how the bar looked just before the rep, so a phone held a little crooked does not count; if the phone moved a lot during the lift, tilt is left out, because a phone that rolls looks just like a tilting bar. Depth is an estimate, about ±3 cm: a referee still makes the call. A spotter close behind you cannot lend you a leg: your feet stay planted during a lift and your shins keep their length, so a joint that breaks those rules is left out.</p><span class="howt">depth · torso · left against right</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l6-6 4 3 6-8"/></svg><span>L8</span></div><div><h3>How hard was it?</h3><p>The bar slows down in an almost straight line as the weight gets closer to your max. From the speed of your first reps, Hoptics estimates how heavy the set was for you today, and from your last rep, how many you had left. If the speed and the weight you entered do not fit together, it says so instead of guessing.</p><span class="howt">speed against effort · reps left</span></div></article></div>
+  <div class="howlist" style="margin-top:12px"><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4"/><circle cx="16" cy="8" r="3"/></svg><span>L9</span></div><div><h3>Filmed at an angle</h3><p>Halfway between side and front is fine too. The plate nearest the camera then looks like an upright oval, but it is still 45 cm tall, so it is still the ruler. Torso lean and bar path look smaller at an angle and are corrected for 45°; left against right is not measured from there.</p><span class="howt">45° view · near plate as the ruler</span></div></article>
+  <article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>L10</span></div><div><h3>Your line or set as a picture and a beat</h3><p>Every set gets its own fingerprint: the bar's height around a ring, coloured by its speed, with a star at every lockout. The same set turns into music, with lockouts hitting on the real moments. How intense it gets depends on how close the weight was to your max (from the bar speed) and how few reps you did: many easy reps give calm lo-fi, a heavy single gives fast, chaotic metal. The music is played with real recorded drums, guitar, bass, piano, strings and brass (public-domain recordings), and its style, key, groove and riff come from your fingerprint, so every line sounds different. Jumps work the same way: the harder you land, the faster you move and the quicker the moves come, the harder the music, from hard underground hip hop to hard rock and metal. Just for fun, it does not change any number.</p></div></article></div>
+  <div class="panel howproof"><h3 class="hud" style="font-size:18px">Lifting, tested against known motion</h3>
+    <p class="small">Test videos where the true bar speed is known, and a real filmed lift, run through the whole app:</p>
+    <div class="howrow"><span>Squat and deadlift sets</span><span>true speed of every rep known</span><span>Hoptics <b>within 2%</b></span></div>
+    <div class="howrow"><span>Snatch at 60 fps</span><span>true peak bar speed 1.8 m/s</span><span>Hoptics <b>within 5%</b></span></div>
+    <div class="howrow"><span>Plate size as the ruler</span><span>45 cm plates</span><span>Hoptics <b>within 1%</b></span></div>
+    <div class="howrow"><span>Left against right (front)</span><span>bar 3 cm lower on one side</span><span>Hoptics <b>2.9 cm, correct side</b></span></div>
+    <div class="howrow"><span>Black plates, light and dark walls</span><span>true speed of every rep known</span><span>Hoptics <b>within 3%</b></span></div>
+    <div class="howrow"><span>Empty bar, side and front</span><span>true speed of every rep known</span><span>Hoptics <b>within 2%</b></span></div>
+    <div class="howrow"><span>Filmed at 45°</span><span>true speed of every rep known</span><span>Hoptics <b>within 4%</b></span></div>
+    <div class="howrow"><span>Real competition squat, 145 kg (handheld, from the front)</span><span>bar travel by hand from the plates: 66–68 cm, 1 rep</span><span>Hoptics <b>68 cm, 1 rep</b></span></div>
+    <div class="howrow"><span>Same squat, clip starting with the bar already on the back</span><span>bar travel by hand: 66–68 cm</span><span>Hoptics <b>66 cm, 1 rep</b></span></div></div>
+  <p class="small" style="margin:12px 0 0">Curious about the science? <button class="linkbtn" id="howToExplore">See the research behind these methods</button></p>
+  <div class="panel"><h3 class="hud" style="font-size:18px">All on your phone</h3><p class="small">Every step above runs on your own device. Your video is never uploaded, never stored, never seen by anyone else.</p></div>
+</section>
+<section id="legal" class="wrap hidden">
+  <div class="row hdr" style="justify-content:space-between"><h2>Terms &amp; privacy</h2><button id="legalBack">Back</button></div>
+  <p class="small">Version of 21 December 2026. Short and plain on purpose: this is everything that applies when you use Hoptics.</p>
+  <div class="panel legal"><h3>Who runs Hoptics</h3>
+    <p>Hoptics Lab ("Hoptics", hoptics.se) is a free, non-commercial app made and run by <b>Anton Ahlm</b>, Helsingborg, Sweden. Contact: <a href="mailto:ahlmanton@gmail.com">ahlmanton@gmail.com</a>.</p></div>
+  <div class="panel legal"><h3>Using Hoptics</h3>
+    <p>You may use Hoptics for free, for your own training and for fun. It is provided as it is, without any promise that it is always available, error-free or right for your purpose. It can change or stop at any time.</p>
+    <p>Do not use Hoptics to break the law or to harm, follow or expose other people, and do not try to break or overload the app.</p></div>
+  <div class="panel legal"><h3>The numbers are estimates</h3>
+    <p>Everything Hoptics shows is an estimate calculated from a video. It can be wrong, and every result says how sure it is. It is not coaching, medical or safety advice, and it does not tell you whether a lift, jump or landing is safe for you.</p>
+    <p>You train at your own risk. Stay within what you can do safely, use spotters or safety bars for heavy sets, and never try a jump or lift because of a number in the app.</p></div>
+  <div class="panel legal"><h3>Your videos and the people in them</h3>
+    <p>Only analyse videos you are allowed to use. Before you share a clip, card or battle code, make sure everyone who can be recognised in it agrees, including spotters, judges and people in the background. What you share, and with whom, is your choice and your responsibility.</p></div>
+  <div class="panel legal"><h3>Privacy</h3>
+    <p><b>Your video never leaves your phone.</b> Hoptics analyses it inside your browser. Nothing is uploaded, there is no account, and there is no tracking, advertising or analytics. Hoptics sets no cookies.</p>
+    <p><b>What is kept on your phone:</b> the settings you enter (height, body weight, loads, best lifts), your results history, spots, battles, badges and ratings. They stay in your browser's own storage, which only you can reach. See them, save a copy or delete everything under <button class="linkbtn" type="button" id="legalData">Your data</button>. Keeping them is part of the service you ask for, so no consent banner is needed.</p>
+    <p><b>The website host:</b> the site is served by GitHub Pages (GitHub, Inc.), which records visitors' IP addresses in its server logs to keep the service secure. GitHub handles these logs under its own privacy statement; Hoptics never sees them.</p>
+    <p><b>If you email us:</b> your address and message are used only to answer you, and deleted when no longer needed.</p>
+    <p><b>Your rights:</b> under the GDPR you can ask what we hold about you, have it corrected or deleted, and complain to the Swedish Authority for Privacy Protection (IMY, imy.se). For anything stored in the app, you can do all of this yourself under Your data.</p></div>
+  <div class="panel legal"><h3>Rights in the app</h3>
+    <p>The Hoptics and Hoptics Lab names, design, mascot Hoptic, texts and code are &copy; Anton Ahlm. The open-source parts Hoptics is built with keep their own licences: see <a href="LICENSES.txt">Licences</a>. Your videos and your results remain yours.</p></div>
+  <div class="panel legal"><h3>Responsibility</h3>
+    <p>Hoptics is free, so as far as Swedish law allows, its maker is not responsible for any loss or injury that comes from using it or relying on its numbers. Nothing here limits rights you have as a consumer under mandatory law.</p></div>
+  <div class="panel legal"><h3>Changes and law</h3>
+    <p>If these terms change, the new version and its date appear on this page. Swedish law applies.</p></div>
+</section>
+<section id="explore" class="wrap hidden">
+  <div class="row hdr" style="justify-content:space-between"><h2>News, research &amp; community</h2><button id="exploreBack">Back</button></div>
+  <p class="small">Where to read more, train, follow and dig into the science. Links open each source's own site, so what you find there is always up to date.</p>
+  <a class="exfeat" href="https://airwippacademy.com" target="_blank" rel="noopener noreferrer">
+    <span class="exbadge">Our home gym</span>
+    <h3>Air Wipp Academy</h3>
+    <p class="exs">Helsingborg, Sweden · Jutan, Västra Sandgatan 15</p>
+    <p>Sweden's first parkour hall and the gym in the Hoptics demo. It's run by the people behind Team Air Wipp, a professional parkour team founded in 2007 that hosts the yearly Air Wipp Challenge. Classes for kids, youth and adults, open gym and summer camps.</p>
+    <span class="exgo">airwippacademy.com ↗</span>
+  </a>
+  <div class="row exmini"><a href="https://www.instagram.com/airwippacademy/" target="_blank" rel="noopener noreferrer">Air Wipp Academy on Instagram ↗</a><a href="https://www.youtube.com/channel/UCyL3otj6wpA02z9qc28ThKA" target="_blank" rel="noopener noreferrer">Team Air Wipp on YouTube ↗</a></div>
+
+  <div class="exrand" aria-live="polite">
+    <div class="row" style="justify-content:space-between;align-items:center"><h3 class="exh" style="margin:0">Article randomizer</h3><span class="exs" id="rndCount"></span></div>
+    <p class="exs" style="margin:2px 0 10px">A random piece of science about jumps, flips, swings and landings. Tap for another.</p>
+    <a id="rndCard" class="exl exrc" href="#" aria-label="A random article (opens in a new tab)" target="_blank" rel="noopener noreferrer"><div><span class="extag" id="rndTag"></span><b id="rndTitle"></b><span class="exs" id="rndBy"></span><p id="rndText"></p></div><span class="exgo" id="rndGo" aria-hidden="true"></span></a>
+    <button id="rndBtn" class="exdice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>Give me another</button>
+  </div>
+
+  <h3 class="exh">News &amp; community</h3>
+  <div class="exlist">
+    <a class="exl" href="https://parkour.earth/resources" target="_blank" rel="noopener noreferrer"><div><b>Parkour Earth</b><span class="exs">International federation, run by the community</span><p>News, opinion pieces and a podcast from the global federation behind the Parkour Earth World Championships.</p></div><span class="exgo" aria-hidden="true">parkour.earth ↗</span></a>
+    <a class="exl" href="https://parkour.uk/news" target="_blank" rel="noopener noreferrer"><div><b>Parkour UK</b><span class="exs">Media hub</span><p>Blogs, videos and podcasts: training tips, city spot guides, competition reports and community stories.</p></div><span class="exgo" aria-hidden="true">parkour.uk ↗</span></a>
+    <a class="exl" href="https://americanparkour.com/community/" target="_blank" rel="noopener noreferrer"><div><b>American Parkour</b><span class="exs">Community and events</span><p>A deep archive of training and culture articles, forums and a worldwide events calendar, Swedish jams included.</p></div><span class="exgo" aria-hidden="true">americanparkour.com ↗</span></a>
+  </div>
+
+  <h3 class="exh">Teams to follow</h3>
+  <div class="exlist">
+    <a class="exl" href="https://www.youtube.com/@KIPAMAGAZINE" target="_blank" rel="noopener noreferrer"><div><b>KIPA</b><span class="exs">Sweden</span><p>Young Swedish athletes building a platform for the scene, with videos and street jams in Stockholm.</p></div><span class="exgo" aria-hidden="true">YouTube ↗</span></a>
+    <a class="exl" href="https://www.youtube.com/user/teamfarang" target="_blank" rel="noopener noreferrer"><div><b>Team Farang</b><span class="exs">Founded in Bangkok</span><p>Pioneers of raw, explorative street films since 2011, plus a podcast with the sport's most travelled athletes.</p></div><span class="exgo" aria-hidden="true">YouTube ↗</span></a>
+    <a class="exl" href="https://www.youtube.com/@Phatofficial" target="_blank" rel="noopener noreferrer"><div><b>Team PHAT</b><span class="exs">London</span><p>Known for big gaps, speed runs and the Phat Parkour Jams. Nothing but gaps.</p></div><span class="exgo" aria-hidden="true">YouTube ↗</span></a>
+    
+  </div>
+
+  <h3 class="exh">Where the big competitions happen</h3>
+  <div class="exlist">
+    <a class="exl" href="https://www.sportparkourleague.com/2026-spl-season" target="_blank" rel="noopener noreferrer"><div><b>Sport Parkour League</b><span class="exs">Skill, Speed and Style</span><p>The pro competition circuit. Its season page lists the qualifiers, Malmö included, and the World Championships.</p></div><span class="exgo" aria-hidden="true">sportparkourleague.com ↗</span></a>
+    <a class="exl" href="https://originsparkour.com" target="_blank" rel="noopener noreferrer"><div><b>Origins Parkour</b><span class="exs">Vancouver, Canada</span><p>10,000 sq ft gym that has hosted the SPL World Championships and the North American Parkour Championships.</p></div><span class="exgo" aria-hidden="true">originsparkour.com ↗</span></a>
+    <a class="exl" href="https://www.novacitycentre.com/rotherham" target="_blank" rel="noopener noreferrer"><div><b>NovaCity</b><span class="exs">Rotherham, UK</span><p>One of the UK's largest indoor parkour parks and home of Project Underground, an SPL qualifier.</p></div><span class="exgo" aria-hidden="true">novacitycentre.com ↗</span></a>
+    <a class="exl" href="https://visitleuven.be/en/blog/hal5" target="_blank" rel="noopener noreferrer"><div><b>HAL 5</b><span class="exs">Leuven, Belgium</span><p>Old railway workshop turned parkour hall, host of the SPL European Championships.</p></div><span class="exgo" aria-hidden="true">visitleuven.be ↗</span></a>
+    <a class="exl" href="https://www.gymnastik.se/verksamheter/parkour-och-tricking" target="_blank" rel="noopener noreferrer"><div><b>Gymnastikförbundet: parkour</b><span class="exs">Sweden</span><p>The Swedish federation's parkour page: SM, World Cup news, competition rules and clubs near you.</p></div><span class="exgo" aria-hidden="true">gymnastik.se ↗</span></a>
+  </div>
+
+  <h3 class="exh">Research on parkour</h3>
+  <div class="exlist">
+    <a class="exl" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3761764/" target="_blank" rel="noopener noreferrer"><div><b>Parkour landings soften the impact</b><span class="exs">Puddle &amp; Maulder, 2013 · J Sports Sci Med</span><p>On a force plate, parkour precision and roll landings gave clearly lower peak forces and loading rates than a standard landing.</p></div><span class="exgo" aria-hidden="true">Read the study ↗</span></a>
+    <a class="exl" href="https://link.springer.com/article/10.1007/s40279-022-01642-x" target="_blank" rel="noopener noreferrer"><div><b>What makes parkour unique?</b><span class="exs">Pagnon et al., 2022 · Sports Medicine</span><p>A broad review of what science knows about parkour: physiology, biomechanics, injuries, psychology and culture.</p></div><span class="exgo" aria-hidden="true">Read the review ↗</span></a>
+    <a class="exl" href="https://doi.org/10.1051/sm/2021024" target="_blank" rel="noopener noreferrer"><div><b>Training habits and knee &amp; ankle injuries</b><span class="exs">Grosprêtre &amp; El Khattabi, 2022 · Movement &amp; Sport Sciences</span><p>A survey of traceurs: more training load meant more injuries, and too little physical conditioning was a risk factor.</p></div><span class="exgo" aria-hidden="true">Read the study ↗</span></a>
+  </div>
+
+  <h3 class="exh">The science inside Hoptics</h3>
+  <div class="exlist">
+    <a class="exl" href="https://arxiv.org/abs/2006.10204" target="_blank" rel="noopener noreferrer"><div><b>BlazePose</b><span class="exs">Bazarevsky et al., Google Research, 2020</span><p>The pose AI that finds your 33 body points in every frame, built to run on a phone.</p></div><span class="exgo" aria-hidden="true">Read the paper ↗</span></a>
+    <a class="exl" href="https://doi.org/10.1016/0021-9290(95)00178-6" target="_blank" rel="noopener noreferrer"><div><b>Body segment weights</b><span class="exs">de Leva, 1996 · Journal of Biomechanics</span><p>How much each body part weighs and where its centre sits. Hoptics uses it for your centre of mass and landing force.</p></div><span class="exgo" aria-hidden="true">Read the paper ↗</span></a>
+    <a class="exl" href="https://www.lboro.ac.uk/microsites/ssehs/biomechanics/papers/twistphysics00.pdf" target="_blank" rel="noopener noreferrer"><div><b>The physics of twisting somersaults</b><span class="exs">Yeadon, 2000 · Physics World</span><p>How flips and twists work in the air, and why tucking, arms and tilt change how fast you turn.</p></div><span class="exgo" aria-hidden="true">Read the article ↗</span></a>
+    <a class="exl" href="https://doi.org/10.5114/biolsport.2023.118023" target="_blank" rel="noopener noreferrer"><div><b>Jump height from flight time</b><span class="exs">Pueo et al., 2023 · Biology of Sport</span><p>How exact video flight timing is at different frame rates; above 240 fps adds little.</p></div><span class="exgo" aria-hidden="true">Read the study ↗</span></a>
+  </div>
+
+  <p class="excreator">Made by <a href="https://www.instagram.com/anton_masken_ahlm/" target="_blank" rel="noopener noreferrer">@anton_masken_ahlm</a></p>
+</section>
+<section id="data" class="wrap hidden">
+  <div class="row hdr" style="justify-content:space-between"><h2>Your data</h2><button id="dataBack">Back</button></div>
+  <p class="small">Everything Hoptics keeps is stored in this browser on this device only. Videos are never stored or sent anywhere; only numbers, small spot previews and your settings are.</p>
+  <div class="panel"><h3 class="hud" style="font-size:18px">What is saved</h3><div class="summary" id="dataList"></div></div>
+  <div class="panel"><h3 class="hud" style="font-size:18px">Move or back up</h3>
+    <p class="small">Export makes one file with all of the above. Import it on another phone or after clearing the browser.</p>
+    <div class="row"><button id="dataExport">Export my data</button><label class="btn" for="dataImport">Import a file</label></div>
+    <input id="dataImport" type="file" accept="application/json,.json" class="hidden">
+  </div>
+  <div class="panel"><h3 class="hud" style="font-size:18px">PIN lock</h3>
+    <p class="small">Hides your history, spots and battles behind a PIN when Hoptics opens, for shared phones. It is a lock on the screen, not encryption: someone with the phone and technical skills could still read the data.</p>
+    <div class="row"><input id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN (4–8 digits)" aria-label="New PIN" autocomplete="off"><button id="pinSet">Set PIN</button><button id="pinOff" class="hidden">Remove PIN</button></div>
+  </div>
+  <div class="panel"><h3 class="hud" style="font-size:18px">Delete everything</h3>
+    <p class="small">Removes all history, records, spots, battles, habits and settings from this browser. This cannot be undone; export first if you want a copy.</p>
+    <div class="row"><button id="dataDel">Delete all my data</button><button id="dataDel2" class="hidden" style="border-color:#ff3e6c;color:#ff3e6c">Yes, delete everything</button></div>
+    
+  </div>
+  <p class="small" id="dataMsg" role="status"></p>
+</section>
+<div id="lock" class="hidden" role="dialog" aria-modal="true" aria-label="Hoptics is locked"><div class="panel"><h2>Hoptics is locked</h2><p class="small">Enter your PIN to see your history, spots and battles.</p><div class="row"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" aria-label="PIN" autocomplete="off"><button class="go" id="pinGo">Unlock</button></div><p class="small" id="pinMsg" role="status"></p><p class="small">Forgot it? <button id="pinReset">Delete all data and start fresh</button></p></div></div>
+
+<section id="battle" class="wrap hidden">
+  <div class="row hdr" style="justify-content:space-between"><h2>Battles</h2><button id="battleBack">Back</button></div>
+  <div class="bstats" id="bStats"></div>
+
+  <div id="bIncoming" class="bincoming hidden" role="region" aria-label="New battle"></div>
+
+  <div class="panel bstart">
+    <div class="row" style="justify-content:space-between;align-items:center"><h3 class="hud" style="font-size:20px;margin:0">Start a battle</h3>
+      <label class="bname">You are <input id="bName" placeholder="your name" aria-label="Your name" maxlength="40"></label></div>
+    <div class="bseg" role="radiogroup" aria-label="Battle format">
+      <button role="radio" aria-checked="true" data-f="d"><b>1v1</b><span>One number</span></button>
+      <button role="radio" aria-checked="false" data-f="b3"><b>Best of 3</b><span>First to two</span></button>
+      <button role="radio" aria-checked="false" data-f="c"><b>Crew</b><span>Group leaderboard</span></button>
+    </div>
+    <p class="small" id="bHint"></p>
+    <div class="btiles" id="bTiles" role="group" aria-label="Your best numbers"></div>
+    <div class="row bsend"><button class="go" id="bStart">Send battle</button><button id="bCard">Duel card</button></div>
+    <div id="bOut" class="hidden"><details><summary class="small">Show the code</summary><textarea id="bCode" rows="3" readonly aria-label="Battle code"></textarea></details><div class="row"><button id="bCopy">Copy</button><button id="bShare" class="hidden">Share…</button></div></div>
+    <p class="small" id="bMsg" role="status"></p>
+  </div>
+
+  <h3 class="exh">Your battles</h3>
+  <div id="bList"></div>
+
+  <div class="panel bgot">
+    <h3 class="hud" style="font-size:18px;margin:0">Got a code?</h3>
+    <p class="small" style="margin:0">Links open here by themselves. If a friend sent a code, paste the whole message.</p>
+    <div class="row"><textarea id="bIn" rows="2" placeholder="Paste the message or code here" aria-label="Paste a battle code" style="flex:1;min-width:200px"></textarea><button id="bAccept">Accept</button></div>
+  </div>
+
+  <h3 class="exh">Rivals</h3>
+  <div id="bRivals"></div>
+
+  <div class="panel chal">
+    <div class="row" style="justify-content:space-between;align-items:center"><h3 class="hud" style="font-size:18px;margin:0">This week</h3><span class="bstreak" id="bStreak"></span></div>
+    <div id="weekList"></div>
+  </div>
+
+  <h3 class="exh">Badges</h3>
+  <div class="bbadges" id="bBadges"></div>
+</section>
+<div id="winFx" class="winfx hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle"><canvas id="winConf" aria-hidden="true"></canvas><div class="wincard"><div class="winkick" id="winKick"></div><h2 id="winTitle"></h2><div id="winBody"></div><div class="row" style="justify-content:center;margin-top:14px"><button class="go" id="winAct"></button><button id="winShare">Share it</button><button id="winClose">Close</button></div></div></div>
+
+</main>
+<footer><p style="text-align:center;margin:24px 12px 0"><button class="linkbtn" id="footMode" type="button">Switch to lifting</button></p><p class="small" style="text-align:center;color:var(--mute);margin:12px 12px 24px">Built with open-source parts: MediaPipe Tasks Vision (Apache-2.0), beat sounds from Karoryfer Samples, Versilian Studios (VSCO 2 CE), Sonic Pi and the jRhodes3d electric piano (all public domain, CC0, see beatkit-licence.txt), Mediabunny (MPL-2.0), ONNX Runtime Web (MIT), MoViNet (Apache-2.0), fonts Chakra Petch and Barlow (SIL OFL 1.1). <a href="LICENSES.txt" style="color:var(--cy)">Licences</a> · <button class="linkbtn" type="button" id="legalBtn">Terms &amp; privacy</button> · Made by Anton Ahlm, Helsingborg, Sweden, <a href="mailto:ahlmanton@gmail.com" style="color:var(--cy)">ahlmanton@gmail.com</a></p></footer>
+<script src="video.js" integrity="sha384-8zKewEO342zgGndDObzwNiW8fqrfxKi2r+P3GEiKn/SAtj9QyUuRrDk9WHAdX5FF" defer></script>
+<script src="app.js" integrity="sha384-7xIANQvOIw6/XOsRZup7ezPOJUysf5DLKrs1JD78l6k4WzYoZE4lNVwdUdUFsxjM" defer></script>
+<script type="module" src="hot.js" integrity="sha384-+9XUV6ncNV0xBjH0QRexkmovmEUZ1LL7KPW3Q2LBRuPOtoE/pXHwoEFz9IdMS/Sc"></script>
+</body>
+</html>
