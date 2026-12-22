@@ -552,7 +552,7 @@
     // A short contact between two flights is either a tracking blip (one parabola runs through it: merge) or a real
     // quick touch, like a tic-tac or a hand on a wall (the body leaves it with another speed: keep them apart).
     const velOver = (a, b, u) => { const id = []; for (let i = a; i <= b; i++) if (!est[i]) id.push(i); return id.length < 5 ? null : ballisticFit(id.map(i => t[i]), id.map(i => com[i])).vAt(u); };
-    const realTouch = (p, s, q) => { const u = (t[s.a] + t[s.b]) / 2, v0 = velOver(p.a, p.b, u), v1 = velOver(q.a, q.b, u); return !!(v0 && v1 && Math.hypot(v1[0] - v0[0], v1[1] - v0[1]) > 1.2); };
+    const realTouch = (p, s, q) => { if (Math.min(t[p.b] - t[p.a], t[q.b] - t[q.a]) < 0.2) return false; /* too short to measure a speed */ const u = (t[s.a] + t[s.b]) / 2, v0 = velOver(p.a, p.b, u), v1 = velOver(q.a, q.b, u); return !!(v0 && v1 && Math.hypot(v1[0] - v0[0], v1[1] - v0[1]) > 1.2); };
     const segs = segments(phase, t, fs, realTouch);
     for (const sg of segs) { // last look at each flight as a whole: well tracked but not falling = not a flight
       if (sg.kind !== 'flight') continue;
