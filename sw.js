@@ -8,7 +8,7 @@ const SHELL = ['./', 'index.html', 'hot.js', 'manifest.webmanifest', 'icon.svg',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2',
   'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-600-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2', 'LICENSES.txt'];
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(PAGES).then(c => c.addAll(SHELL)).catch(() => {})); });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(PAGES).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hoptics-') && k !== FILES && k !== PAGES).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 
 const base = u => u.split('#')[0].replace(/[?&]__sri=[^&]*$/, '');
@@ -20,8 +20,8 @@ async function fingerprinted(req) {
   if (hit) return hit;
   const res = await fetch(req);
   if (res.ok && res.type === 'basic') {
-    const path = base(req.url);
-    for (const k of await c.keys()) if (base(k.url) === path && k.url !== key) c.delete(k); // drop older versions
+    const plain = u => base(u).split('?')[0], path = plain(req.url);
+    for (const k of await c.keys()) if (plain(k.url) === path && k.url !== key) c.delete(k); // drop older versions
     await c.put(key, res.clone());
   }
   return res;
@@ -30,7 +30,8 @@ async function fingerprinted(req) {
 async function fresh(req) {
   const c = await caches.open(PAGES);
   try {
-    const res = await fetch(req);
+    // the page itself is always checked with the server, so it is never an old page beside new files
+    const res = await fetch(req.mode === 'navigate' ? new Request(req.url, {cache: 'no-cache', redirect: 'manual', credentials: 'same-origin'}) : req);
     if (res.ok && res.type === 'basic' && res.status === 200) c.put(req.mode === 'navigate' ? 'index.html' : req, res.clone());
     return res;
   } catch (err) {

@@ -2,7 +2,11 @@
 // and a quick scan pass (thumbnails for cut detection, motion and backgrounds).
 (function (root) {
   'use strict';
-  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; const h = self.__SRI && self.__SRI[src]; if (h) s.integrity = h; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
+  // On the public site the page's own scripts carry ?v=<fingerprint>, so after a release a browser never pairs the new page
+  // with its saved copy of an old file (the safety check would refuse the mix). Files loaded later get the same mark.
+  const marked = !!document.querySelector('script[src*="?v="]');
+  const versioned = (src, h) => marked && h ? src + '?v=' + h.slice(7, 19).replace(/[^A-Za-z0-9]/g, '') : src;
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); const h = self.__SRI && self.__SRI[src]; s.src = versioned(src, h); if (h) s.integrity = h; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
 
   // Video source on Mediabunny (MP4/MOV/WebM/MKV demuxing + WebCodecs decoding, rotation handled).
   const call = async (obj, fn, prop) => (typeof obj[fn] === 'function' ? obj[fn]() : obj[prop]);
@@ -219,5 +223,5 @@
   function awake(on) { wantAwake = on; if (on) hold(); else if (lock) { const l = lock; lock = null; l.release().catch(() => {}); } }
   document.addEventListener('visibilitychange', hold);
 
-  root.AirVideo = {awake, VideoSource, scan, motionBlobs, loadScript, prefetch};
+  root.AirVideo = {awake, versioned, VideoSource, scan, motionBlobs, loadScript, prefetch};
 })(self);
