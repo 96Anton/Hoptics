@@ -36,13 +36,20 @@
 .mkrow{display:grid;grid-template-columns:1fr auto;gap:0 10px}.mkrow input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--cy);height:36px;margin:0;min-height:0;padding:0}.mkrow b{font-family:"Chakra Petch",sans-serif}
 .mkbar{height:8px;border-radius:8px;background:#1b2445;position:relative;overflow:hidden}.mkbar i{position:absolute;inset:0 auto 0 0;background:var(--cy);border-radius:8px}.mkbar u{position:absolute;top:0;bottom:0;width:3px;background:var(--li)}
 #mkName{width:100%;background:#0c1124;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px;margin-bottom:8px}#mkNeed .small b{color:var(--li)}`;
-  // Moves to pick from. The first four ways in (run and vault, wall, bar) only work as the first move of a line.
+  // Moves to pick from. The names say only what the pick itself decides: how many flips, which way and how many twists
+  // are chosen below, so a name never promises "back" when you can still make it a front.
   const PRE = [
-    ['Precision', {start: {y: .6}, steps: [{gap: 2.2, pop: .28}]}], ['Back flip', {steps: [{gap: -.2, pop: .55, flips: 1, dir: 'back'}]}], ['Front flip', {steps: [{gap: 1, pop: .62, flips: 1, dir: 'front'}]}], ['Side flip', {steps: [{gap: .5, pop: .6, flips: 1, dir: 'side'}]}],
-    ['Kong', {steps: [{from: 'run', speed: 4.8, via: 'kong', h: 1, gap: 4.6}]}], ['Wall flip', {steps: [{from: 'run', speed: 3.4, via: 'wall', flips: 1, dir: 'back', gap: -1.9}]}], ['Bar swing', {steps: [{from: 'bar', gap: 3, bar: 2.5}]}], ['Flyaway', {steps: [{from: 'bar', gap: 2.4, bar: 2.6, flips: 1, dir: 'back'}]}],
-    ['Gainer', {steps: [{from: 'run', speed: 4, gap: 2, pop: .7, flips: 1, dir: 'back'}]}], ['Full twist', {steps: [{gap: -.3, pop: .75, flips: 1, dir: 'back', twist: 1, shape: 'layout'}]}], ['Cork', {steps: [{from: 'run', speed: 3.4, gap: 1.6, pop: .8, flips: 1, dir: 'back', twist: 1, shape: 'cork'}]}], ['Double back', {steps: [{from: 'run', speed: 5, gap: 1.8, pop: 1.05, flips: 2, dir: 'back'}]}]];
-  const firstOnly = p => !!p.via || p.from === 'bar';
-  const nameOf = s => { const f = ['', '', 'Double ', 'Triple ', 'Quad '][s.flips || 0] || '', d = {front: 'front flip', back: 'back flip', side: 'side flip'}[s.dir || 'front']; if (s.flips === 1 && s.dir === 'back' && s.twist === 1 && s.shape === 'layout' && !s.via && s.from !== 'bar') return 'Full twist'; const tw = s.twist && !(s.shape === 'cork' && s.twist === 1) ? ` + ${s.twist === .5 ? '½' : s.twist % 1 ? Math.floor(s.twist) + '½' : s.twist} twist` : '', b = s.flips ? (s.shape === 'cork' ? 'cork' : f + d) : s.via === 'kong' ? 'kong' : s.from === 'bar' ? 'bar swing' : 'jump', q = (s.via === 'wall' ? 'wall ' : s.from === 'bar' && s.flips ? 'flyaway ' : '') + b + tw; return q[0].toUpperCase() + q.slice(1); };
+    ['Jump', {start: {y: .6}, steps: [{gap: 2.2, pop: .28}]}], ['Flip', {steps: [{gap: -.2, pop: .55, flips: 1, dir: 'back'}]}], ['Double flip', {steps: [{gap: .6, pop: 1.05, flips: 2, dir: 'back'}]}],
+    ['Twisting flip', {steps: [{gap: -.3, pop: .75, flips: 1, dir: 'back', twist: 1, shape: 'layout'}]}], ['Cork', {steps: [{gap: .6, pop: .8, flips: 1, dir: 'back', twist: 1, shape: 'cork'}]}], ['Spin jump', {steps: [{gap: 1.6, pop: .45, twist: 1}]}],
+    ['Bar swing', {steps: [{from: 'bar', gap: 2.6, bar: 2.5}]}], ['Flip with run-up', {steps: [{from: 'run', speed: 4, gap: 2, pop: .7, flips: 1, dir: 'back'}]}], ['Wall flip', {steps: [{from: 'run', speed: 3.4, via: 'wall', flips: 1, dir: 'back', gap: -1.9}]}], ['Kong', {steps: [{from: 'run', speed: 4.8, via: 'kong', h: 1, gap: 4.6}]}]];
+  const firstOnly = p => !!p.via || p.from === 'run'; // these need a run-up, so they only work as the first move of a line
+  // The full name of a move, from what is chosen: "Double back flip + 2 twists", "Bar swing + side flip"
+  const nameOf = s => {
+    const t = s.twist || 0, tw = t ? `${t === .5 ? '½ twist' : t === 1 ? '1 twist' : `${t % 1 ? Math.floor(t) + '½' : t} twists`}` : '', n = s.flips || 0, many = ['', '', 'double ', 'triple ', 'quad '][n] || '', cork = s.shape === 'cork' && n;
+    const flip = !n ? '' : cork ? many + 'cork' : many + ({front: 'front', back: 'back', side: 'side'}[s.dir || 'front']) + ' flip', L = [];
+    if (s.via === 'kong') L.push('kong'); else if (s.from === 'bar') L.push('bar swing'); else if (s.via === 'wall') L.push(n === 1 && !cork ? `wall ${s.dir === 'back' || !s.dir ? '' : s.dir + ' '}flip` : 'wall'); else if (!n) L.push('jump');
+    if (flip && !(s.via === 'wall' && n === 1 && !cork)) L.push(flip); if (tw && !(cork && n === 1 && t === 1)) L.push(tw); const q = L.join(' + '); return q[0].toUpperCase() + q.slice(1);
+  };
   const labelOf = q => { if (q.from !== 'clip') return nameOf(q); const o = (baseOf(clip) || {}).own || {}; return (q.flips || 0) === (o.flips || 0) && (q.twist || 0) === (o.twist || 0) && (!q.flips || q.dir === o.dir) ? (q.gapAdd || q.pop != null || q.dyAdd ? 'Yours, changed' : 'Yours') : 'Yours as ' + nameOf(q).toLowerCase(); };
   const lineName = () => plan.steps.map(nameOf).join(' → ');
 
@@ -101,7 +108,7 @@
 
   // ---------- time ----------
   // The part that plays: the whole line, or the chosen move from just before it leaves until just after it lands
-  function part() { const n = M.P.length - 1; if (!loopOne || mode !== 'make' || !M0.steps || !M0.steps[sel] || world !== 'earth') return [0, n]; const f = M0.steps[sel].f, p = sel ? M0.steps[sel - 1].f[1] : 0; return [sel ? Math.max(p, f[0] - 60) : 0, Math.min(n, f[1] + 45)]; }
+  function part() { const n = M.P.length - 1; if (!loopOne || mode !== 'make' || !M0.steps || !M0.steps[sel] || world !== 'earth') return [0, n]; const st1 = M0.steps[sel], f = st1.f, p = sel ? M0.steps[sel - 1].f[1] : 0; return [sel ? Math.max(p, Math.min(f[0] - 60, st1.a)) : 0, Math.min(n, f[1] + 45)]; }
   function loop(now) {
     // left through the menu: stop drawing
     if (!on) return; if ($('lab').classList.contains('hidden')) { stop(); return; } raf = requestAnimationFrame(loop);
@@ -137,16 +144,22 @@
   const way = () => { let f = null; for (const q of M.flights || []) if (t <= q[1] + 5) { f = q; break; } f = f || (M.flights || [])[M.flights.length - 1]; const a = M.com[f ? f[0] : 0], b = M.com[f ? f[1] : M.com.length - 1], dx = b[0] - a[0], dz = b[2] - a[2], y = Math.hypot(dx, dz) > 0.35 ? Math.atan2(-dz, dx) : 0; return mode === 'view' || Math.cos(y) >= 0 ? y : y + Math.PI; };
   function choose(k, watch) { sel = clamp(k, 0, plan.steps.length - 1); pick = null; if (plan.steps.length > 1) loopOne = true; maker(); if (watch !== false) { t = part()[0]; if (St.o.sculpt) setO('sculpt', false); playing = true; } }
   // Another move in this place. The line around it stays; only a move that is a whole start of its own (run, wall, bar) sets the start again.
-  function put(k, p) { const s = copy(p[1].steps[0]), old = plan.steps[k]; if (k > 0) { delete s.from; delete s.speed; } else if (firstOnly(s)) plan.start = {y: 0}; else if (p[1].start && plan.steps.length === 1) plan.start = copy(p[1].start); if (old && old.land) s.land = old.land; plan.steps[k] = s; }
+  function put(k, p) { const s = copy(p[1].steps[0]), old = plan.steps[k]; if (k > 0) { if (s.from === 'run') delete s.from; delete s.speed; } else if (firstOnly(s) || s.from === 'bar') plan.start = {y: 0}; else if (p[1].start && plan.steps.length === 1) plan.start = copy(p[1].start); if (old && old.land) s.land = old.land; if (old && old.flips && s.flips && old.dir && s.shape !== 'cork') s.dir = old.dir; plan.steps[k] = s; }
+  // More flips or twists need more time in the air: the jump, or the bar, goes up to what they need (never down)
+  const airFor = s => Math.max((s.flips || 0) / 2.3, (s.twist || 0) / 3.6);
+  function lift(s, k, now) {
+    const T = airFor(s), P2 = v => Math.ceil(v * 20) / 20; if (!T || s.via) return; if (s.from !== 'bar') { const p = Math.max(s.flips ? (s.from === 'clip' ? .45 : .55) : .3, Math.min(2, 9.81 * T * T / 8)); if (p > now) s.pop = P2(p); return; }
+    const top = k ? 3.4 : 6, q = {H: H0(), start: plan.start, steps: copy(plan.steps.slice(0, k + 1))}, z = q.steps[k]; for (let b = s.bar || 2.5; ; b += .2) { z.bar = Math.min(top, b); const m = HopMoves.build(q).steps[k]; if (m.air >= T || b >= top) { s.bar = Math.round(z.bar * 10) / 10; break; } }
+  }
   const sg = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 1)} m`, m1 = v => `${fmt(v, 1)} m`, m2 = v => `${fmt(v, 2)} m`, up = v => (Math.abs(v) < .05 ? 'same level' : `${fmt(Math.abs(v), 1)} m ${v > 0 ? 'higher' : 'lower'}`);
   // The sliders for one move: [id, label, value, lowest, highest, step, text, set]
   function sliders(s, one, own, D) {
     const L = []; if (own) { L.push(['mkGap', 'Longer or shorter', s.gapAdd || 0, -1.5, 3, .1, sg, v => { s.gapAdd = v; }], ['mkPop', 'Jump height', s.pop == null ? (D ? Math.max(.05, D.vy * D.vy / 19.62) : .3) : s.pop, .05, 1.8, .05, m2, v => { s.pop = v; }], ['mkDy', 'Landing height', s.dyAdd || 0, -2, 1, .1, up, v => { s.dyAdd = v; }]); return L; }
     if (one && s.from === 'run') L.push(['mkSpeed', 'Run-up speed', s.speed || 4.2, 2.5, 7, .1, v => `${fmt(v, 1)} m/s`, v => { s.speed = v; }]);
-    if (one && s.from === 'bar') L.push(['mkBar', 'Bar height', s.bar || 2.5, 2.2, 4, .1, m1, v => { s.bar = v; }], ['mkRel', 'Let go', s.release || 42, 15, 75, 1, v => `${Math.round(v)}° past straight down`, v => { s.release = v; }]);
+    if (s.from === 'bar') L.push(['mkBar', 'Bar height', s.bar || 2.5, 2.2, one ? 6 : 3.4, .1, m1, v => { s.bar = v; }], ['mkRel', 'Let go', s.release || 42, 15, 75, 1, v => `${Math.round(v)}° past straight down`, v => { s.release = v; }]);
     if (s.via === 'kong') L.push(['mkH', 'Box height', s.h == null ? 1 : s.h, .6, 1.6, .05, m2, v => { s.h = v; }]);
     if (one && !s.via && s.from !== 'bar') L.push(['mkY', 'Start from', plan.start && plan.start.y || 0, 0, 3, .1, v => (v ? `a ${fmt(v, 1)} m box` : 'the floor'), v => { plan.start = {y: v}; }]);
-    const w = s.via === 'wall', kg = s.via === 'kong', g = s.gap == null ? (w ? -1.9 : 1.5) : s.gap; L.push(['mkGap', w ? 'Distance back from the wall' : 'Distance', w ? -g : g, w ? 1.2 : kg ? 3.6 : -1.5, w ? 4 : kg ? 8 : 6, .1, v => (v < 0 ? `${fmt(-v, 1)} m backwards` : m1(v)), v => { s.gap = w ? -v : v; }]);
+    const w = s.via === 'wall', kg = s.via === 'kong', g = s.gap == null ? (w ? -1.9 : 1.5) : s.gap; L.push(['mkGap', w ? 'Distance back from the wall' : s.from === 'bar' ? 'Distance from the bar' : 'Distance', w ? -g : g, w ? 1.2 : kg ? 3.6 : -1.5, w ? 4 : kg ? 8 : 6, .1, v => (v < 0 ? `${fmt(-v, 1)} m backwards` : m1(v)), v => { s.gap = w ? -v : v; }]);
     if (!s.via) L.push(['mkDy', 'Landing height', s.dy || 0, -3, 1.2, .1, up, v => { s.dy = v; }]); if (!s.via && s.from !== 'bar') L.push(['mkPop', 'Jump height', s.pop == null ? .35 : s.pop, .1, 2, .05, m2, v => { s.pop = v; }]); return L;
   }
   function maker() {
@@ -158,7 +171,7 @@
     if (plan.base && usable(clip).length > 1) h += `<p class="small">Which jump do you want to change?</p>` + radio('w2', usable(clip).map((f, k) => [k, `At ${fmt(M_t(f[0]), 1)} s`, B && B.k === k]), 'Which jump');
     if (pick) {
       const at = pick === 'add' ? n : sel, list = PRE.map((p, k) => [p, k]).filter(([p]) => at === 0 || !firstOnly(p[1].steps[0]));
-      h += `<p>${pick === 'first' ? 'Pick a move to start with. You can change everything about it.' : pick === 'add' ? `What comes after ${esc(labelOf(plan.steps[n - 1]).toLowerCase())}?` : `What do you want instead of ${esc(labelOf(s).toLowerCase())}?`}</p><div class="labrow chips" role="group" aria-label="Moves">${list.map(([p, k]) => `<button data-p="${k}">${at > 0 && k === 0 ? 'Jump' : p[0]}</button>`).join('')}</div>${pick === 'first' ? '' : '<div class="labrow"><button id="mkNo">Never mind</button></div>'}`;
+      h += `<p>${pick === 'first' ? 'Pick a move to start with. Then choose how many flips and twists, which way, how far and how high.' : pick === 'add' ? `What comes after ${esc(labelOf(plan.steps[n - 1]).toLowerCase())}?` : `What do you want instead of ${esc(labelOf(s).toLowerCase())}?`}</p><div class="labrow chips" role="group" aria-label="Moves">${list.map(([p, k]) => `<button data-p="${k}">${p[0]}</button>`).join('')}</div>${pick === 'first' ? '' : '<div class="labrow"><button id="mkNo">Never mind</button></div>'}`;
     } else h += `<div class="mksteps" role="group" aria-label="Moves in the line">${plan.steps.map((q, k) => `<button data-s="${k}" aria-pressed="${k === sel}">${n > 1 ? `${k + 1}. ` : ''}${esc(labelOf(q))}</button>`).join('')}${n < 8 ? '<button id="mkAdd" class="go">+ Add a move</button>' : '<span class="small">Eight moves is the longest line for now.</span>'}</div>`;
     h += '</div>';
     // --- the chosen move ---
@@ -166,26 +179,28 @@
       h += `<div class="panel labp"><div class="mkhead"><h3>${n > 1 ? `Move ${sel + 1}: ` : ''}<span id="mkT">${esc(labelOf(s))}</span></h3>${own ? '' : '<button id="mkSwap">Swap</button>'}${n > 1 && !(one && own) ? '<button id="mkDel">Remove</button>' : ''}</div>`;
       h += rows(sliders(s, one, own, D));
       if (s.via !== 'kong') {
-        h += radio('d', [['', 'No flip'], ['front', 'Front'], ['back', 'Back'], ['side', 'Side']].map(([k, l]) => [k, l, k ? !!s.flips && (s.dir || 'front') === k : !s.flips]), 'Flip'); if (s.flips) h += rows([['mkFl', 'Flips', s.flips, 1, 4, 1, String, v => { s.flips = v; }]]);
-        h += rows([['mkTw', 'Twists', s.twist || 0, 0, 4, .5, v => (v % 1 ? `${v > 1 ? Math.floor(v) : ''}½` : v ? String(v) : 'none'), v => { s.twist = v; }]]);
-        if (s.flips) { h += radio('sh', [['tuck', 'Tuck'], ['pike', 'Pike'], ['layout', 'Straight'], ['cork', 'Off-axis']].map(([k, l]) => [k, l, (s.shape || 'tuck') === k]), 'Body shape'); if ((s.shape || 'tuck') === 'tuck' || s.shape === 'pike') h += rows([['mkTi', 'How tight', s.tight == null ? .7 : s.tight, 0, 1, .05, () => spinTxt(), v => { s.tight = v; }]]); }
+        const was = {pop: s.pop, bar: s.bar}, more = () => { for (const q of ['pop', 'bar']) if (was[q] === undefined) delete s[q]; else s[q] = was[q]; lift(s, sel, was.pop != null ? was.pop : D ? D.vy * D.vy / 19.62 : .35); }; // from the height before this drag
+        h += rows([['mkFl', 'Flips', s.flips || 0, 0, 4, 1, v => (v ? String(v) : 'none'), v => { s.flips = v; if (v) s.dir = s.dir || 'back'; else delete s.shape; more(); }]]);
+        if (s.flips) h += radio('d', [['front', 'Front'], ['back', 'Back'], ['side', 'Side']].map(([k, l]) => [k, l, (s.dir || 'front') === k]), 'Which way it flips');
+        h += rows([['mkTw', 'Twists', s.twist || 0, 0, 4, .5, v => (v % 1 ? `${v > 1 ? Math.floor(v) : ''}½` : v ? String(v) : 'none'), v => { s.twist = v; more(); }]]);
+        if (s.flips) { h += radio('sh', [['tuck', 'Tuck'], ['pike', 'Pike'], ['layout', 'Straight'], ['cork', 'Cork']].map(([k, l]) => [k, l, (s.shape || 'tuck') === k]), 'Body shape'); if ((s.shape || 'tuck') === 'tuck' || s.shape === 'pike') h += rows([['mkTi', 'How tight', s.tight == null ? .7 : s.tight, 0, 1, .05, () => spinTxt(), v => { s.tight = v; }]]); }
       }
       if (sel < n - 1) h += `<label class="switch"><input type="checkbox" id="mkFlow" ${s.land === 'flow' ? 'checked' : ''}> Straight into the next move, without stopping</label>`;
-      if (n > 1 && !plan.base && !plan.steps.some(firstOnly)) h += `<div class="labrow">${sel > 0 ? '<button id="mkUp">‹ Earlier</button>' : ''}${sel < n - 1 ? '<button id="mkDown">Later ›</button>' : ''}</div>`;
+      if (n > 1 && !plan.base && !plan.steps.some(q => q.via)) h += `<div class="labrow">${sel > 0 ? '<button id="mkUp">‹ Earlier</button>' : ''}${sel < n - 1 ? '<button id="mkDown">Later ›</button>' : ''}</div>`;
       h += '</div><div class="panel labp" id="mkNeed"></div>';
     }
     $('labMake').innerHTML = h;
     // --- what the buttons do ---
     const box = $('labMake'), hit = (id, f) => { const e = $(id); if (e) e.addEventListener('click', f); }, all = (sl, f) => { for (const b of box.querySelectorAll(sl)) b.addEventListener('click', () => f(b.dataset)); }, go = () => { rebuild(); maker(); };
-    for (const id in F) { const e = $(id); let held = false; e.addEventListener('input', () => { if (!held) { mark(); held = true; } F[id].set(+e.value); dirty = performance.now() + 90; $(id + 'V').textContent = F[id].txt(+e.value); relabel(); }); e.addEventListener('change', () => { const first = past.length === 1; held = false; if (first) maker(); }); }
+    for (const id in F) { const e = $(id); let held = false; e.addEventListener('input', () => { if (!held) { mark(); held = true; } F[id].set(+e.value); dirty = performance.now() + 90; $(id + 'V').textContent = F[id].txt(+e.value); relabel(); }); e.addEventListener('change', () => { const first = past.length === 1; held = false; if (first || id === 'mkFl' || id === 'mkTw') { if (dirty) { dirty = 0; rebuild(); } maker(); } }); } // flips and twists can raise the jump and bring up more choices
     hit('mkUndo', undo); hit('mkMine', () => { showSaved = !showSaved; maker(); }); hit('mkNo', () => { pick = null; maker(); }); hit('mkSwap', () => { pick = 'swap'; maker(); }); hit('mkAdd', () => { pick = 'add'; maker(); });
     hit('mkNew', () => { mark(); plan = {name: '', ...copy(PRE[1][1])}; sel = 0; openName = ''; pick = 'first'; const d = C.store.get(); if (d.moveDraft) { delete d.moveDraft; C.store.set(d); } rebuild(true); maker(); playing = true; });
     all('[data-p]', q => { const p = PRE[+q.p]; mark(); if (pick === 'first') { plan = {name: '', ...copy(p[1])}; sel = 0; pick = null; rebuild(true); maker(); playing = true; return; } let k = sel; if (pick === 'add') { k = plan.steps.length; plan.steps[k - 1].land = 'flow'; } put(k, p); pick = null; sel = k; rebuild(); choose(k); });
     all('[data-w2]', q => { mark(); which = +q.w2; plan = mineAs(); sel = 0; rebuild(true); maker(); playing = true; });
     all('[data-s]', q => choose(+q.s)); all('[data-sh]', q => { mark(); s.shape = q.sh; go(); });
-    all('[data-d]', q => { mark(); if (q.d) { s.dir = q.d; s.flips = s.flips || 1; if (!s.via && s.from !== 'bar') s.pop = Math.max(s.pop == null ? (D ? D.vy * D.vy / 19.62 : 0) : s.pop, own ? .45 : .55); } else { s.flips = 0; delete s.shape; } go(); });
+    all('[data-d]', q => { mark(); s.dir = q.d; go(); });
     hit('mkDel', () => { mark(); plan.steps.splice(sel, 1); if (plan.steps.length) delete plan.steps[plan.steps.length - 1].land; sel = Math.max(0, sel - 1); rebuild(); choose(sel); });
-    const swap = k => { mark(); const a = plan.steps[sel], b = plan.steps[k], la = a.land, lb = b.land, fa = a.from, fb = b.from, sa = a.speed, sb = b.speed; plan.steps[sel] = b; plan.steps[k] = a; const put2 = (o, key, v) => { if (v === undefined) delete o[key]; else o[key] = v; }; put2(b, 'land', la); put2(a, 'land', lb); put2(b, 'from', fa); put2(a, 'from', fb); put2(b, 'speed', sa); put2(a, 'speed', sb); rebuild(); choose(k); }; hit('mkUp', () => swap(sel - 1)); hit('mkDown', () => swap(sel + 1));
+    const swap = k => { mark(); const L = plan.steps, a = L[sel], b = L[k], la = a.land, lb = b.land, run = L[0].from === 'run' ? L[0].speed || 4.2 : 0; if (run) { delete L[0].from; delete L[0].speed; } L[sel] = b; L[k] = a; const land = (o, v) => { if (v === undefined) delete o.land; else o.land = v; }; land(b, la); land(a, lb); if (run && L[0].from !== 'bar') { L[0].from = 'run'; L[0].speed = run; } rebuild(); choose(k); }; hit('mkUp', () => swap(sel - 1)); hit('mkDown', () => swap(sel + 1));
     if ($('mkFlow')) $('mkFlow').addEventListener('change', e => { mark(); s.land = e.target.checked ? 'flow' : 'stick'; go(); });
     if (showSaved) mine(); keep(); need(); loopUi(); if (fk) { const e = box.querySelector(fk); if (e) e.focus({preventScroll: true}); }
   }
@@ -216,9 +231,9 @@
   }
   const spinTxt = () => { const q = M0 && M0.steps && M0.steps[sel]; return q && q.spin ? `${fmt(q.spin0, 1)} → ${fmt(q.spin, 1)} turns a second` : ''; };
   function need() { // what the move asks of you, beside the best you have shown on video
-    const el = $('mkNeed'), q = M0 && M0.steps && M0.steps[sel], s = plan && plan.steps[sel]; if (!el || !q || !s) return; const b = best(), ti = $('mkTiV'), W = M0.warn || []; if (ti) ti.textContent = spinTxt();
+    const el = $('mkNeed'), q = M0 && M0.steps && M0.steps[sel], s = plan && plan.steps[sel]; if (!el || !q || !s) return; const b = best(), ti = $('mkTiV'), W = (M0.warn || []).filter(x => x.k === sel || x.k == null).map(x => x.w); if (ti) ti.textContent = spinTxt();
     const row = (l, v, u, d, mine2, max) => { const w = clamp(v / max, 0, 1) * 100, ok = mine2 != null; return `<div><div class="srow"><span>${l}</span><span class="v">${fmt(v, d)} ${u}</span></div><div class="mkbar"><i style="width:${w}%"></i>${ok ? `<u style="left:${clamp(mine2 / max, 0, .985) * 100}%"></u>` : ''}</div>${ok ? `<p class="small">${v <= mine2 * 1.02 ? 'You have shown this much on video' : `Your best on video: <b>${fmt(mine2, d)} ${u}</b>`}</p>` : ''}</div>`; };
-    const rise = q.vy > 0 ? q.vy * q.vy / 19.62 : 0, where = {tuck: 'the tuck', pike: 'the pike'}[s.shape || 'tuck'] || 'the air', note = W.includes('far') ? 'The landing is too far for this swing. Bring it closer or raise the bar.' : W.includes('swing') ? 'This swing has to start above the bar.' : rise > 1.2 && !s.from ? 'Higher than people jump from the floor. Think trampoline.' : '';
+    const rise = q.vy > 0 ? q.vy * q.vy / 19.62 : 0, where = {tuck: 'the tuck', pike: 'the pike'}[s.shape || 'tuck'] || 'the air', note = W.includes('inside') ? 'This landing is inside another platform. Change the distance or the height.' : W.includes('through') ? 'The body passes through a platform somewhere in this line. Change a distance or a height.' : W.includes('reach') ? 'The bar is higher than people can jump to. Lower it.' : W.includes('far') ? 'The landing is too far for this swing. Bring it closer or raise the bar.' : W.includes('swing') ? 'This swing has to start above the bar.' : rise > 1.2 && !s.from ? 'Higher than people jump from the floor. Think trampoline.' : q.spin > 5 ? `This spins faster than bodies do. ${s.from === 'bar' ? 'Raise the bar' : 'Jump higher'}, land lower or take away a flip.` : '';
     el.innerHTML = `<h3>What it takes</h3>${note ? `<p class="small"><b>${note}</b></p>` : ''}${row('Time in the air', q.air, 's', 2, b.air, Math.max(1.4, q.air * 1.1))}${row('Jump height', rise, 'm', 2, b.height, Math.max(1.2, rise * 1.1))}${q.spin ? row('Spin from the push-off', q.spin0, 'turns/s', 1, null, Math.max(3.5, q.spin * 1.1)) + row(`Fastest spin, in ${where}`, q.spin, 'turns/s', 1, b.spin, Math.max(3.5, q.spin * 1.1)) : ''}<div class="srow"><span>Landing</span><span class="v">${fmt(q.impact, 1)} m/s</span><span class="c">like coming down from ${fmt(Math.max(0, q.impact * q.impact - q.vx * q.vx) / 19.62, 1)} m</span></div><p class="small">${TIP} Drawn for a body of ${Math.round(H0() * 100)} cm${C.store.get().height ? '' : ' (you have not given your height yet)'}.</p>`;
   }
 
@@ -240,7 +255,12 @@
     } catch (e) { if (e.message !== 'stopped') say('Could not make the video: ' + (e.message || e)); if (out && !done) try { await out.cancel(); } catch (x) { /* nothing left to undo */ } }
     finally { St.override = null; St.v.yaw = yaw; t = t0; C.AirVideo.awake(false); C.S.making = false; lock(false); }
   }
-  function caption(x, W, H) { const nm = mode === 'make' ? (plan.name || plan.steps.map((s, k) => nameOf(s)).join(' → ')) : '', i = M.info && world !== 'earth' ? `${HopStage.WORLDS[world].name}: ${fmt(M.info.dist, 1)} m, ${fmt(M.info.T, 1)} s` : ''; x.save(); x.textAlign = 'center'; x.shadowColor = '#000'; x.shadowBlur = 12; if (nm) { x.fillStyle = '#e9f0ff'; x.font = `700 ${nm.length > 34 ? 34 : 46}px "Chakra Petch", sans-serif`; x.fillText(nm.slice(0, 60), W / 2, H - (i ? 110 : 60)); } if (i) { x.fillStyle = '#c4ff3e'; x.font = '700 40px "Chakra Petch", sans-serif'; x.fillText(i, W / 2, H - 54); } x.restore(); }
+  function caption(x, W, H) { // the whole name fits: long lines are split between the moves and get smaller
+    const nm = mode === 'make' ? (plan.name || lineName()) : '', i = M.info && world !== 'earth' ? `${HopStage.WORLDS[world].name}: ${fmt(M.info.dist, 1)} m, ${fmt(M.info.T, 1)} s` : ''; x.save(); x.textAlign = 'center'; x.shadowColor = '#000'; x.shadowBlur = 12;
+    if (nm) { let rows = [], px = 46; for (; px >= 22; px -= 4) { x.font = `700 ${px}px "Chakra Petch", sans-serif`; rows = ['']; for (const w of nm.split(nm.includes(' → ') ? /(?<= →) / : ' ')) { const l = rows[rows.length - 1], q = l ? l + ' ' + w : w; if (l && x.measureText(q).width > W * .92) rows.push(w); else rows[rows.length - 1] = q; } if (rows.length <= (px > 34 ? 1 : 3) && rows.every(r => x.measureText(r).width <= W * .94)) break; }
+      x.fillStyle = '#e9f0ff'; rows.forEach((r, k) => x.fillText(r, W / 2, H - (i ? 110 : 60) - (rows.length - 1 - k) * px * 1.22)); }
+    if (i) { x.fillStyle = '#c4ff3e'; x.font = '700 40px "Chakra Petch", sans-serif'; x.fillText(i, W / 2, H - 54); } x.restore();
+  }
   async function picture() {
     if (busy) return; const cv = $('labCv'), wide = St.o.sculpt, W = wide ? 1920 : 1440, H = wide ? 1280 : 1800; busy = true;
     try { St.override = [W, H]; if (wide && St.auto) St.fit(); St.frame(t); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(cv, 0, 0, W, H); St.override = null; C.brandOn(x, W, H, await C.logo(), null); caption(x, W, H); const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); if (!b) throw new Error('not enough memory'); C.previewVideo(b, 'hoptics-3d.jpg', ''); }

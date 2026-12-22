@@ -152,7 +152,7 @@
     for (const s of ['l', 'r']) {
       const js = LEG[s].slice(1);
       const need = F.map((f, i) => f.ok && (badLeg[s][i] || !inPic(f, js[0]) || !inPic(f, js[1]))); // impossible, or out of the picture (a leg merely hard to see keeps the model's guess)
-      let i = 0;
+      const guess = new Uint8Array(n); let i = 0;
       while (i < n) {
         if (!need[i]) { i++; continue; }
         let k = i; while (k < n && need[k]) k++;
@@ -162,10 +162,14 @@
           if (short) { const u = (f.t - F[a].t) / (F[b].t - F[a].t); for (const j of js) { const pa = F[a].lm[j], pb = F[b].lm[j]; f.lm[j] = [pa[0] + (pb[0] - pa[0]) * u, pa[1] + (pb[1] - pa[1]) * u, 0.3]; if (f.w && F[a].w && F[b].w) f.w[j] = lerp3(F[a].w[j], F[b].w[j], u); } continue; }
           // only when the leg itself is not seen or impossible: a seen, possible leg is kept
           if (!badLeg[s][q] && inPic(f, js[0]) && inPic(f, js[1])) continue;
-          predictLeg(f, s, thighR, shinR, pct(BL2[s][0], q, 60, 0.85), pct(BL2[s][1], q, 60, 0.85)); stats.legPredicted++;
+          predictLeg(f, s, thighR, shinR, pct(BL2[s][0], q, 60, 0.85), pct(BL2[s][1], q, 60, 0.85)); stats.legPredicted++; guess[q] = 1;
         }
         i = k;
       }
+      // A leg at the edge of the picture is seen in one frame and guessed in the next. The guess bends to what was seen around it,
+      // so the leg does not flick between the two.
+      const smooth = guess.includes(1) && (typeof AirConsistency !== 'undefined' ? AirConsistency : require('./consistency.js')).smoothPath;
+      if (smooth) for (let a = 0; a < n;) { if (!guess[a]) { a++; continue; } let b = a, gap = 0; while (b + 1 < n && gap <= 8) { b++; gap = guess[b] ? 0 : gap + 1; } const lo = Math.max(0, a - 10), hi = Math.min(n - 1, b + 2), N = hi - lo + 1; if (F.slice(lo, hi + 1).filter(f => f.ok).length > 6) for (const j of js) for (const c of [0, 1]) { let last = null; const z = [], w = []; for (let q = lo; q <= hi; q++) { const f = F[q]; if (f.ok) last = f.lm[j][c] - f.lm[LEG[s][0]][c]; z.push(last == null ? 0 : last); w.push(f.ok ? (guess[q] ? 0.02 : 1) : 0); } const x = smooth(Float64Array.from(z), Float64Array.from(w), 0.16); for (let q = lo; q <= hi; q++) if (guess[q] && F[q].ok) F[q].lm[j][c] = F[q].lm[LEG[s][0]][c] + x[q - lo]; } a = b + 1; }
     }
     F.plausible = stats;
   }
@@ -474,7 +478,7 @@
       if (ay < -6 && ay > -15 && ah < 5 && rms < 0.035) for (let k = i - hw; k <= i + hw; k++) ff[k] = true;
     }
     // Contacts from the picture (more precise than depth); fall back to the 3D estimate where the picture has no answer.
-    const okF = frames.map(f => f.ok), c2 = contacts2D(lS, okF, t, fs, n, opts.touch === false ? null : frames);
+    const okF = frames.map(f => f.ok), c2 = contacts2D(lS, okF, t, fs, n, opts.touch === false ? null : frames, ff);
     for (const k in contact) contact[k] = contact[k].map((v, i) => c2.okB[i] ? c2[k][i] : false);
     // Flights: stretches with nothing in contact, checked against physics.
     // Holding a bar: a hand that is still in the picture and above the shoulders (the bar does not move; a hand
@@ -562,6 +566,9 @@
       for (let k = a; k <= b; k++) flightRun[k] = true;
       fits.push({a, b, t0: t[a], fit});
     }
+    // Every flight is known now, so outside them something carries the body. Where no foot or hand was found to do it, the foot that
+    // moves least does, as long as it hardly moves (this only fills in what is touched: no flight and no timing changes with it).
+    for (let i = 0; i < n; i++) if (!flightRun[i] && !holdBar[i] && !est[i] && !Object.keys(contact).some(k => contact[k][i])) for (const k of ['lFoot', 'rFoot']) if (c2.soft[k] && c2.soft[k][i]) contact[k][i] = true;
     if (typeof process !== 'undefined' && process.env.DBGC) for (let i = 0; i < n; i++) console.log('c', i, t[i].toFixed(2), okF[i] ? 'ok' : '--', est[i] ? 'est' : '   ', ['lFoot', 'rFoot', 'lHand', 'rHand'].map(k => contact[k][i] ? k : '.'.padEnd(k.length)).join(' '), holdBar[i] ? 'BAR' : '', flightRun[i] ? 'FLIGHT' : '');
     // Physics-constrained flights (PhysCap-style): in the air only gravity acts, so the centre of mass follows the
     // fitted parabola exactly and the whole body moves with it; the noisy per-frame guesses are replaced.
@@ -743,7 +750,7 @@
   // Contacts from the picture: a foot or hand that stays still in the image (fixed camera) is on something.
   // The image is far more precise than depth, so takeoff and landing are found here. Speed is in torso lengths per
   // second so it works at any distance; stillness must last ~0.1 s, longer than a foot "pauses" at the top of a jump.
-  function contacts2D(lS, okRaw, t, fs, n, raw) {
+  function contacts2D(lS, okRaw, t, fs, n, raw, free) {
     // short tracking gaps (up to 3 frames) are bridged: a planted foot does not lift because one frame was dropped
     const okF = okRaw.slice();
     for (let i = 0; i < n;) { if (okRaw[i]) { i++; continue; } let j = i; while (j < n && !okRaw[j]) j++; if (i > 0 && j < n && j - i <= 3) for (let k = i; k < j; k++) okF[k] = true; i = j; }
@@ -751,19 +758,33 @@
     const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const torsoRaw = t.map((_, i) => okF[i] ? d2(mid2(P2(J.lSh, i), P2(J.rSh, i)), mid2(P2(J.lHip, i), P2(J.rHip, i))) : NaN);
     const w = Math.max(3, Math.round(fs * 0.25)), torso = torsoRaw.map((_, i) => { const v = []; for (let k = Math.max(0, i - w); k <= Math.min(n - 1, i + w); k++) if (Number.isFinite(torsoRaw[k])) v.push(torsoRaw[k]); return v.length ? median(v) : NaN; });
-    const tor = fillLinear(torso), h = Math.max(1, Math.round(fs / 30));
-    const speed = j => t.map((_, i) => { const a = Math.max(0, i - h), b = Math.min(n - 1, i + h); return d2(P2(j, a), P2(j, b)) / (t[b] - t[a]) / tor[i]; });
+    // bent forward towards the camera a torso looks short, and everything measured in torso lengths would look fast: the body
+    // is never taken for smaller than 80% of what it measured within 1.5 s
+    const w15 = Math.round(fs * 1.5), top = torso.map((_, i) => { const v = []; for (let k = Math.max(0, i - w15); k <= Math.min(n - 1, i + w15); k += 3) if (Number.isFinite(torso[k])) v.push(torso[k]); v.sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * 0.8)] : NaN; });
+    const seenT = fillLinear(torso), tor = fillLinear(torso.map((v, i) => (Number.isFinite(v) ? Math.max(v, 0.8 * top[i]) : v))), h = Math.max(1, Math.round(fs / 30));
+    const speed = (j, size) => t.map((_, i) => { const a = Math.max(0, i - h), b = Math.min(n - 1, i + h), p = P2(j, a), q = P2(j, b); return d2(p, q) / (t[b] - t[a]) / size[i]; });
     const run = (arr, len) => { const out = arr.slice().fill(false); let i = 0; while (i < n) { if (!arr[i]) { i++; continue; } let j = i; while (j < n && arr[j]) j++; if (j - i >= len) for (let k = i; k < j; k++) out[k] = true; i = j; } return out; };
-    const minRun = Math.max(5, Math.round(fs * 0.1)), still = 0.6;
+    const minRun = Math.max(5, Math.round(fs * 0.1)), still = 0.6, SOFT = 0.9;
     const pts = {lFoot: [J.lToe, J.lHeel, J.lAn], rFoot: [J.rToe, J.rHeel, J.rAn], lHand: [J.lWr, J.lIdx], rHand: [J.rWr, J.rIdx]};
-    const out = {};
+    const out = {}, held = [], soft2 = {};
     for (const k in pts) {
-      const sp = pts[k].map(speed);
+      const sp = pts[k].map(j => speed(j, k.includes('Hand') ? seenT : tor));
       // a gripping hand turns around the bar (wrist moves a little), so hands get a looser limit than planted feet
       const lim = k.includes('Hand') ? 1.8 : still;
       const ok = t.map((_, i) => okF[i] && pts[k].some((j, z) => sp[z][i] < lim));
       if (typeof process !== 'undefined' && process.env.DBGS && k === process.env.DBGS) for (let i = 0; i < n; i++) console.log('s', i, t[i].toFixed(2), okF[i] ? 'ok' : '--', pts[k].map((j, z) => sp[z][i].toFixed(2)).join(' '), tor[i].toFixed(0));
-      let c = run(ok, minRun);
+      // One shaky frame does not lift a planted foot: the contact holds while the foot stays nearly still, as long as it was
+      // really still for the full 0.1 s in all. (The top of a jump is that slow for about half as long.)
+      let c;
+      if (k.includes('Hand')) c = run(ok, minRun);
+      else { c = ok.slice().fill(false); const soft = t.map((_, i) => okF[i] && pts[k].some((j, z) => sp[z][i] < SOFT)); let i = 0; while (i < n) { if (!soft[i]) { i++; continue; } let j = i, q = 0; while (j < n && soft[j]) { if (ok[j]) q++; j++; } if (q >= minRun) for (let e = i; e < j; e++) c[e] = true; i = j; }
+        // A small or blurred foot trembles in the picture although it stands. Where the body is clearly not falling, something carries
+        // it: there a foot counts as planted when its average movement over 0.15 s is close to nothing, tremble or not.
+        if (free) { const w = Math.max(3, Math.round(fs * 0.07)), q = [0, 1].map(d => t.map((_, i) => pts[k].reduce((x, j) => x + lS[j][d][i], 0) / 3)), v = t.map((_, i) => { const a = Math.max(0, i - w), b = Math.min(n - 1, i + w); let sx = 0, m = 0; for (let e = a; e <= b; e++) { sx += t[e]; m++; } sx /= m; let xx = 0; const g = [0, 0]; for (let e = a; e <= b; e++) { xx += (t[e] - sx) ** 2; for (const d of [0, 1]) g[d] += (t[e] - sx) * q[d][e]; } return Math.hypot(g[0], g[1]) / xx / tor[i]; }), hipY = i => (lS[J.lHip][1][i] + lS[J.rHip][1][i]) / 2, below = i => okF[i] && Math.max(...pts[k].map(j => lS[j][1][i])) - hipY(i) > 0.35 * tor[i];
+          const calm = run(t.map((_, i) => !free[i] && v[i] < 1.5 && below(i)), minRun);
+          for (let i = 0; i < n;) { if (!calm[i]) { i++; continue; } let j = i, e = -1; while (j < n && calm[j]) { if (v[j] < 0.9 || c[j]) e = j; j++; } for (let q = i; q <= (e < 0 ? j - 1 : e); q++) c[q] = true; i = j; } // where the foot starts to go is where it was last really still
+          soft2[k] = run(t.map((_, i) => v[i] < 2.2 && below(i)), minRun); }
+      }
       // Edges: a landing foot is still settling (impact, smoothing) for a moment after touchdown, and a foot
       // starts moving a little before it leaves. Extend each still run back while the foot is clearly slowing
       // down into it (touchdown), and forward while it only starts to move (takeoff).
@@ -782,7 +803,7 @@
         // ...and it is reaching away from the body's centre: a hand gripping the shins in a tuck sits near the CoM
         // and can look still at the top of a flight
         const cm = i => { const hm = mid2(P2(J.lHip, i), P2(J.rHip, i)), sm = mid2(P2(J.lSh, i), P2(J.rSh, i)); return [hm[0] + 0.4 * (sm[0] - hm[0]), hm[1] + 0.4 * (sm[1] - hm[1])]; };
-        c = c.map((v, i) => v && d2(P2(wr, i), cm(i)) > 1.1 * tor[i] && (lS[wr][1][i] < lS[sh][1][i] || d2(P2(wr, i), P2(hip, i)) > 0.8 * tor[i]));
+        c = c.map((v, i) => v && d2(P2(wr, i), cm(i)) > 1.1 * seenT[i] && (lS[wr][1][i] < lS[sh][1][i] || d2(P2(wr, i), P2(hip, i)) > 0.8 * seenT[i]));
       }
       // Touchdown from the foot's height in the picture (raw, unsmoothed): a landing foot is down from the first frame
       // it reaches the level it then stands at. The speed rule above reacts 2-3 frames late at touchdown (checked
@@ -801,8 +822,10 @@
         }
       }
       out[k] = c;
+      // The body was unreadable for a moment (up to 0.2 s), but the foot stood in the same place before and after: it never left
+      for (let i = 1; i < n;) { if (okF[i]) { i++; continue; } let j = i; while (j < n && !okF[j]) j++; if (j < n && j - i <= Math.round(fs * 0.2)) { const at = q => [0, 1].map(d => pts[k].reduce((x, z) => x + lS[z][d][q], 0) / pts[k].length), near = c[i - 1] || c[i - 2] || c[j] || c[j + 1]; if (near && k.includes('Foot') && d2(at(i - 1), at(j)) < 0.2 * tor[i]) { for (let q = i - 1; q <= j; q++) c[q] = true; for (let q = i; q < j; q++) held.push(q); } } i = j; }
     }
-    out.okB = okF;
+    out.soft = soft2; out.okB = okF.slice(); for (const q of held) out.okB[q] = true;
     return out;
   }
 

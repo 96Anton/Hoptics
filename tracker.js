@@ -161,7 +161,12 @@
     const proc = document.createElement('canvas'); proc.width = W; proc.height = H; const pctx = proc.getContext('2d');
     const clampRoi = r => { const w = Math.min(Math.max(r.w, 96), Math.max(W, H)); return {x: Math.max(Math.min(r.x, W - w * 0.5), -w * 0.5), y: Math.max(Math.min(r.y, H - w * 0.5), -w * 0.5), w}; };
     const roiAround = (c, size) => clampRoi({x: c[0] - size / 2, y: c[1] - size / 2, w: size});
-    const roiFrom = lm => { const s = bodySize(lm) * 1.6 + 30, c = [(Math.min(...lm.map(p => p[0])) + Math.max(...lm.map(p => p[0]))) / 2, (Math.min(...lm.map(p => p[1])) + Math.max(...lm.map(p => p[1]))) / 2]; return roiAround(c, s); };
+    // How much of the picture the model gets. Close to the body, a shadow or a wall is taken for a dark leg less often; too close,
+    // and a body that opens up from a crouch or throws the arms up grows out of the crop. So: close, measured on the largest the
+    // body has been during the last second, and more room as soon as it is not upright.
+    const ZOOM = o.zoom || 1.32, TILT = o.zoomTilt || 1.6, sizes = [];
+    const tiltOf = L => Math.abs(Math.atan2(L[11][0] + L[12][0] - L[23][0] - L[24][0], L[23][1] + L[24][1] - L[11][1] - L[12][1]));
+    const roiFrom = lm => { const z = tiltOf(lm) > 0.6 ? TILT : ZOOM, s = Math.max(bodySize(lm), 0.85 * Math.max(0, ...sizes)) * z + 30, c = [(Math.min(...lm.map(p => p[0])) + Math.max(...lm.map(p => p[0]))) / 2, (Math.min(...lm.map(p => p[1])) + Math.max(...lm.map(p => p[1]))) / 2]; return roiAround(c, s); };
     const frames = [], ident = new Identity(), stats = {refinds: 0, rotated: 0, backfilled: 0, lost: 0, searches: 0};
     const hist = []; // accepted {t, c, size}
     const n = clip.b - clip.a + 1;
@@ -208,14 +213,27 @@
       if (best) best.all = all;
       return best;
     };
+    // Did an arm or a leg jump away from where it was going? Then the picture is looked at again (closer and brighter, then turned
+    // so that the body stands up) and every answer is kept: the check afterwards takes the one that fits, limb by limb.
+    const LOOK = [[13, 0], [15, 0], [14, 0], [16, 0], [25, 1], [27, 1], [26, 1], [28, 1]];
+    const jumpy = (lm, t) => {
+      const g = []; for (let i = frames.length - 1; i >= 0 && g.length < 2 && t - frames[i].t < 0.12; i--) if (frames[i].ok && frames[i].lm) g.push(frames[i].lm); if (g.length < 2) return false;
+      const c = (l, hip) => (hip ? [(l[23][0] + l[24][0]) / 2, (l[23][1] + l[24][1]) / 2] : [(l[11][0] + l[12][0]) / 2, (l[11][1] + l[12][1]) / 2]), T = Math.max(6, Math.max(...[lm, ...g].map(l => Math.hypot(c(l, 0)[0] - c(l, 1)[0], c(l, 0)[1] - c(l, 1)[1]))));
+      return LOOK.some(([j, h]) => { const [p, a, b] = [lm, ...g].map(l => { const q = c(l, h); return [(l[j][0] - q[0]) / T, (l[j][1] - q[1]) / T]; }), v = [a[0] - b[0], a[1] - b[1]]; return Math.hypot(p[0] - a[0] - 0.6 * v[0], p[1] - a[1] - 0.6 * v[1]) > 0.24 + 0.5 * Math.hypot(v[0], v[1]); });
+    };
+    const lookAgain = async (source, best, t, pred) => {
+      if (o.noLook || !jumpy(best.d.lm, t) || (stats.looks || 0) > 40 + 0.6 * frames.length) return;
+      const L = best.d.lm, xs = L.map(p => p[0]), ys = L.map(p => p[1]), size = Math.max(bodySize(L), hist.length ? stableSize() : 0), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], tilt = Math.atan2(L[11][0] + L[12][0] - L[23][0] - L[24][0], L[23][1] + L[24][1] - L[11][1] - L[12][1]) * 180 / Math.PI, rot = Math.abs(tilt) > 25 ? -tilt : 0;
+      for (const [z, bright] of [[1.18, true], [1.4, false]]) { if (overTime()) break; const d = await detect(source, roiAround(c, size * z + 30), rot, true, bright); stats.looks = (stats.looks || 0) + 1; if (!d || !plausible(d, pred && {...pred, gap: Math.max(pred.gap, 0.05)})) continue; best.all.push({lm: d.lm, w: d.w, score: d.score, rot}); if (!jumpy(d.lm, t)) break; }
+    };
     const accept = (best, t) => {
       const {d, h, rot} = best;
       if (rot) stats.rotated++;
       ident.add(h);
-      hist.push({t, c: com2(d.lm), size: bodySize(d.lm)}); if (hist.length > 30) hist.shift();
+      hist.push({t, c: com2(d.lm), size: bodySize(d.lm)}); if (hist.length > 30) hist.shift(); sizes.push(bodySize(d.lm)); if (sizes.length > 60) sizes.shift();
       // Sticky crop: keep the same crop while the athlete still fits well inside it. A crop that re-centres on every
       // frame makes planted feet wobble in the result; a steady crop gives the model the same view each time.
-      const nr = roiFrom(d.lm), xs = d.lm.map(p => p[0]), ys = d.lm.map(p => p[1]), m = 0.12 * roi.w;
+      const nr = roiFrom(d.lm), xs = d.lm.map(p => p[0]), ys = d.lm.map(p => p[1]), m = 0.045 * roi.w;
       const fits = roi && nr.w > roi.w * 0.8 && nr.w < roi.w * 1.2 && Math.min(...xs) > roi.x + m && Math.max(...xs) < roi.x + roi.w - m && Math.min(...ys) > roi.y + m && Math.max(...ys) < roi.y + roi.w - m;
       if (!fits) roi = nr;
     };
@@ -320,6 +338,7 @@
         const relaxed = pred ? {...pred, gap: pred.gap + 0.5} : null; // identity decides, distance only loosely
         for (let ci = 0; ci < Math.min(cands.length, 12); ci++) { if (budget <= 0 || overTime()) break; best = await attempt(proc, cands[ci], relaxed, true, [0]); if (best) { if (ci < moving.length) stats.motionRefinds = (stats.motionRefinds || 0) + 1; break; } }
       }
+      if (best) await lookAgain(proc, best, time, pred);
       if (o.log) o.log(`frame ${index}: ${best ? 'OK ' + (best.rot || '') + ' score ' + best.d.score.toFixed(2) : 'LOST'}`);
       if (best) {
         accept(best, time);

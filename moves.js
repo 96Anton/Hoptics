@@ -64,7 +64,7 @@
   }
   // path with given place, speed and acceleration at both ends
   function quint(T, p0, v0, a0, p1, v1, a1) { const f = [0, 1, 2].map(k => { const h = p1[k] - p0[k] - v0[k] * T - a0[k] * T * T / 2, v = v1[k] - v0[k] - a0[k] * T, a = a1[k] - a0[k], T2 = T * T; return [p0[k], v0[k], a0[k] / 2, (20 * h - 8 * v * T + a * T2) / (2 * T2 * T), (-30 * h + 14 * v * T - 2 * a * T2) / (2 * T2 * T2), (12 * h - 6 * v * T + a * T2) / (2 * T2 * T2 * T)]; }); return t => f.map(c => c[0] + t * (c[1] + t * (c[2] + t * (c[3] + t * (c[4] + t * c[5]))))); }
-  const g3 = [0, -G, 0], o3 = [0, 0, 0];
+  const g3 = [0, -G, 0], o3 = [0, 0, 0], BAR_STEP = .85; // how far in front of you a bar hangs when you jump up to it
 
   // angles back from joints: the inverse of joints(), for poses taken from a filmed clip. fc: the way the body faces
   function anglesOf(P, fc) {
@@ -76,9 +76,9 @@
   const facing = P => { const a = add(unit(sub(P[12], P[11])), unit(sub(P[24], P[23]))); return Math.atan2(-a[0], a[2]); }; // the way the chest points, seen from above
 
   /* The plan: {H, start: {y}, steps: [...]}. A step leaves the place you stand on and arrives at the next one:
-     {gap, dy, pop, from: 'stand'|'run'|'bar'|'clip', flips, dir: 'front'|'back'|'side', twist (turns), shape: 'tuck'|'pike'|'layout'|'hop'|'float', tight 0..1, via: null|'kong'|'wall', land: 'stick'|'flow'} */
+     {gap, dy, pop, from: 'stand'|'run'|'bar'|'clip' ('bar' works anywhere in the line), flips, dir: 'front'|'back'|'side', twist (turns), shape: 'tuck'|'pike'|'layout'|'hop'|'float', tight 0..1, via: null|'kong'|'wall', land: 'stick'|'flow'} */
   function build(plan, opt = {}) {
-    const B = bones(plan.H || 1.8, opt.bones), out = {P: [], com: [], flights: [], phases: [], surf: [], fs: FS}, warn = [];
+    const B = bones(plan.H || 1.8, opt.bones), out = {P: [], com: [], flights: [], phases: [], surf: [], spots: [], fs: FS}, warn = []; const say = (k, w) => { if (!warn.some(q => q.k === k && q.w === w)) warn.push({k, w}); };
     let face = 0, pos = [0, plan.start && plan.start.y || 0, 0]; // where the toes are; travel is along +x
     const F = () => [Math.cos(face), 0, Math.sin(face)], phase = (name, a) => { const n = out.P.length; if (n > a) out.phases.push({name, a, b: n - 1}); };
     const world = (L, fc, at) => { const c = Math.cos(fc), s = Math.sin(fc); return L.map(p => [p[0] * c - p[2] * s + at[0], p[1] + at[1], p[0] * s + p[2] * c + at[2]]); }; // body frame -> room (forward turned by the way you face)
@@ -120,12 +120,14 @@
       }
       phase('Run-up', a);
     }
+    out.spots.push({k: 0, x: pos[0], z: pos[2], y: pos[1], face, run: runV > 0, bar: first.from === 'bar'});
     if (first.from !== 'bar' && first.from !== 'clip' && !runV) hold(.35, 'Ready');
     // ----- every step of the line -----
     steps.forEach((st, k) => {
       const last = k === steps.length - 1, next = steps[k + 1], flips = Math.max(0, st.flips || 0), sg = st.dir === 'back' ? -1 : 1, side = st.dir === 'side', tw = st.twist || 0, shape = flips || Math.abs(tw) > .75 ? st.shape || (flips ? 'tuck' : 'layout') : st.shape || 'hop';
-      const gap = st.gap == null ? 1.5 : st.gap, to = [pos[0] + gap, pos[1] + (st.dy || 0), pos[2]], cosF = Math.cos(face); // travel seen by the body: forward (1) or backward (-1)
-      let spin = 2 * Math.PI * tw, face2 = face + spin; const cos2 = Math.cos(face2);
+      const start = out.P.length, reach = k > 0 && st.from === 'bar', off0 = reach ? BAR_STEP : 0, gap = st.gap == null ? 1.5 : st.gap, to = [pos[0] + off0 + gap, pos[1] + (st.dy || 0), pos[2]], cosF = Math.cos(face); // travel seen by the body: forward (1) or backward (-1)
+      // at a bar you always face the way you swing
+      const faceB = st.from === 'bar' ? 2 * Math.PI * Math.round(face / 2 / Math.PI) : face; let spin = 2 * Math.PI * tw, face2 = faceB + spin; const cos2 = Math.cos(face2);
       // flight time from the height of the jump
       const setP = full(flips ? (side ? POSE.drive : sg < 0 ? POSE.set : POSE.setF) : POSE.drive), one = k === 0 && runV > 0 && !flips ? cur.foot : null;
       const pop = Math.max(st.pop == null ? .35 : st.pop, (st.dy || 0) + .12); let vy = Math.sqrt(2 * G * pop), T = vy / G * 2, vx = 0, pTO = setP, pTD = full(POSE.reach), cTO, cTD;
@@ -133,11 +135,11 @@
         const aT = clamp(Math.atan2(vx, vy + 1.6) / D2R * .62, -30, 40) * cosF, aL = clamp(vx * 6.6, -26, 26) * cos2; pTO = lean(setP, aT); pTD = lean(full(flips && Math.abs(vx) < 1 ? {...POSE.reach, th: 38, sh: -4, t: 18, ua: 74} : POSE.reach), -aL);
         cTO = add(pos, over(pTO, face)); cTD = add(to, over(pTD, face2)); const dy = cTD[1] - cTO[1], ds = vy * vy - 2 * G * dy; T = (vy + Math.sqrt(Math.max(.05, ds))) / G; vx = (cTD[0] - cTO[0]) / T; }
       let vO = [vx, vy, 0], vI = [vx, vy - G * T, 0], a0 = out.P.length, V = null; const clip = k === 0 && st.from === 'clip' && opt.base ? opt.base : null;
-      if (st.via === 'kong') V = kongPlan(st, pTO, cTO, pTD, cTD); else if (st.via === 'wall') V = wallPlan(st, pTO, cTO, pTD, cTD); if (V) vO = V.vO;
+      if (st.via === 'kong') V = kongPlan(st, pTO, cTO, pTD, cTD); else if (st.via === 'wall') V = wallPlan(st, pTO, cTO, pTD, cTD); else if (reach) V = barPlan(); if (V) vO = V.vO;
       // --- push off ---
       if (clip) { // your own run-up and push-off, moved so it leaves from here
         const W = fitClip(clip, st, pos); pTO = W.pTO; pTD = W.pTD; cTO = W.cTO; cTD = W.cTD; T = W.T; vO = W.vO; vI = [vO[0], vO[1] - G * T, 0]; vx = vO[0]; vy = vO[1]; face = W.face; W.pre.forEach((P, i) => push(P, W.preC[i])); phase('Your run-up', 0); cur.W = W; }
-      else if (k === 0 && st.from === 'bar') swingIn();
+      else if (k === 0 && st.from === 'bar') swing(pos[0], null);
       else if (k === 0 && runV) { // last steps, then a powerful plant on both feet
         const nS = 5, plant = add(pos, [0, 0, 0]); runUp(runV, nS, add(plant, [-clamp(runV * .36, .9, 1.9), 0, 0])); a0 = out.P.length;
         const c0 = cur.c, tdP = lean(full({...POSE.reach, t: 12, th: 42, sh: 4, ua: -30, fa: 10}), -clamp(runV * 4.4, 8, 24)), cA = add(plant, over(tdP, 0)), dy = cA[1] - c0[1], v0y = 1.15, Tf = Math.max(.12, (v0y + Math.sqrt(Math.max(.05, v0y * v0y - 2 * G * dy))) / G), vx0 = (cA[0] - c0[0]) / Tf, n = ts(Tf), pz = curve([[0, cur.p], [Tf * .5, blend(cur.p, tdP, .55)], [Tf, tdP]]);
@@ -164,10 +166,10 @@
         const dA = (w[i] + w[i + 1]) / 2 / sum * Math.abs(turn) * n / T; if (flips) pk = Math.max(pk, dA); ang += (w[i] + w[i + 1]) / 2;
       }
       out.flights.push([a0, out.P.length - 1]); phase(flips ? `${flips > 1 ? ['', '', 'Double ', 'Triple ', 'Quad '][flips] || flips + 'x ' : ''}${side ? 'side flip' : sg < 0 ? 'back flip' : 'front flip'}` : 'Flight', a0); out.phases[out.phases.length - 1].name = cap(out.phases[out.phases.length - 1].name);
-      (out.steps = out.steps || []).push({air: T, height: pop, speed: Math.hypot(vx, vy), vx, vy, impact: Math.hypot(vI[0], vI[1]), spin: pk / 2 / Math.PI, spin0: flips ? w[0] / .25 / sum * Math.abs(turn) * n / T / 2 / Math.PI : 0, twist: Math.abs(tw) / T, gap: to[0] - pos[0], dy: st.dy || 0, f: out.flights[out.flights.length - 1], feet: pos[1]});
+      (out.steps = out.steps || []).push({air: T, height: pop, speed: Math.hypot(vx, vy), vx, vy, impact: Math.hypot(vI[0], vI[1]), spin: pk / 2 / Math.PI, spin0: flips ? w[0] / .25 / sum * Math.abs(turn) * n / T / 2 / Math.PI : 0, twist: Math.abs(tw) / T, gap: to[0] - pos[0] - off0, dy: st.dy || 0, a: start, f: out.flights[out.flights.length - 1], feet: pos[1]});
       // --- landing ---
-      if (clip) { const W = cur.W; face = W.face + spin; a0 = out.P.length; W.after(face, cTD, vI).forEach(([P, c]) => push(P, c)); phase('Your landing', a0); pos = W.toes; if (!last) { const stand = full(POSE.stand), toes = feetAt(pos, face), e = out.P[out.P.length - 1], c1 = out.com[out.com.length - 1], cS = [pos[0] - .09 * Math.cos(face), add(pos, over(stand, face))[1], pos[2] - .09 * Math.sin(face)], p0 = anglesOf(e, face), n5 = 30; for (let i = 1; i <= n5; i++) { const u = ease(i / n5), q = lerp(c1, cS, u); push(place(blend(p0, stand, u), q, face, toes), q); } cur = {p: stand, c: cS, v: o3}; } return; }
-      face = face2; pos = to; a0 = out.P.length; cur = {p: pTD, c: cTD, v: vI}; const flow = next && next.flow !== false && st.land === 'flow'; if (flow) { cur.flow = true; return; }
+      if (clip) { const W = cur.W; face = W.face + spin; a0 = out.P.length; W.after(face, cTD, vI).forEach(([P, c]) => push(P, c)); phase('Your landing', a0); pos = W.toes; out.spots.push({k: k + 1, x: pos[0], z: pos[2], y: pos[1], face}); if (!last) { const stand = full(POSE.stand), toes = feetAt(pos, face), e = out.P[out.P.length - 1], c1 = out.com[out.com.length - 1], cS = [pos[0] - .09 * Math.cos(face), add(pos, over(stand, face))[1], pos[2] - .09 * Math.sin(face)], p0 = anglesOf(e, face), n5 = 30; for (let i = 1; i <= n5; i++) { const u = ease(i / n5), q = lerp(c1, cS, u); push(place(blend(p0, stand, u), q, face, toes), q); } cur = {p: stand, c: cS, v: o3}; } return; }
+      face = face2; pos = to; out.spots.push({k: k + 1, x: pos[0], z: pos[2], y: pos[1], face}); a0 = out.P.length; cur = {p: pTD, c: cTD, v: vI}; const flow = next && next.flow !== false && st.land === 'flow'; if (flow) { cur.flow = true; return; }
       const toes = feetAt(pos, face), stand = full(POSE.stand), cS = [pos[0] - .09 * Math.cos(face), add(pos, over(stand, face))[1], pos[2]], deep = clamp(.16 + Math.abs(vI[1]) * .062, .2, .56), cQ = [pos[0] - .07 * Math.cos(face), cS[1] - deep - .06, pos[2]], sq = blend(full(POSE.reach), full(POSE.squat), clamp(deep / .42, .4, 1.1)), T3 = clamp(2.35 * Math.max(.1, cTD[1] - cQ[1]) / Math.abs(vI[1]), .16, .5), q3 = quint(T3, cTD, vI, g3, cQ, o3, [0, 5, 0]), n3 = ts(T3), p3 = curve([[0, pTD], [T3 * .55, blend(pTD, sq, .72)], [T3, sq]]);
       for (let i = 0; i < n3; i++) { const t = i / n3 * T3, q = q3(t); push(place(p3(t), q, face, toes), q); } phase('Landing', a0); a0 = out.P.length;
       const T4 = .62, q4 = quint(T4, cQ, o3, [0, 5, 0], cS, o3, o3), n4 = ts(T4), p4 = curve([[0, sq], [T4 * .5, blend(sq, stand, .5)], [T4, stand]]); for (let i = 0; i < n4; i++) { const t = i / n4 * T4, q = q4(t); push(place(p4(t), q, face, toes), q); } cur = {p: stand, c: cS, v: o3}; phase('Stand up', a0); if (last) hold(.5, 'Stuck'); else hold(.12);
@@ -191,18 +193,31 @@
         const q1 = quint(Tc, cA, [v, vy0 - G * tA, 0], g3, cB, [vb, vyB, 0], g3), m = ts(Tc), pb = curve([[0, w0], [Tc * .5, blend(w0, w1, .45)], [Tc, w1]]); for (let i = 0; i < m; i++) { const t = i / m * Tc, q = q1(t); push(place(pb(t), q, 0, [toe, null]), q); } phase('Wall', a);
         to[0] = land; cTD = [land + off, c1[1], 0]; cTO = cB; vO = [vb, vyB, 0]; vx = vb; vy = vyB; T = tB; vI = [vx, vy - G * T, 0]; pTO = w1; }};
     }
-    function swingIn() { // hanging in a bar: swing back, swing through, let go
-      const bh = st.bar || 2.5, fr = (st.release || 42) * D2R, hang = full(POSE.hang), arch = full(POSE.arch), kick = full(POSE.kickUp), rad = p => -comOf(joints(p, B))[1] + joints(p, B)[15][1], R0 = rad(hang), bx = pos[0], hb = [bx, pos[1] + bh, 0], cAt = (f, R) => [bx + Math.sin(f) * R, hb[1] - Math.cos(f) * R, 0];
-      cTO = cAt(fr, R0 * .97); let v = 0; const tgt = cTD; for (let q = 1; q < 9; q += .02) { const ux = q * Math.cos(fr), uy = q * Math.sin(fr), ds = uy * uy - 2 * G * (tgt[1] - cTO[1]); if (ds < 0) continue; const t = (uy + Math.sqrt(ds)) / G; if (cTO[0] + ux * t >= tgt[0]) { v = q; T = t; break; } } if (!v) { v = 6; T = 1; warn.push('far'); }
-      vx = (tgt[0] - cTO[0]) / T; vy = (tgt[1] - cTO[1] + G * T * T / 2) / T; vO = [vx, vy, 0]; vI = [vx, vy - G * T, 0]; const E = Math.cos(fr) - Math.hypot(vx, vy) ** 2 / (2 * G * R0), f0 = Math.acos(clamp(E, -.94, .98)); if (E < -.3) warn.push('swing');
-      out.surf.push({type: 'rail', a: [bx, hb[1], -1.1], b: [bx, hb[1], 1.1]}); let f = -f0, w = 0; const F0 = []; for (let i = 0; i < 400 && f < fr; i++) { F0.push(f); for (let z = 0; z < 8; z++) { w += -G / R0 * Math.sin(f) / FS / 8; f += w / FS / 8; } }
-      const pre = []; const amp = f0 * .62, wT = 2 * Math.PI / Math.sqrt(G / R0) / 60 * 60; for (let i = 0; i < Math.round(wT * .5 * FS); i++) pre.push(mix(amp, -f0, (1 - Math.cos(Math.PI * i / (wT * .5 * FS))) / 2)); const all = [...pre, ...F0], n0 = pre.length; const tl = f2 => (P, c) => P.map(q => rot(sub(q, c), [0, 0, 1], f2)).map(q => add(q, c));
-      all.forEach((q, i) => { const back = i < n0, u = back ? i / n0 : (i - n0) / (all.length - n0), p = back ? blend(kick, arch, ease(u)) : u < .55 ? blend(arch, hang, ease(u / .55)) : blend(hang, kick, ease((u - .55) / .45)); const L = joints(p, B), g = lerp(L[15], L[16], .5), c = comOf(L), d = sub(c, g), a = Math.atan2(d[0], -d[1]); let P = L.map(z => add(rot(sub(z, g), [0, 0, 1], q - a), hb)); push(P, add(rot(sub(c, g), [0, 0, 1], q - a), hb)); });
-      phase('Swing', 0); const e = out.P[out.P.length - 1]; pTO = anglesOf(e, 0); cTO = out.com[out.com.length - 1]; vx = (tgt[0] - cTO[0]) / T; vy = (tgt[1] - cTO[1] + G * T * T / 2) / T; vO = [vx, vy, 0]; vI = [vx, vy - G * T, 0];
+    // the body hanging from the bar at hb, turned q from straight down
+    function hangAt(q, p, hb) { const L = joints(p, B), g = lerp(L[15], L[16], .5), c = comOf(L), d = sub(c, g), a = Math.atan2(d[0], -d[1]); return [L.map(z => add(rot(sub(z, g), [0, 0, 1], q - a), hb)), add(rot(sub(c, g), [0, 0, 1], q - a), hb)]; }
+    function barPlan() { // from standing (or straight from a landing) up to a bar in front of you
+      const hb = [pos[0] + BAR_STEP, pos[1] + (st.bar || 2.5), 0], a0c = 24 * D2R, pC = full({...POSE.hang, th: 20, sh: -44, ft: -46}), [PC, cC] = hangAt(-a0c, pC, hb), pE = anglesOf(PC, 0), p0 = lean(full(POSE.drive), 3 * cosF), c0 = add(pos, over(p0, face)), h = Math.max(.06, cC[1] - c0[1]), vy0 = Math.sqrt(2 * G * (h + .03)), tH = (vy0 + Math.sqrt(Math.max(0, vy0 * vy0 - 2 * G * (cC[1] - c0[1])))) / G, vx0 = (cC[0] - c0[0]) / tH, w0 = vx0 * Math.cos(a0c) - (vy0 - G * tH) * Math.sin(a0c);
+      if (h > .95) say(k, 'reach'); pTO = p0; cTO = c0; vx = vx0; vy = vy0;
+      return {vO: [vx0, vy0, 0], fly() {
+        const a = out.P.length, n = ts(tH), pz = curve([[0, p0], [tH * .5, blend(p0, pE, .5)], [tH, pE]]), dir = unit(sub(PC[19], PC[15])), z0 = c0[2];
+        for (let i = 0; i < n; i++) { const t = i / n * tH, u = i / n, q = [c0[0] + vx0 * t, c0[1] + vy0 * t - G * t * t / 2, mix(z0, cC[2], u)], f = mix(face, faceB, ease(u)); let hs = null; if (u > .55) { const N = place(pz(t), q, f, null, null), e = ease((u - .55) / .45); hs = [lerp(N[15], PC[15], e), lerp(N[16], PC[16], e)]; hs.dir = unit(lerp(unit(sub(N[19], N[15])), dir, e)); } push(place(pz(t), q, f, null, hs), q); }
+        out.flights.push([a, out.P.length - 1]); phase('Up to the bar', a); face = faceB; swing(hb[0], {q: -a0c, w: w0 / 1.1, p: pC}); }};
+    }
+    function swing(bx, lead) { // hanging in a bar: swing back, swing through, let go. lead: you just caught the bar and are still moving
+      const a1 = out.P.length, bh = st.bar || 2.5, fr = (st.release || 42) * D2R, hang = full(POSE.hang), arch = full(POSE.arch), kick = full(POSE.kickUp), rad = p => { const L = joints(p, B); return L[15][1] - comOf(L)[1]; }, R0 = rad(hang), hb = [bx, pos[1] + bh, 0], cAt = (f, R) => [bx + Math.sin(f) * R, hb[1] - Math.cos(f) * R, 0], w0 = Math.sqrt(G / R0), half = Math.PI / w0;
+      cTO = cAt(fr, R0 * .97); let v = 0; const tgt = cTD; for (let q = 1; q < 9; q += .02) { const ux = q * Math.cos(fr), uy = q * Math.sin(fr), ds = uy * uy - 2 * G * (tgt[1] - cTO[1]); if (ds < 0) continue; const t = (uy + Math.sqrt(ds)) / G; if (cTO[0] + ux * t >= tgt[0]) { v = q; T = t; break; } } if (!v) { v = 6; T = 1; say(k, 'far'); }
+      vx = (tgt[0] - cTO[0]) / T; vy = (tgt[1] - cTO[1] + G * T * T / 2) / T; const E = Math.cos(fr) - Math.hypot(vx, vy) ** 2 / (2 * G * R0), f0 = Math.acos(clamp(E, -.94, .98)); if (E < -.3) say(k, 'swing');
+      out.surf.push({type: 'rail', a: [bx, hb[1], -1.1], b: [bx, hb[1], 1.1], y0: pos[1]});
+      const seq = [], pend = (f, w, stop) => { const o = []; for (let i = 0; i < 400 && !stop(f, w); i++) { o.push(f); for (let z = 0; z < 8; z++) { w += -G / R0 * Math.sin(f) / FS / 8; f += w / FS / 8; } } return o; };
+      let amp = f0 * .62, from = kick; if (lead) { const L = pend(lead.q, Math.max(.6, lead.w), (f, w) => w <= 0), n = L.length; amp = L[n - 1]; const top = blend(hang, kick, clamp(amp / .7, .3, 1)); L.forEach((q, i) => seq.push([q, blend(lead.p, top, ease(i / n))])); from = top; }
+      const nb = Math.max(18, Math.round(half * FS * (lead ? 1.05 : 1))); for (let i = 0; i < nb; i++) seq.push([mix(amp, -f0, (1 - Math.cos(Math.PI * i / nb)) / 2), blend(from, arch, ease(i / nb))]);
+      const F0 = pend(-f0, 0, f => f >= fr); F0.forEach((q, i) => { const u = i / F0.length; seq.push([q, u < .55 ? blend(arch, hang, ease(u / .55)) : blend(hang, kick, ease((u - .55) / .45))]); });
+      for (const [q, p] of seq) push(...hangAt(q, p, hb)); phase('Swing', a1);
+      const e = out.P[out.P.length - 1]; pTO = anglesOf(e, 0); cTO = out.com[out.com.length - 1]; vx = (tgt[0] - cTO[0]) / T; vy = (tgt[1] - cTO[1] + G * T * T / 2) / T; vO = [vx, vy, 0]; vI = [vx, vy - G * T, 0];
     }
     });
     if (!steps.length) hold(1);
-    joins(out, B); room(out, plan); numbers(out); out.warn = warn; return out;
+    out.filmed = steps.some(s => s.from === 'clip'); joins(out, B); room(out, B); numbers(out); for (const k of out.within || []) say(k - 1, 'inside'); if (out.through) say(null, 'through'); out.warn = warn; return out;
   }
   /* Your own clip as the start of something new. base: {P, com, a, b (the flight's frames), fs, ground}. The run-up, the push-off and the landing
      stay yours; the part in the air is made new, with the gap, height, flips and twists you ask for. */
@@ -239,11 +254,22 @@
   }
   // touch and go: how long the ground contact takes follows from how deep you may sink
   function bounce(c0, v0, c1, v1, depth) { let best = null; for (let T = .1; T < .7; T += .01) { const q = quint(T, c0, v0, g3, c1, v1, g3); let y = 1e9; for (let i = 0; i <= 20; i++) y = Math.min(y, q(i / 20 * T)[1]); const e = Math.abs(Math.min(c0[1], c1[1]) - y - depth); if (!best || e < best.e) best = {e, T, q}; } const f = best.q; f.T = best.T; return f; }
-  // boxes under every place you stand on
-  function room(out, plan) {
-    let x = 0, y = plan.start && plan.start.y || 0; const at = [[x, y]]; for (const s of plan.steps || []) { if (s.from === 'clip' && out.steps[0]) { const L = out.P[out.steps[0].f[1]]; x = (L[31][0] + L[32][0]) / 2; y = Math.min(L[31][1], L[32][1]); } else { x += s.gap == null ? 1.5 : s.gap; y += s.dy || 0; } at.push([x, y]); }
-    let low = Math.min(0, ...at.map(p => p[1])); if ((plan.steps || []).some(s => s.from === 'clip')) for (const P of out.P) low = Math.min(low, P[31][1], P[32][1]); out.ground = low; // a filmed run-up can start lower than the takeoff
-    at.forEach(([X, Y], i) => { if (Y - low < .05) return; const prev = at[i - 1], next = at[i + 1], L = prev && X - prev[0] < 1.3 ? (X - prev[0]) / 2 : i === 0 ? (plan.steps[0] && plan.steps[0].from === 'run' ? 9 : .75) : .42, R = next && next[0] - X < 1.3 ? (next[0] - X) / 2 : i === at.length - 1 ? .8 : .12; out.surf.push({type: 'box', x: X + (R - L) / 2, y: Y, z: 0, w: L + R, d: 1.7}); });
+  // The platforms: one block under every place you stand on, as big as it needs to be and never in the way of the body.
+  // Same level and close together: one block. Different levels next to each other: they meet halfway between the feet.
+  function room(out, B) {
+    const S = out.spots.map(s => ({...s})), foot = B.ft + B.heel, LV = .06; let low = Math.min(0, ...S.map(s => s.y)); if (S.length && out.filmed) for (const P of out.P) low = Math.min(low, P[31][1], P[32][1]); out.ground = low; // a filmed run-up can start lower than the takeoff
+    for (const s of S) { const c = Math.cos(s.face), a = Math.min(0, -c * foot), b = Math.max(0, -c * foot); s.f = s.bar ? [s.x - .35, s.x + .35] : [s.x + a - .02 - (s.run ? 8.4 : 0), s.x + b + .02]; }
+    let L = S.filter(s => s.y - low >= .05).map(s => ({y: s.y, feet: [s.f], ks: [s.k], lo: s.f[0] - (s.k === 0 ? .5 : .3), hi: s.f[1] + .14}));
+    const cross = (p, q) => p[0] < q[1] && q[0] < p[1];
+    for (let again = true; again;) { again = false; for (let i = 0; i < L.length && !again; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (Math.abs(a.y - b.y) > LV || Math.max(a.lo, b.lo) - Math.min(a.hi, b.hi) > .45) continue; const u = [Math.min(a.lo, b.lo), Math.max(a.hi, b.hi)]; if (S.some(s => Math.abs(s.y - a.y) > LV && cross(s.f, u) && !cross(s.f, [a.lo, a.hi]) && !cross(s.f, [b.lo, b.hi]))) continue; L.splice(j, 1); L[i] = {y: Math.max(a.y, b.y), feet: [...a.feet, ...b.feet], ks: [...a.ks, ...b.ks], lo: u[0], hi: u[1]}; again = true; break; } }
+    const inside = new Set(), keepOut = (b, x0, x1) => { // make block b end before x0 or start after x1, without taking the ground from under its own feet
+      if (b.hi <= x0 || b.lo >= x1) return true; const fl = Math.min(...b.feet.map(f => f[0])), fh = Math.max(...b.feet.map(f => f[1])), l = x1 <= fl, h = x0 >= fh; if (!l && !h) return false; if (l && (!h || x1 - b.lo < b.hi - x0)) b.lo = x1; else b.hi = x0; return true; };
+    for (const b of L) for (const s of S) { if (Math.abs(s.y - b.y) <= LV || b.ks.includes(s.k)) continue; let ok = true; for (const f of b.feet) if (cross(f, s.f)) ok = false; if (!ok) { if (s.y < b.y) inside.add(Math.max(s.k, ...b.ks.filter(k => k <= s.k), 1)); continue; }
+      const near = b.feet.reduce((m, f) => { const d = f[1] <= s.f[0] ? s.f[0] - f[1] : s.f[1] - f[0]; return Math.abs(d) < Math.abs(m) ? d : m; }, 1e9), half = near / 2; if (half > 0) { if (b.hi > s.f[0] - half - .01) keepOut(b, s.f[0] - Math.min(half, .3) - .01, 1e9) || inside.add(s.k); } else if (b.lo < s.f[1] - half + .01) keepOut(b, -1e9, s.f[1] + Math.min(-half, .3) + .01) || inside.add(s.k); }
+    // nothing sticks into the body's way: a block gives way to feet, hands and head that pass below its top
+    const D = 1.7, J = [0, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]; let hit = 0; for (const b of L) for (const P of out.P) for (const j of J) { const p = P[j]; if (p[1] < b.y - .07 && p[0] > b.lo && p[0] < b.hi && Math.abs(p[2]) < D / 2 && !keepOut(b, p[0] - .05, p[0] + .05)) { hit++; } }
+    if (hit > 12 && !inside.size) out.through = true; for (const k of inside) out.within = [...(out.within || []), k];
+    for (const b of L) out.surf.push({type: 'box', x: (b.lo + b.hi) / 2, y: b.y, z: 0, w: b.hi - b.lo, d: D});
   }
   function numbers(out) { // speed, height and pushing force, straight from the path
     const c = out.com, n = c.length, sp = [], fo = [], hi = []; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), h = (b - a) / FS; sp.push(len(sub(c[b], c[a])) / h); const p = c[Math.max(0, i - 2)], q = c[Math.min(n - 1, i + 2)], k = 2 / FS; const ac = i < 2 || i > n - 3 ? [0, 0, 0] : [0, 1, 2].map(z => (q[z] - 2 * c[i][z] + p[z]) / k / k); fo.push(len([ac[0], ac[1] + G, ac[2]]) / G); hi.push(c[i][1]); }
