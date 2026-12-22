@@ -483,6 +483,39 @@
     const anyContact = t.map((_, i) => Object.keys(contact).some(k => contact[k][i]) || holdBar[i]);
     const flightRun = new Array(n).fill(false), fits = [];
     const falls = id => id.length < 5 || 2 * E.polyfit(id.map(k => t[k] - t[id[0]]), id.map(k => com[k][1]), 2)[2] < -0.46 * G; // at least about half of real gravity
+    // True gravity arcs inside a stretch without visible contacts: the longest window (0.28 to 1.5 s) in which the body falls
+    // at real gravity along one smooth arc, in the picture (height and sideways; depth is too noisy to judge by). Both ends
+    // must also lie on the arc of the middle part: a push-off or a landing leaves it within a few frames.
+    const gravityArcs = (a, b) => {
+      const out = [], mn = Math.round(fs * 0.28), mx = Math.round(fs * 1.5), RMS = 0.03, TOL = 0.2, END = 0.03;
+      const seen = (p, q) => { const id = []; for (let z = p; z <= q; z++) if (!est[z]) id.push(z); return id; };
+      const find = (lo, hi) => {
+        for (let L = Math.min(mx, hi - lo); L >= mn; L--) {
+          let best = null;
+          for (let p = lo; p + L <= hi; p++) {
+            const q = p + L; if (est[p] || est[q]) continue;
+            const id = seen(p, q); if (id.length < 0.5 * (L + 1) || id.length < 10) continue;
+            const tt = id.map(z => t[z] - t[p]), g = -2 * E.polyfit(tt, id.map(z => com[z][1]), 2)[2];
+            if (Math.abs(g / G - 1) > TOL) continue;
+            const fit = ballisticFit(tt, id.map(z => com[z])); let e = 0; id.forEach((z, k) => { const m = fit.at(tt[k]); e += (com[z][0] - m[0]) ** 2 + (com[z][1] - m[1]) ** 2; });
+            const rms = Math.sqrt(e / id.length); if (rms > RMS || (best && rms >= best.rms)) continue;
+            const c = Math.max(3, Math.round(L * 0.2)), mid = seen(p + c, q - c); if (mid.length < 5) continue;
+            const f2 = ballisticFit(mid.map(z => t[z] - t[p]), mid.map(z => com[z])), k3 = Math.max(3, Math.round(fs * 0.05));
+            const endOff = zs => { let x = 0, y = 0; for (const z of zs) { const m = f2.at(t[z] - t[p]); x += com[z][0] - m[0]; y += com[z][1] - m[1]; } return zs.length ? Math.hypot(x, y) / zs.length : 0; };
+            if (endOff(seen(p, p + k3 - 1)) > END || endOff(seen(q - k3 + 1, q)) > END) continue;
+            best = {a: p, b: q, fit, rms};
+          }
+          if (best) {
+            // trim the ends: frames already drifting off the middle's arc belong to the push-off or the landing
+            const c = Math.max(3, Math.round(L * 0.2)), mid = seen(best.a + c, best.b - c), p0 = best.a, f2 = ballisticFit(mid.map(z => t[z] - t[p0]), mid.map(z => com[z]));
+            const off = z => { const m = f2.at(t[z] - t[p0]); return Math.hypot(com[z][0] - m[0], com[z][1] - m[1]); }, TRIM = 0.025;
+            let p = best.a, q = best.b; while (p < best.a + c && (est[p] || off(p) > TRIM)) p++; while (q > best.b - c && (est[q] || off(q) > TRIM)) q--;
+            const id = seen(p, q); best = {a: p, b: q, rms: best.rms, fit: ballisticFit(id.map(z => t[z] - t[p]), id.map(z => com[z]))};
+            out.push(best); if (best.a - lo > mn) find(lo, best.a - 2); if (hi - best.b > mn) find(best.b + 2, hi); return; }
+        }
+      };
+      find(a, b); return out;
+    };
     for (let i = 0; i < n;) {
       if (anyContact[i]) { i++; continue; }
       let j = i; while (j < n && !anyContact[j]) j++;
@@ -506,7 +539,9 @@
       if (!ok && !bad && good.length < len * 0.5 && bounded && dur < 1.3) ok = true; // mostly unseen but between two contacts
       if (!ok) {
         // no clean contacts (e.g. a handheld camera): fall back to free-fall windows inside this stretch
-        if (bad) { let q = a; while (q <= b) { if (!ff[q] || est[q]) { q++; continue; } let r2 = q; while (r2 <= b && ff[r2]) r2++; if (r2 - q >= Math.round(fs * 0.12)) { const id = []; for (let z = q; z < r2; z++) if (!est[z]) id.push(z); if (!falls(id)) { q = r2; continue; } for (let z = q; z < r2; z++) flightRun[z] = true; fits.push({a: q, b: r2 - 1, t0: t[q], fit: ballisticFit(id.map(z => t[z] - t[q]), id.map(z => com[z]))}); } q = r2; } }
+        // the longest true gravity arc inside it first (a push-off or a landing the feet did not show is left outside)
+        if (bad) for (const w of gravityArcs(a, b)) { for (let z = w.a; z <= w.b; z++) flightRun[z] = true; fits.push({a: w.a, b: w.b, t0: t[w.a], fit: w.fit}); }
+        if (bad) { let q = a; while (q <= b) { if (!ff[q] || est[q] || flightRun[q]) { q++; continue; } let r2 = q; while (r2 <= b && ff[r2] && !flightRun[r2]) r2++; if (r2 - q >= Math.round(fs * 0.12)) { const id = []; for (let z = q; z < r2; z++) if (!est[z]) id.push(z); if (!falls(id)) { q = r2; continue; } for (let z = q; z < r2; z++) flightRun[z] = true; fits.push({a: q, b: r2 - 1, t0: t[q], fit: ballisticFit(id.map(z => t[z] - t[q]), id.map(z => com[z]))}); } q = r2; } }
         continue;
       }
       // A touch the feet and hands did not show (a foot sliding on a wall): split the flight there.
