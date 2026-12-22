@@ -577,7 +577,7 @@
       const hand = contact.lHand[i] || contact.rHand[i], foot = contact.lFoot[i] || contact.rFoot[i];
       if (flightRun[i]) return 'flight';
       if ((holdBar[i] || (hand && handsUp[i])) && !foot) return 'swing';
-      // the video AI sees swinging here: hands up and no foot down is a swing even when the hands move with the bar (giants, kips)
+      // the hint says there is swinging here: hands up and no foot down is a swing even when the hands move with the bar (giants, kips)
       if (opts.zoneAt && handsUp[i] && !foot && opts.zoneAt(i) === 'swing') return 'swing';
       if (hand && foot) return 'mixed';
       if (hand) return 'hands';
@@ -961,7 +961,7 @@
       const turns2D = Math.round(Math.abs(ang2) / (2 * Math.PI) - 0.15);
       const measured = Math.abs(m.totalFlip) / 360;
       let turns = Math.max(turns2D, episodes ? Math.max(episodes, Math.round(measured)) : (measured > 0.6 ? Math.round(measured) : 0));
-      // Hint from the video AI (it saw a flip in these seconds): a long flight that starts and ends upright and
+      // Hint (the raw tracking saw the body upside down in these seconds): a long flight that starts and ends upright and
       // visibly turned (a third of the way round, or 40° with much of it hidden) is counted as one whole flip, even if the upside-down
       // frames were hidden (back views, motion blur).
       if (!turns && flipHint && flipHint(s.a, s.b) && dur > 0.6 && (measured >= 0.3 || (m.estimatedShare >= 0.3 && measured >= 0.11))) { turns = 1; m.flipFromHint = true; }

@@ -267,35 +267,29 @@
       footNoise: env ? noiseEvents(env, S[0].time, S[n - 1].time) : NaN};
   }
 
-  // A piece of the clip as its own result (indices shifted), for the per-stretch sport packs
-  function sliceR(R, a, b) {
-    const sh = m => ({...m, a: m.a - a, b: m.b - a});
-    return {series: R.series.slice(a, b + 1), P: R.P.slice(a, b + 1), com: R.com.slice(a, b + 1), fs: R.fs, moves: R.moves.filter(m => m.a >= a && m.b <= b).map(sh)};
+  // Which extra cards a clip gets is read from the movement itself, never guessed from the picture:
+  // - flips and spins: only turns that were really measured (a whole flip, or a whole spin seen clearly)
+  // - bounces: four or more high flights in a row from the same spot, with short ground contact
+  // - climbing: hands holding on for at least half the clip, going up, hardly any flying
+  function spins(R, fl) {
+    const T = tricking(R, fl), k = T.tricks.filter(x => x.turns >= 1 || (x.twists >= 1 && !x.guessTwist)); if (!k.length) return null;
+    const S = R.series, runs2 = []; let cur = []; for (const x of k) { if (cur.length && S[x.i].time - S[cur[cur.length - 1].end].time > 0.8) { runs2.push(cur); cur = []; } cur.push(x); } runs2.push(cur);
+    const best = runs2.reduce((a, c) => (c.length > a.length ? c : a), []);
+    return {tricks: k, combos: runs2.length, longestCombo: best.length, comboNames: best.map(x => x.name), topKick: NaN, clean: k.filter(x => x.clean).length};
   }
-  // D: stretches the video AI saw as another sport (a climb or a trampoline part inside a parkour clip) get that
-  // sport's numbers too, for that stretch only
-  function parts(R, opt) {
-    if (!opt.zoneAt) return [];
-    const z = R.series.map((_, i) => opt.zoneAt(i)), out = [];
-    let i = 0;
-    while (i < z.length) {
-      const k = z[i]; let j = i; while (j < z.length && z[j] === k) j++;
-      if (['climbing', 'trampoline', 'tricking'].includes(k) && k !== opt.sport && (j - i) / R.fs >= 2) {
-        const sR = sliceR(R, i, j - 1), fl = flightsOf(sR, opt.good);
-        const res = k === 'climbing' ? climbing(sR, opt.audio, fl) : k === 'trampoline' ? trampoline(sR) : tricking(sR, fl);
-        out.push({sport: k, t0: R.series[i].time, t1: R.series[j - 1].time, res});
-      }
-      i = j;
-    }
-    return out;
+  function isBouncing(R, T) {
+    const b = T.bounces; if (b.length < 4) return false;
+    const gaps = b.slice(1).map((x, i) => R.series[x.a].time - R.series[b[i].b].time);
+    return median(b.map(x => x.tof)) >= 0.75 && median(gaps) < 0.45 && Math.max(...gaps) < 1 && T.maxDrift < 2.5;
+  }
+  function isClimbing(R, fl) {
+    const S = R.series, t = S[S.length - 1].time - S[0].time; if (t < 5) return false;
+    const hold = S.filter(x => x.contacts.includes('lHand') || x.contacts.includes('rHand')).length / S.length, air = fl.reduce((q, m) => q + m.duration, 0) / t, ys = S.map(x => x.com[1]);
+    return hold >= 0.5 && air < 0.2 && pct(ys, 0.98) - pct(ys, 0.02) > 1 && !R.moves.some(m => m.kind === 'swing' && m.duration > 0.5);
   }
   function compute(R, opt = {}) {
-    const sport = opt.sport || 'parkour', fl = flightsOf(R, opt.good);
-    const out = {sport, flow: flow(R), rhythm: rhythm(R, fl), habits: habits(R, fl), route: route(R, fl), sound: landingSound(R, fl, opt.audio)};
-    if (sport === 'trampoline') out.trampoline = trampoline(R);
-    if (sport === 'tricking') out.tricking = tricking(R, fl);
-    if (sport === 'climbing') out.climbing = climbing(R, opt.audio, fl);
-    try { out.parts = parts(R, opt); } catch (e) { out.parts = []; }
+    const fl = flightsOf(R, opt.good), out = {flow: flow(R), rhythm: rhythm(R, fl), habits: habits(R, fl), route: route(R, fl), sound: landingSound(R, fl, opt.audio)};
+    try { const T = trampoline(R); if (isBouncing(R, T)) out.trampoline = T; else { const k = spins(R, fl); if (k) out.tricking = k; } if (isClimbing(R, fl)) out.climbing = climbing(R, opt.audio, fl); } catch (e) { /* extra cards are optional */ }
     return out;
   }
 

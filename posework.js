@@ -22,7 +22,7 @@ const {FilesetResolver, PoseLandmarker} = self.Vision;
 
 // IMAGE mode on every call: the app's own crop already follows the athlete, and the library's video-mode smoothing
 // works in crop coordinates, which would drag planted feet along whenever the crop moves.
-let landmarker = null;
+let landmarker = null, masks = false, many = 1;
 
 // On the public site the model is a plain binary file (pose_full.bin / pose_heavy.bin, a third smaller, made by the
 // release build and fingerprinted like every file). Inside Claude the host does not serve such files, so the model
@@ -50,10 +50,14 @@ self.onmessage = async e => {
       landmarker = await PoseLandmarker.createFromOptions(fs, opt('IMAGE'));
       self.postMessage({type: 'ready', delegate: m.delegate, ms: performance.now() - t0});
     } else if (m.type === 'detect') {
+      // the model can also tell which pixels are the person: only switched on for the photo of the whole jump
+      if (!!m.mask !== masks) { await landmarker.setOptions({outputSegmentationMasks: !!m.mask}); masks = !!m.mask; }
+      const want = m.many || 1; if (want !== many) { await landmarker.setOptions({numPoses: want}); many = want; } // several people: only for hiding faces
       const r = landmarker.detect(m.bitmap);
       m.bitmap.close();
       const lm = r.landmarks && r.landmarks[0], w = r.worldLandmarks && r.worldLandmarks[0];
-      self.postMessage({type: 'result', id: m.id, lm: lm ? lm.map(q => [q.x, q.y, q.visibility ?? 0]) : null, w: w ? w.map(q => [q.x, q.y, q.z]) : null});
+      let mask = null; if (r.segmentationMasks) { if (r.segmentationMasks[0]) { const q = r.segmentationMasks[0]; mask = {w: q.width, h: q.height, d: Float32Array.from(q.getAsFloat32Array())}; } r.segmentationMasks.forEach(q => q.close()); }
+      self.postMessage({type: 'result', id: m.id, mask, all: want > 1 ? (r.landmarks || []).map(L => L.map(q => [q.x, q.y, q.visibility ?? 0])) : undefined, lm: lm ? lm.map(q => [q.x, q.y, q.visibility ?? 0]) : null, w: w ? w.map(q => [q.x, q.y, q.z]) : null});
     }
   } catch (err) {
     self.postMessage({type: 'error', id: m.id, message: String(err && err.message || err)});

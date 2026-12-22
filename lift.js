@@ -825,7 +825,7 @@
     const d = C.store.get(), h = num('lHeight'), m = num('lBody'); if (h) d.height = h; if (m) d.mass = m; d.lift = l; C.store.set(d);
     if (h && $('height')) $('height').value = h; if (m && $('mass')) $('mass').value = m;
   }
-  function sub(id) { for (const v of ['lHome', 'lMark', 'lProc', 'lRes']) $(v).classList.toggle('hidden', v !== id); window.scrollTo(0, 0); }
+  function sub(id) { for (const v of ['lHome', 'lMark', 'lProc', 'lRes']) $(v).classList.toggle('hidden', v !== id); window.scrollTo(0, 0); if (id !== 'lHome' && C && C.stepIn) C.stepIn(); }
 
   function mount(core) {
     C = core;
@@ -1517,13 +1517,13 @@
     withBeat = withBeat === true;
     if (recording) return; const R = ST.R, msg = $('lShareMsg'), btn = $('lClip');
     const first = R.reps[0]; if (!first) return;
-    const i0 = 0, i1 = R.series.length - 1; // the whole part of the video that was analysed, with the overlay
+    const i0 = 0, i1 = R.series.length - 1, src = ST.src, SW = ST.W, SH = ST.H, first0 = ST.i0; // the whole part of the video that was analysed, with the overlay
     const tb = $('lClipTop'), bb = $('lBeatVid'); recording = true; btn.disabled = true; if (tb) tb.disabled = true; if (bb) bb.disabled = true; $('lVid').pause(); beatStop();
     const say = t => { msg.textContent = t; if (withBeat && $('lBeatTxt')) $('lBeatTxt').textContent = t; };
     try {
       if (!self.Mediabunny) await C.AirVideo.loadScript('lib/mediabunny.min.js');
       const buf = withBeat ? await liftBeat(R) : null, fp = withBeat ? liftPrint(R, document.createElement('canvas')) : null, im = await C.logo();
-      const MB = self.Mediabunny, W = Math.min(1280, ST.W) & ~1, H = Math.round(W * ST.H / ST.W) & ~1, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), k = W / ST.W;
+      const MB = self.Mediabunny, W = Math.min(1280, SW) & ~1, H = Math.round(W * SH / SW) & ~1, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), k = W / SW;
       const vcodec = await MB.getFirstEncodableVideoCodec(['avc', 'vp9', 'av1', 'vp8'], {width: W, height: H}); if (!vcodec) throw new Error('this browser cannot make videos');
       const mp4 = vcodec === 'avc' || vcodec === 'av1', out = new MB.Output({format: mp4 ? new MB.Mp4OutputFormat({fastStart: 'in-memory'}) : new MB.WebMOutputFormat(), target: new MB.BufferTarget()});
       const fps = Math.min(60, Math.round(R.fps || 30)), slow = R.L.kind === 'oly' && !withBeat ? 2 : 1, vsrc = new MB.CanvasSource(c, {codec: vcodec, bitrate: MB.QUALITY_HIGH}); // with the beat: real speed, so it stays in time
@@ -1531,10 +1531,10 @@
       const acodec = buf ? await MB.getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus'], {numberOfChannels: 2, sampleRate: buf.sampleRate}) : null;
       const asrc = acodec ? new MB.AudioBufferSource({codec: acodec, bitrate: 160e3}) : null; if (asrc) out.addAudioTrack(asrc);
       await out.start();
-      const a = ST.i0 + i0, b = ST.i0 + i1, t0 = R.series[i0].t, sc = W / 760; let n = 0;
+      const a = first0 + i0, b = first0 + i1, t0 = R.series[i0].t, sc = W / 760; let n = 0;
       try {
-        for await (const {frame, time} of ST.src.frames(a, b)) {
-          ST.src.draw(x, frame, W, H); frame.close();
+        for await (const {frame, time} of src.frames(a, b)) {
+          src.draw(x, frame, W, H); frame.close();
           C.hudTop = Math.max(0, C.brandTop(W, H) - 12 * sc); drawHudOn(x, W, H, p => [p[0] * k, p[1] * k], idxAt(R, time), sc); C.hudTop = 0; C.brandOn(x, W, H, im, fp);
           for (let r = 0; r < slow; r++) { await vsrc.add((time - t0) * slow + r / fps, 1 / fps); }
           if (++n % 10 === 0) { const pc = Math.round((time - t0) / (R.series[i1].t - t0) * 100); say(`Making the ${withBeat ? 'video' : 'clip'}… ${pc}%`); if (tb) tb.textContent = `Saving… ${pc}%`; }

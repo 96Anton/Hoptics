@@ -7,10 +7,20 @@ const START_LINK = /^#b=/.test(location.hash); // opened from a battle link (the
   const bad = Object.keys(need).filter(k => !self[k]).map(k => need[k]);
   if (bad.length) { const b = document.createElement('div'); b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:99;background:#3a0d18;color:#fff;padding:14px;font:16px sans-serif';
     b.textContent = `Hoptics stopped: ${bad.join(', ')} failed the safety check (the file does not match the tested version) or did not load. Reload the page; if it keeps happening, the app has been changed and should not be used.`; document.body.prepend(b); throw new Error('files failed: ' + bad.join(', ')); } }
-const SRI = self.__SRI = /*SRI*/{"lift.js":"sha384-RR7dunn4TB/jC6fXGZ1DPEZ5HVMVpHJJnvTbn2NwdbekqDJf+uJHpS8qHTlLt5KU","engine.js":"sha384-2bOelTnkf3yhdGt/u/en130wtWxRZzoPOXu7FXShO1hSoDE6IkJWJ0yMsSVsmK9G","engine3d.js":"sha384-SDZxh0qmcjMS4GIHF7OC+93fyeJk5dgnqGaIRCZy4nmZ5iMpbQSfcTvdP9GZnS/h","video.js":"sha384-JqHLo8XbdJO/+XV/QLjTVZvc1+RDuFPbFQg8knFbOGY6RFjOrDzuFqgsEpZDLZ+e","scene.js":"sha384-F6U8z2adnPE2UuvZEogC2tDvJOjPhvP5DHz28gCtfUH8gA+ANOUgx9TPL9SijQhT","tracker.js":"sha384-wLDjanfq2WI9gJqY+AvumbzUrD7gUD/3iB1hQ1CMrzqoxJSxa96wVKAbDjVtscH/","consistency.js":"sha384-gMsMLTViFNzQglP5blrLjc7VduHTLHF6ydgw89Xs8vG8D/96EtwRjzE3mFUmuHzR","insights.js":"sha384-TcMH6Pv3FcPBYPfP9kKkMnXfcSeUoKjtPMrdkAqJSIi0PMbJAyxEXJ5dFmY6T2gJ","posework.js":"sha384-LpFOJH+97vksvkRL3nchVTRU5aHUjP8ZiJ5V/qRKyZF+iuX38/385uLX6CgvKkK7","probework.js":"sha384-Lj8KCOGQvdIkO4iQ5UJlm9IRJnKcS0Yczc+LblJIAaWWiBYp+vlDfgJW15vhQCt7","lib/mediabunny.min.js":"sha384-SEF8MimGKMKovEV20DE+ckATffpoq8mXBJjyUnk59WDyoLKPyHvMeAj8edRsJ0W9","mpt/vision_bundle.js":"sha384-y7ix6KszRf4y/2HhwHSvStGbargoLilxhSjeZAsTLo9MMWPS4dBNHOAWlOqqoxJr","mpt/vision_wasm_internal.js":"sha384-1htDoe0DSURKIKXZUzvs/M0J1waXG5mPy6xzjnWy/ePkBOGAzG1WL5oRnc1Mvxmt","mpt/vision_wasm_internal.wasm":"sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi","movinet.js":"sha384-MrVxqCX+TTP6rDwO7Q1am1lMiPP3CBWfi00v2qxcdoPu6HpXyo+gwN86J6jZ0mSV","movinet-worker.js":"sha384-4xhv4DuCpp7n1qQxOIlVBCQJRGbNbMZ7oBsGFXV6uGSXMGbp4rREUs6DQvraprUu","movinet-labels.txt":"sha384-c9KiA4mHkdW0LH7ieSERAXUzfPNelCFMUu+hUMdFFHUG9fVBHQUT11G/EHCrL5m9","ort/ort.wasm.min.js":"sha384-6hgW9I+eQKl5CrHLstudPd4L3E2eTYHm+qNKvf4pI+RZnfBJILOHAiaalHV+trgG","ort/ort-wasm-simd-threaded.js":"sha384-SyfqCcawqO3udRV2twBwYuuR4Wh7Nj/yfAxyfN6UltDOh5VTrJH4aT9HfEvthS02","beat.js":"sha384-LHiqgZIDASbmVTj5fM52MEryVFRM5hS5p54jLtmmmvppyGkPYRualAZz1f5zbLEF","sample-line.js":"sha384-KIaLgmc/MA8Xp8nfB5MNWygdUqLNYhsCQTngJ+ae9pgZeNxNrIrVBbr6LTPIEcFf","beatkit.js":"sha384-OtKf3hBmMyhsMImovC9BxW/w+eEBA/u8zOHfU+xWA82xqt6Dd6rNK5TMpk7cOvIB","movinet_a0.js":"sha384-jAiYfr5vvR7/cdiZfGbmBOoIUr2q+Xn65SZ8JtOg8CDwDSpSW9cj2kAvHaeP48p5","ort/ort-wasm-simd-threaded.wasm":"sha384-t24pimTffN4djMKJaYLDupLzilNBHTgwqbjacQNJObCC4RrMH4UjfZgDkwHEU04k","characters.js":"sha384-KwkcB+LX1ym7BTQzoxqzroTTPnnYDxUt5h05MG+Wc/CYGZkbZt1bbV65CXPXFyJu","mpt/pose_full.bin":"sha384-TnmKzKfh4Xj5j84nUfA/LcKXEuKq42dsmooUVR0Qa883BAvbhqAyQeqi5rkzaodx","mpt/pose_heavy.bin":"sha384-X4KBAEMyK3OGUpPWJbha6IzWAbi/D7xOpSLJF+cR8o5i1WHeZwg+D28U6/gJzd3C"}/*SRI*/; // file fingerprints, filled in at build time
+const SRI = self.__SRI = /*SRI*/{"witness.js":"sha384-Q5iAQ3r0ur+x16JRClPufv82q9iaOCfm9fGa18Qb73as3vcfLSvtrhBltoWluBBB","sig.js":"sha384-FdV/+lAZzD3UPF62lfclSnA599q6XeH1EPCCmfdvG9omyJfR+xDieKWA0fVTLp4P","lab.js":"sha384-aGpNkxZ1XHLRLI5qDPX34hhUUEBECpZErmrraxatsbUkGBBLQs7Cqi022oTXj1he","stage3d.js":"sha384-9KLUgwV1HaUi+Ft4jEV1trZ2OVTnHJSLiWUMFwhD+oHHCEG/hCs6ESbFbNeusrMn","moves.js":"sha384-VgIpbrkQzipf2uX1deYNpD9UZAnu/+kmeW0WwumvvG2aBc7RR/wBkIqgARh56CY2","lib/three.min.js":"sha384-dmE0ocq0txMeQMpWspwZ7ZNDVPnRehWsEvxMU8p2m02e3t6sVO8GquDhyFAiY6j8","extras.js":"sha384-FU41ySyWokv4A18NQReSCPF40wtm+nJu3tHkK02IGh9z9whpxzVZGBKx+q6bsKSO","rangework.js":"sha384-MGd3a9j76BeAkQ1l4hzY5r8jEs1nxGbqEjfho4viOpy/T0Oi0QXWWYL9mo6OXxET","photo.js":"sha384-VPbqIVpL/FyFt3PxQX3ve1/DtRPJVuhzzAjKZYKT8h3RO+bHaoT8pWBY/d55cR1Y","lift.js":"sha384-BISVShacLVu/ryQkBarQjm7U788HwqA7d67Bv0yU8kQMReOMUCOH+2vyfLgmvugN","engine.js":"sha384-2bOelTnkf3yhdGt/u/en130wtWxRZzoPOXu7FXShO1hSoDE6IkJWJ0yMsSVsmK9G","engine3d.js":"sha384-MDjaWguw0gDcqWoptf96VSlrwi8byhZ0OXj1SF67cXHkyUXDVDjgXIsPCVOniyHP","video.js":"sha384-/eXUzaTyt7sQiuap9kB5d+Jd+iYjU+HPF8Gnf6A2Vxatd4bxWc3VhEE1A8As4RF+","scene.js":"sha384-F6U8z2adnPE2UuvZEogC2tDvJOjPhvP5DHz28gCtfUH8gA+ANOUgx9TPL9SijQhT","tracker.js":"sha384-zq86XLGzjZfvqPCtH8hjS8n/I1Ns3ffNpHV/QvZxmu5kbQXIM6r1gdpyTzMTmetR","consistency.js":"sha384-gMsMLTViFNzQglP5blrLjc7VduHTLHF6ydgw89Xs8vG8D/96EtwRjzE3mFUmuHzR","insights.js":"sha384-W+uzHBKbTgMGxCvX90wAQjrytwFww7j/zS//TRHRDPiFWe+Md8fULXrsBU2rpSAG","posework.js":"sha384-6Qcf2OIxWKRQGbTK6fPwPSXcCW/baxDn/JNN8LrFIchWCaCEtM4fjdhIlVtxVZCZ","probework.js":"sha384-Lj8KCOGQvdIkO4iQ5UJlm9IRJnKcS0Yczc+LblJIAaWWiBYp+vlDfgJW15vhQCt7","lib/mediabunny.min.js":"sha384-SEF8MimGKMKovEV20DE+ckATffpoq8mXBJjyUnk59WDyoLKPyHvMeAj8edRsJ0W9","mpt/vision_bundle.js":"sha384-y7ix6KszRf4y/2HhwHSvStGbargoLilxhSjeZAsTLo9MMWPS4dBNHOAWlOqqoxJr","mpt/vision_wasm_internal.js":"sha384-1htDoe0DSURKIKXZUzvs/M0J1waXG5mPy6xzjnWy/ePkBOGAzG1WL5oRnc1Mvxmt","mpt/vision_wasm_internal.wasm":"sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi","beat.js":"sha384-LHiqgZIDASbmVTj5fM52MEryVFRM5hS5p54jLtmmmvppyGkPYRualAZz1f5zbLEF","sample-line.js":"sha384-KIaLgmc/MA8Xp8nfB5MNWygdUqLNYhsCQTngJ+ae9pgZeNxNrIrVBbr6LTPIEcFf","beatkit.js":"sha384-OtKf3hBmMyhsMImovC9BxW/w+eEBA/u8zOHfU+xWA82xqt6Dd6rNK5TMpk7cOvIB","characters.js":"sha384-KwkcB+LX1ym7BTQzoxqzroTTPnnYDxUt5h05MG+Wc/CYGZkbZt1bbV65CXPXFyJu","mpt/pose_full.bin":"sha384-TnmKzKfh4Xj5j84nUfA/LcKXEuKq42dsmooUVR0Qa883BAvbhqAyQeqi5rkzaodx","mpt/pose_heavy.bin":"sha384-X4KBAEMyK3OGUpPWJbha6IzWAbi/D7xOpSLJF+cR8o5i1WHeZwg+D28U6/gJzd3C"}/*SRI*/; // file fingerprints, filled in at build time
 const S = {file: null, play: null, src: null, scan: null, clips: [], W: 0, H: 0, model: 1, speed: 'bal', pose: null, cancel: false, results: [], sel: 0, selMove: -1, prev: null, compareNext: false, rate: 0.25};
-const SCREENS = ['load', 'prep', 'clips', 'proc', 'res', 'spot', 'battle', 'data', 'how', 'explore', 'lift', 'legal'];
-const show = id => { for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); if (typeof menuSync === 'function') menuSync(id); };
+const SCREENS = ['load', 'prep', 'clips', 'proc', 'res', 'spot', 'battle', 'data', 'how', 'explore', 'lift', 'legal', 'lab'];
+const show = id => { for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); if (typeof menuSync === 'function') menuSync(id); if (id !== 'load' && id !== 'lift') stepIn(); };
+// The phone's own Back button (and the swipe) steps back inside the app instead of closing it. While anything but the home
+// page is open, one extra step is kept in the browser's history. Not inside Claude, where the page sits in a frame.
+let stepped = !!(history.state && history.state.hoptics);
+function stepIn() { if (stepped || window.top !== window) return; try { history.pushState({hoptics: 1}, ''); stepped = true; } catch (e) { /* Back then simply leaves, as before */ } }
+addEventListener('popstate', () => {
+  if (window.top !== window || !stepped) return; stepped = false; const open = id => $(id) && !$(id).classList.contains('hidden'), at = SCREENS.find(open);
+  if (open('vidPrev')) { closePreview(); stepIn(); return; } if (open('winFx')) { $('winClose').click(); stepIn(); return; } if (open('menu')) { $('menuBtn').click(); if (at !== 'load') stepIn(); return; }
+  if (at === 'proc') { S.cancel = true; stepIn(); return; } if (at === 'lab' && self.HopLab) { HopLab.close(); return; } if (at === 'lift' && !open('lHome')) { const c = [...$('lift').querySelectorAll('button')].find(b => b.offsetParent && /cancel/i.test(b.id)); if (c) { c.click(); stepIn(); } else HopLift.home(); return; }
+  if (at === 'load' || at === 'lift') { history.back(); return; } goHome();
+});
 const CONN = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32]];
 const fmt = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : '–';
 const esc = x => String(x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -44,7 +54,7 @@ const loadScript = AirVideo.loadScript;
 // Jump-only modules (Marcus Holm): not needed by Lifts, so they no longer block start-up. They download in parallel and
 // run in order, each checked against its fingerprint; jump users start loading at once, lifters a moment after the
 // lifting screen is up. Anything that analyses a jump first awaits jumpReady().
-const JUMP_FILES = ['engine.js', 'engine3d.js', 'scene.js', 'tracker.js', 'consistency.js', 'insights.js', 'movinet.js', 'characters.js'];
+const JUMP_FILES = ['engine.js', 'engine3d.js', 'scene.js', 'tracker.js', 'consistency.js', 'insights.js', 'extras.js', 'characters.js', 'sig.js'];
 let jumpP = null;
 function jumpReady() {
   return jumpP || (jumpP = Promise.all(JUMP_FILES.map(f => new Promise((res, rej) => {
@@ -80,9 +90,9 @@ const PW = window.__PW = {worker: null, ready: null, delegate: null, level: 1, s
     let c = PW.sample; if (!c) { c = new OffscreenCanvas(384, 384); const x = c.getContext('2d'); x.fillStyle = '#777'; x.fillRect(0, 0, 384, 384); }
     let t = 0; for (let i = 0; i < 4; i++) { const b = await createImageBitmap(c); const t0 = performance.now(); await PW.call(w, b); if (i) t += performance.now() - t0; } return t / 3;
   },
-  call(w, bitmap, fresh = true) {
+  call(w, bitmap, fresh = true, mask = false, many = 0) {
     const id = ++PW.seq;
-    return new Promise(res => { const to = setTimeout(() => { PW.pending.delete(id); res(null); }, 8000); PW.pending.set(id, {res, to}); w.postMessage({type: 'detect', id, bitmap, fresh}, [bitmap]); });
+    return new Promise(res => { const to = setTimeout(() => { PW.pending.delete(id); res(null); }, 8000); PW.pending.set(id, {res, to}); w.postMessage({type: 'detect', id, bitmap, fresh, mask, many}, [bitmap]); });
   },
   // Fingerprint check of the files the worker loads by itself (its own script, the MediaPipe runtime). The model
   // and the wasm are checked inside the worker as they are fetched.
@@ -222,7 +232,7 @@ async function prepare(file) {
   await jumpReady();
   $('loadErr').textContent = ''; $('prepErr').textContent = ''; $('prepBack').classList.add('hidden');
   S.file = file; S.results = []; S.clips = []; S.isSample = false;
-  stages([['read', 'Reading the video'], ['scan', 'Scanning the video (cuts, motion, video AI)'], ['scene', 'Reading the scene'], ['find', 'Finding the athlete']]);
+  stages([['read', 'Reading the video'], ['scan', 'Scanning the video (cuts, motion)'], ['scene', 'Reading the scene'], ['find', 'Finding the athlete']]);
   show('prep');
   try {
     loadPose().catch(() => {});
@@ -255,7 +265,7 @@ async function prepare(file) {
     for (let i = 0; i < S.clips.length; i++) { stage('find', 'run', `Clip ${i + 1} of ${S.clips.length}…`, i / S.clips.length); await autoPick(S.clips[i]); }
     stage('find', 'done', S.clips.map((c, i) => `Clip ${i + 1}: ${c.start ? 'found' : 'tap the athlete'}`).join(' · '));
     vid2.src = URL.createObjectURL(S.play);
-    renderClips(); show('clips'); startAI();
+    renderClips(); show('clips');
   } catch (err) {
     const msg = err.message || String(err);
     $('prepErr').textContent = /^decod|EncodingError|DataError/i.test(msg) || /decoding error/i.test(msg) ? 'Part of the picture data in this video is damaged, so Hoptics stopped reading it. Try exporting the video again from your phone.' : msg; $('prepBack').classList.remove('hidden');
@@ -332,16 +342,14 @@ function renderClips() {
         <div class="strip" id="sp${k}" aria-label="Clip ${k + 1} timeline">
           <canvas id="sc${k}" aria-hidden="true"></canvas>
           <div class="shade l" id="sl${k}"></div><div class="shade r" id="sr${k}"></div>
-          <div class="aband" id="ab${k}" aria-hidden="true"></div>
           <div class="sibs" id="sb${k}"></div>
           <div class="ph" id="pp${k}" aria-hidden="true"></div>
           <div class="hnd s" id="hs${k}" role="slider" tabindex="0" aria-label="Start of clip ${k + 1}"><i></i></div>
           <div class="hnd e" id="he${k}" role="slider" tabindex="0" aria-label="End of clip ${k + 1}"><i></i></div>
         </div>
-        <div class="trow"><button type="button" id="pb${k}" aria-label="One frame back">◀</button><button type="button" id="pf${k}" aria-label="One frame forward">▶</button><button type="button" id="tx${k}">✂ Split</button><button type="button" id="ta${k}" class="hidden">✨ Trim to the action</button><button type="button" id="tr${k}" class="hidden">Reset</button></div>
+        <div class="trow"><button type="button" id="pb${k}" aria-label="One frame back">◀</button><button type="button" id="pf${k}" aria-label="One frame forward">▶</button><button type="button" id="tx${k}">✂ Split</button><button type="button" id="tr${k}" class="hidden">Reset</button></div>
         <span class="small" id="tt${k}"></span>
       </div>
-      <div class="ai small" id="ai${k}" aria-live="polite"></div>
       <p class="small hzs" id="hzs${k}">${hzText(c)}</p>
       <details class="hzd"><summary>Adjust the horizon by hand</summary><label for="hz${k}">Horizon height</label><input type="range" id="hz${k}" data-k="${k}" min="${-S.H}" max="${2 * S.H}" step="1" value="${Math.round(hy)}"><button type="button" id="hzr${k}">Back to automatic</button></details>
       <label for="ln${k}">Lens <select id="ln${k}" data-k="${k}"><option value="auto">Auto (from scene)</option><option value="normal">Main camera (1×)</option><option value="ultra">Ultra-wide (0.5×)</option><option value="tele">Telephoto (2× or more)</option></select></label>
@@ -364,7 +372,7 @@ function renderClips() {
 const MINF = () => Math.max(20, Math.round((S.src.fps || 60) * 0.4)); // shortest clip: 0.4 s
 /* ---------- Trim (UX: Nora Sjöberg) ----------
    One strip per clip: drag the two handles to set start and end, tap or drag anywhere else to look at that moment.
-   Pink under the strip = where the video AI sees action. Split cuts at the white playhead. */
+   Pink under the strip = where the hint says there is action. Split cuts at the white playhead. */
 const ANALYSE_MS = () => { const d = store.get(); return d.msPerFrame || ({fast: 25, bal: 45, max: 90}[S.speed] || 45); }; // learnt from your last analysis
 function trimLabel(k) {
   const c = S.clips[k], T = S.scan.times, len = T[c.b] - T[c.a], span = c.hi - c.lo || 1, pc = i => ((i - c.lo) / span * 100) + '%';
@@ -379,13 +387,12 @@ function trimLabel(k) {
   // other parts of the same recording (after a split): shown with their clip number, tap to go to that clip
   const sb = $('sb' + k); if (sb) sb.innerHTML = S.clips.map((o, j) => j === k || o.lo !== c.lo || o.hi !== c.hi ? '' : `<button type="button" class="sib" data-j="${j}" style="left:${pc(o.a)};width:calc(${pc(o.b)} - ${pc(o.a)})" aria-label="Clip ${j + 1}">${j + 1}</button>`).join('');
   $('tr' + k).classList.toggle('hidden', c.a === c.lo0 && c.b === c.hi0);
-  aiCard(k);
 }
 // filmstrip from the small colour frames the scan already made (no extra decoding)
 function drawStrip(k) {
   const c = S.clips[k], cv = $('sc' + k); if (!cv) return;
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-  const x = cv.getContext('2d'), H = cv.height, tw = Math.max(8, Math.round(H * S.W / S.H)), n = Math.ceil(cv.width / tw), A = S.scan.aiFrames, st = S.scan.aiStride || 1;
+  const x = cv.getContext('2d'), H = cv.height, tw = Math.max(8, Math.round(H * S.W / S.H)), n = Math.ceil(cv.width / tw), A = S.scan.strip, st = S.scan.stripStride || 1;
   x.fillStyle = '#0c1124'; x.fillRect(0, 0, cv.width, H);
   if (!A) return;
   const im = x.createImageData(172, 172), tmp = document.createElement('canvas'); tmp.width = 172; tmp.height = 172; const tx = tmp.getContext('2d');
@@ -443,12 +450,6 @@ function trimUi(k) {
     S.clips.splice(k + 1, 0, second);
     renderClips(); toast(`Split at ${fmt(S.scan.times[i], 2)} s: now clip ${k + 1} and clip ${k + 2}.`);
     await refind(k + 1);
-  });
-  $('ta' + k).addEventListener('click', async () => {
-    const w = S.ai && S.ai.ranges.get(c.lo + '-' + c.hi), act = w && aiActionSpan(w, c); if (!act) return;
-    const moved = act.a !== c.a; c.a = act.a; c.b = act.b; c.play = c.a; trimLabel(k);
-    if (moved) await refind(k); else drawClip(k);
-    toast(`Trimmed to where the video AI sees the action: ${fmt(S.scan.times[c.a], 1)}–${fmt(S.scan.times[c.b], 1)} s.`);
   });
   $('tr' + k).addEventListener('click', async () => { const moved = c.a !== c.lo0; c.a = c.lo0; c.b = c.hi0; c.play = c.a; trimLabel(k); if (moved) await refind(k); else drawClip(k); });
 }
@@ -533,7 +534,14 @@ function teaser(frames, clip, sc, fps, camShift, cn) {
   } catch (e) { TEASE.cost = 1e9; } // never let the preview disturb the analysis
   finally { TEASE.cost = Math.max(TEASE.cost, performance.now() - t0); }
 }
-function nextTip() { const [h, t] = TIPS[tipI++ % TIPS.length]; $('tipBox').innerHTML = `<b>${esc(h)}</b>${esc(t)}`; }
+// Now and then one of the facts is about you: something you did, never something you did not do
+function ownFact() {
+  const H = (store.get().history || []).filter(h => h && typeof h.d === 'string'); if (H.length < 2) return null;
+  const best = k => H.filter(h => Number.isFinite(h[k]) && h[k] > 0).sort((a, b) => b[k] - a[k])[0], on = h => { const d = new Date(h.d.slice(0, 10)); return isNaN(d) ? '' : ` on ${d.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'})}`; };
+  const a = best('longest'), b = best('rot'), out = []; if (a) out.push(`Your longest flight so far: ${fmt(a.longest, 2)} s${on(a)}.`); if (b && b.rot > 0.4) out.push(`Your fastest spin so far: ${fmt(b.rot, 2)} turns a second${on(b)}.`);
+  return out.length ? ['You', out[Math.floor(tipI / 4) % out.length]] : null;
+}
+function nextTip() { const own = tipI % 4 === 2 ? ownFact() : null, [h, t] = own || TIPS[tipI % TIPS.length]; tipI++; $('tipBox').innerHTML = `<b>${esc(h)}</b>${esc(t)}`; }
 $('analyseBtn').addEventListener('click', run);
 $('rcBtn').addEventListener('click', recalc);
 $('cancelBtn').addEventListener('click', () => { S.cancel = true; });
@@ -548,6 +556,53 @@ function drawSkeleton(ctx, m, lm, color, glow, lw, dashed, bodyPx) {
   ctx.beginPath(); for (const [a, b] of CONN) { const p = m.to(lm[a][0], lm[a][1]), q = m.to(lm[b][0], lm[b][1]); ctx.moveTo(...p); ctx.lineTo(...q); } ctx.stroke();
   ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.shadowBlur = 0; for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { const p = m.to(lm[i][0], lm[i][1]); ctx.beginPath(); ctx.arc(p[0], p[1], lw * 0.9, 0, 7); ctx.fill(); }
   ctx.restore();
+}
+// Flips are checked once more with the precise model, only where the tracker itself saw the body upside down (and 0.3 s
+// around it), and only the frames that were hard to see. A frame is replaced only when the precise result fits clearly better.
+function flipFrames(tr) {
+  const up = f => { const L = f.lm; return (L[11][1] + L[12][1] - L[23][1] - L[24][1]) / Math.max(1, Math.max(...L.map(p => p[1])) - Math.min(...L.map(p => p[1]))); }, inv = tr.frames.map(f => !!(f.ok && f.lm && up(f) > 0.12)), pad = Math.round(((S.src && S.src.fps) || 60) * 0.3);
+  if (inv.filter(Boolean).length < 3) return null;
+  const on = new Set(); inv.forEach((v, i) => { if (v && (inv[i - 1] || inv[i + 1])) for (let k = Math.max(0, i - pad); k <= Math.min(inv.length - 1, i + pad); k++) on.add(tr.frames[k].index); });
+  return on.size ? i => on.has(i) : null;
+}
+async function refineFlips(tr, clip, cn) {
+  const hint = flipFrames(tr); if (!hint || S.model === 2 || !PW.worker) return 0;
+  // only the hard frames inside the flip stretch: not found, unsure, or body not upright (plus 3 frames around them)
+  const upright = f => { const L = f.lm; if (!L) return false; const sx = (L[11][0] + L[12][0]) / 2 - (L[23][0] + L[24][0]) / 2, sy = (L[11][1] + L[12][1]) / 2 - (L[23][1] + L[24][1]) / 2; return -sy > Math.abs(sx) * 1.2; };
+  const hard = tr.frames.map(f => f.index != null && hint(f.index) && (!f.ok || (f.score || 0) < 0.6 || !upright(f)));
+  const want = new Map(); tr.frames.forEach((f, i) => { if (f.index != null && hard.slice(Math.max(0, i - 3), i + 4).some(Boolean) && hint(f.index)) want.set(f.index, i); });
+  if (want.size < 5) return 0;
+  // An optional extra pass, so it has a time limit: it must never hold up the analysis. Whatever it improved
+  // before the limit is kept. A detection that hangs ends the pass instead of restarting the big model.
+  const until = performance.now() + 30000, txt = $('procTxt');
+  txt.textContent = `Clip ${cn}: loading the precise model to check the complex movement…`;
+  if (!(await PW.start(2))) { await PW.start(1); return 0; }
+  if (S.cancel) { await PW.start(1); return 0; }
+  PW.noRestart = true; PW.stuck = false; let done = 0;
+  const keys = [...want.keys()], a = Math.min(...keys), b = Math.max(...keys), cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; const cx = cv.getContext('2d');
+  const near = i => { for (let d = 0; d < 30; d++) for (const j of [i - d, i + d]) { const f = tr.frames[j]; if (f && f.ok && f.lm) return f.lm; } return null; };
+  let better = 0;
+  try {
+    for await (const {frame, index} of S.src.frames(a, b)) {
+      if (S.cancel || PW.stuck || performance.now() > until) { frame.close(); break; }
+      const i = want.get(index); if (i == null) { frame.close(); continue; }
+      txt.textContent = `Clip ${cn}: checking the complex movement with the precise model · frame ${++done} of ${want.size}`;
+      S.src.draw(cx, frame, S.W, S.H); frame.close();
+      const f = tr.frames[i], ref = f.ok && f.lm ? f.lm : near(i); if (!ref) continue;
+      const xs = ref.map(p => p[0]), ys = ref.map(p => p[1]), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.7 + 30;
+      const c0 = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2], roi = {x: c0[0] - size / 2, y: c0[1] - size / 2, w: size};
+      let best = null;
+      for (const rot of [0, 180, 90, 270]) { if (rot === 90 && best && best.score >= 0.5) break; if (S.cancel || PW.stuck || performance.now() > until) break; const d = await detect(cv, roi, rot, true); if (d && (!best || d.score > best.score)) best = {...d, rot}; }
+      if (!best) continue;
+      const bx = best.lm.map(p => p[0]), by = best.lm.map(p => p[1]), c1 = [(Math.max(...bx) + Math.min(...bx)) / 2, (Math.max(...by) + Math.min(...by)) / 2];
+      if (Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) > size * 0.35) continue; // someone else
+      if (!f.ok || best.score > (f.score || 0) + 0.05) {
+        const cands = [{lm: best.lm, w: best.w, score: best.score, rot: best.rot}, ...(f.cands || [])];
+        Object.assign(f, {ok: true, lm: best.lm, w: best.w, score: best.score, how: 'precise', cands}); better++;
+      }
+    }
+  } finally { PW.noRestart = false; PW.stuck = false; await PW.start(1); }
+  return better;
 }
 async function run() { AirVideo.awake(true); try { await analyseClips(); } finally { AirVideo.awake(false); } } // the screen stays on while it works
 async function analyseClips() {
@@ -583,7 +638,7 @@ async function analyseClips() {
       const scl = (lm, f) => lm && lm.map(p => [p[0] * f, p[1] * f, p[2]]);
       const st0 = clip.start ? {index: Math.max(tc.a, Math.min(tc.b, clip.start.index)), lm: scl(clip.start.lm, sc)} : null;
       const pm2 = {to: (x, y) => [x * pv.width / W2, y * pv.height / H2]};
-      const tr = await AirTracker.trackClip({src: S.src, clip: {...clip, a: tc.a, b: tc.b}, scan: S.scan, W: W2, H: H2, focal: clip.cam && clip.cam.f * sc, start: st0, stride: SPEEDS[S.speed].stride, expectFlip: flipHint(clip), actionAt: aiActionAt(clip),
+      const tr = await AirTracker.trackClip({src: S.src, clip: {...clip, a: tc.a, b: tc.b}, scan: S.scan, W: W2, H: H2, focal: clip.cam && clip.cam.f * sc, start: st0, stride: SPEEDS[S.speed].stride,
         detect: (src, roi, rot, fresh) => detect(src, roi, rot, fresh), cancelled: () => S.cancel,
         onStatus: t => { $('procTxt').textContent = `Clip ${cn}: ${t}`; },
         onFrame: (k, n, info) => {
@@ -711,10 +766,11 @@ function moveRows(m, R) {
 function physicsFor(tracked, clip, cn, stats, heightM, massKg) {
   const cc = AirConsistency.check(tracked);
   const frames = cc.frames.map(f => { const g = {...f}; delete g.cands; return g; });
-  const fh = flipHintRange(clip, frames);
-  const zf = aiZoneAt(clip), zoneAt = zf ? i => frames[i] && frames[i].index != null ? zf(frames[i].index) : null : null;
-  const R = Engine3D.analyseLine(frames, clip.cam, {heightM, massKg, flipHint: fh, zoneAt});
-  R.zoneAt = zoneAt;
+  // Did the tracker itself see the body upside down (hips above the shoulders) for a while? Then a long flight that starts and
+  // ends upright was a flip, even when those frames were too unsure to measure from (filmed from behind, motion blur).
+  const turned = tracked.map(f => { const L = f.ok && f.lm; if (!L || (f.score || 0) < 0.6) return false; const d = (L[11][1] + L[12][1] - L[23][1] - L[24][1]) / 2; return d > 0.8 * Math.hypot((L[11][0] + L[12][0] - L[23][0] - L[24][0]) / 2, d) && d > 0; }), need = Math.max(4, 0.08 * (S.src && S.src.fps || 60));
+  const R = Engine3D.analyseLine(frames, clip.cam, {heightM, massKg, flipHint: (a, b) => { let n = 0; for (let i = a; i <= b; i++) if (turned[i]) n++; return n >= need; }});
+  R._in = {frames, cam: clip.cam, opt: {heightM, massKg}};
   R.clip = clip; R.clipNo = cn; R.stats = stats; R.massGiven = massKg != null; R.tracked = tracked; R.consistency = cc.stats;
   R.raw = tracked.map(f => { const g = {...f}; delete g.cands; return g; });
   R.excluded = cc.frames.map(f => f.how === 'excluded');
@@ -810,19 +866,23 @@ function selectClip(k) {
     (Number.isFinite(sm.rot) && sm.rot > 0.4 ? chip('Fastest rotation', fmt(sm.rot, 2), 'rev/s', P && P.rot) : '') + (swings.length ? chip('Peak grip force', fmt(sm.grip, 1), 'BW', P && P.grip) : '') + chip('Fastest foot', fmt(sm.foot, 1), 'm/s', P && P.foot);
   const warn = [];
   const st = R.stats || {}, how = [];
-  if (st.sample) how.push('this is the sample clip, a real 7-second indoor line: its athlete was tracked ahead of time so it opens instantly, and it is not saved to your history');
+  if (st.sample) how.push('This is the sample clip, a real line up a wall and back down. The body was found ahead of time so it opens at once, and nothing from it is saved');
   if (st.trimmed > 0.3) how.push(`${fmt(st.trimmed, 1)} s of standing still at the start and end was skipped`);
-  if (st.interpolated) how.push(`${st.interpolated} calm frames were filled in between tracked ones (${st.speed === 'fast' ? 'Fast' : st.speed === 'max' ? 'Max accuracy' : 'Balanced'} speed)`);
-  if (st.handheld) how.push('camera movement was measured from the background and removed, so contacts and distances are not thrown off by the pan');
-  if (how.length) warn.push('How this clip was processed: ' + how.join('; ') + '.');
-  if (R.conf.estimatedFrames) warn.push(`${R.conf.estimatedFrames} of ${ser.length} frames (${Math.round(R.conf.estimatedFrames / ser.length * 100)}%) were hidden, lost or removed by the consistency check, and are filled with physics (striped on the timeline, faint dashed trail). They are left out of every number.${R.consistency ? ` Consistency check: ${R.consistency.excluded} impossible pose${R.consistency.excluded === 1 ? '' : 's'} removed (jumps, half-turns that snap back, broken skeleton), ${R.consistency.switched} swapped for a better fitting pose.` : ''}${R.moves.some(m => !good(m)) ? ' Moves with less than half their frames kept are marked low quality and stay out of records.' : ''} Re-found ${R.stats.refinds} time${R.stats.refinds === 1 ? '' : 's'}, ${R.stats.backfilled} frames recovered by tracking backwards.`);
-  if (R.conf.depthVaries) warn.push('The athlete moves towards or away from the camera in this clip: speeds and forces along that direction are less certain.');
-  if (!R.conf.gravityFlights) warn.push('No clean free flight in this clip to check the scale against gravity: distances rely on your height alone.');
+  if (st.interpolated) how.push(`${st.interpolated} calm frames were filled in between measured ones (${st.speed === 'fast' ? 'Fast' : st.speed === 'max' ? 'Max accuracy' : 'Balanced'} setting)`);
+  if (st.handheld) how.push('The phone moved, so its movement was measured from the background and taken out');
+  const more = how.map(x => x[0].toUpperCase() + x.slice(1) + '.'), pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  if (R.conf.estimatedFrames) { const pc = Math.round(R.conf.estimatedFrames / ser.length * 100), t = `${pl(R.conf.estimatedFrames, 'frame')} of ${ser.length} (${pc}%) could not be seen well, so the path there is filled in from the frames around it: striped on the timeline, a dashed trail on the video. They count in no number.`; (pc >= 15 ? warn : more).push(t); }
+  if (R.moves.some(m => m.kind === 'flight' && m.duration >= 0.15 && !good(m))) warn.push('Jumps that were hidden for more than half the time are marked low quality and stay out of your records.');
+  if (R.consistency && R.consistency.excluded) more.push(`${pl(R.consistency.excluded, 'impossible pose')} (a body cannot snap or teleport) ${R.consistency.excluded === 1 ? 'was' : 'were'} thrown out${R.consistency.switched ? `, and ${R.consistency.switched} swapped for a better one` : ''}.`);
+  if (R.stats && R.stats.refinds) more.push(`You were lost and found again ${pl(R.stats.refinds, 'time')}.`);
+  if (R.conf.depthVaries) warn.push('You move towards or away from the camera here. Speeds and forces in that direction are less certain.');
+  if (!R.conf.gravityFlights) warn.push('There was no clear jump to check the scale against gravity, so distances rest on your height alone.');
   $('warnBox').classList.toggle('hidden', !warn.length); $('warnBox').innerHTML = warn.map(x => `<p>${esc(x)}</p>`).join('');
-  $('moves').innerHTML = S.sport === 'climbing' && R.ins && R.ins.climbing ? renderClimb(R) : renderSummary(R);
-  $('insights').innerHTML = renderInsights(R); renderRoute(R);
+  $('howBox').classList.toggle('hidden', !more.length); $('howBoxTxt').innerHTML = more.map(x => `<p>${esc(x)}</p>`).join('');
+  $('moves').innerHTML = R.ins && R.ins.climbing ? renderClimb(R) : renderSummary(R);
+  $('insights').innerHTML = renderLanding(R) + renderMine(R) + renderInsights(R); renderRoute(R); howSure(R);
   if (typeof BEAT !== 'undefined' && BEAT.forR !== R) { beatOff(); $('beatSave').classList.add('hidden'); $('beatTxt').textContent = 'Your line as music, in time with the video: hard underground hip hop, turning into hard rock or metal when you land hard and move fast. Landings hit, the music muffles while you are in the air.'; }
-  renderMoments(R); renderAiRes(R);
+  renderMoments(R);
   $('tips').innerHTML = tipsFor(R).map(x => `<li>${esc(x)}</li>`).join('');
   renderTimeline();
   $('scrub').min = ser[0].time; $('scrub').max = ser[ser.length - 1].time;
@@ -837,15 +897,15 @@ function momentsOf(R) {
   const ser = R.series, base = ser[0].time, ev = [];
   for (const m of R.moves.filter(good)) {
     if (m.kind === 'flight' && m.duration >= 0.15) {
-      ev.push({i: m.a, kind: 'takeoff', label: 'Takeoff', val: Number.isFinite(m.takeoffSpeed) ? `${fmt(m.takeoffSpeed, 1)} m/s` : ''});
-      if (m.flipTurns) ev.push({i: Math.round((m.a + m.b) / 2), kind: 'flip', label: m.flipTurns > 1 ? `${m.flipTurns} flips` : m.flipFromHint ? 'Flip (seen by the video AI)' : 'Flip', val: `${fmt(m.peakFlip / 360, 1)} rev/s`});
+      ev.push({i: m.a, kind: 'takeoff', label: m.mine && !m.flipTurns ? m.mine : 'Takeoff', val: Number.isFinite(m.takeoffSpeed) ? `${fmt(m.takeoffSpeed, 1)} m/s` : ''});
+      if (m.flipTurns) ev.push({i: Math.round((m.a + m.b) / 2), kind: 'flip', label: m.mine || (m.flipTurns > 1 ? `${m.flipTurns} flips` : 'Flip'), val: `${fmt(m.peakFlip / 360, 1)} rev/s`});
       if (Number.isFinite(m.landingPeak)) ev.push({i: Math.min(ser.length - 1, m.b + 1), kind: m.landingWith === 'feet' ? 'landing' : 'catch', label: m.landingWith === 'feet' ? 'Landing' : 'Catch', val: `${fmt(m.landingPeak, 1)} BW${m.landingEstimated ? ' ≈' : ''}`});
     } else if (m.kind === 'swing' && m.duration >= 0.2) ev.push({i: Math.round((m.a + m.b) / 2), kind: 'swing', label: 'Swing', val: Number.isFinite(m.peakGrip) ? `${fmt(m.peakGrip, 1)} BW grip` : ''});
   }
   const I = R.ins || {};
   if (I.flow && I.flow.pauses) for (const p of I.flow.pauses) ev.push({i: p.i, kind: 'pause', label: 'Hesitation', val: `−${Math.round(p.drop * 100)}% speed`});
   const named = I.trampoline ? I.trampoline.bounces.filter(b => b.turns || b.halfTw).map(b => ({a: b.a, b: b.b, name: b.fig ? `${b.fig} · ${b.name.split(',')[0]}` : b.name})) : I.tricking ? I.tricking.tricks.map(x => ({a: x.i, b: x.end, name: x.name})) : [];
-  for (const nm of named) { const e = ev.find(e => e.kind === 'flip' && e.i >= nm.a - 2 && e.i <= nm.b + 2); if (e) e.label = nm.name; else ev.push({i: Math.round((nm.a + nm.b) / 2), kind: 'flip', label: nm.name, val: ''}); }
+  for (const nm of named) { const e = ev.find(e => e.kind === 'flip' && e.i >= nm.a - 2 && e.i <= nm.b + 2); if (e) { if (!R.moves.some(m => m.mine === e.label)) e.label = nm.name; } else ev.push({i: Math.round((nm.a + nm.b) / 2), kind: 'flip', label: nm.name, val: ''}); }
   ev.sort((a, b) => a.i - b.i);
   return ev.filter((e, k) => !k || e.i - ev[k - 1].i > R.fs * 0.06 || e.kind !== ev[k - 1].kind).map(e => ({...e, t: base + ser[e.i].t}));
 }
@@ -861,6 +921,92 @@ async function renderMoments(R) {
     try { const c = await frameCanvas(fi); cvs[k].getContext('2d').drawImage(c, 0, 0, cvs[k].width, cvs[k].height); } catch (e) { /* thumbnail is optional */ }
   }
 }
+/* ---------- Landing: score out of 10, and where the energy went (ankles, knees, hips) ---------- */
+const JOINTS = ['Ankles', 'Knees', 'Hips'], JCOL = v => `hsl(${Math.round(75 - 75 * Math.min(1, v / 0.7))} 100% 60%)`; // lime = little, red = most of it
+const landingsOf = R => R._land || (R._land = R.moves.filter(m => good(m)).map(m => ({m, s: HopExtras.landingScore(R, m), c: HopExtras.crumple(R, m), b: HopExtras.balance(R, m)})).filter(x => x.s || (x.c && x.c.ok) || x.b));
+const pctJ = v => v < 0.1 ? 'under 10%' : `${Math.round(v * 20) * 5}%`; // rounded to 5: one camera cannot do better
+// The evaluation bar: from just before touchdown, is this landing being won? Middle = you can stop here, right = your weight runs on, left = it falls back
+const BALW = {stuck: 'STUCK IT', on: 'RAN ON', back: 'FELL BACK'}, BALC = {stuck: '#c4ff3e', on: '#3ef2ff', back: '#ff8a3e'};
+function drawBalance(ctx, W, H, R, i, sc) {
+  const L = landingsOf(R).find(x => x.b && i >= x.b.a && i <= x.b.b + R.fs * 0.3); if (!L) return;
+  const B = L.b, w = Math.min(W * 0.72, 330 * sc), x0 = (W - w) / 2, h = 12 * sc, y = H - 34 * sc, mid = x0 + w / 2, X = v => mid + Math.max(-1, Math.min(1, v / 0.8)) * w / 2, wonI = B.won != null ? B.touch + B.won * R.fs : null, done = i >= (wonI != null ? Math.max(wonI, B.touch) : B.b - 2);
+  ctx.save(); ctx.fillStyle = 'rgba(8,11,20,.78)'; ctx.fillRect(x0 - 10 * sc, y - 24 * sc, w + 20 * sc, 52 * sc);
+  const g = ctx.createLinearGradient(x0, 0, x0 + w, 0); g.addColorStop(0, '#ff8a3e'); g.addColorStop(0.38, '#1b2445'); g.addColorStop(0.62, '#1b2445'); g.addColorStop(1, '#3ef2ff'); ctx.fillStyle = g; ctx.fillRect(x0, y, w, h);
+  ctx.fillStyle = '#c4ff3e'; if (done && B.result === 'stuck') { ctx.shadowColor = '#c4ff3e'; ctx.shadowBlur = 16 * sc; } ctx.fillRect(X(-0.08), y, X(0.08) - X(-0.08), h); ctx.shadowBlur = 0;
+  const v = B.at(i), px = X(v); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#080b14'; ctx.lineWidth = 2 * sc; ctx.beginPath(); ctx.moveTo(px, y - 5 * sc); ctx.lineTo(px + 7 * sc, y + h / 2); ctx.lineTo(px, y + h + 5 * sc); ctx.lineTo(px - 7 * sc, y + h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.font = `700 ${11 * sc}px "Chakra Petch", sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#9aa6c8'; ctx.textAlign = 'left'; ctx.fillText('FALLS BACK', x0, y - 9 * sc); ctx.textAlign = 'right'; ctx.fillText('RUNS ON', x0 + w, y - 9 * sc);
+  ctx.textAlign = 'center'; if (done) { ctx.fillStyle = BALC[B.result]; ctx.font = `700 ${15 * sc}px "Chakra Petch", sans-serif`; } ctx.fillText(done ? BALW[B.result] : i < B.touch ? 'IN THE AIR' : 'STICK', mid, y - 8 * sc);
+  ctx.restore();
+}
+function balanceCard(R, B) {
+  const W = 300, H = 96, n = B.v.length, X = k => 8 + k / (n - 1) * (W - 16), Y = v => H / 2 - Math.max(-1, Math.min(1, v / 0.8)) * (H / 2 - 6), T = B.touch - B.a, k = B.won != null ? T + B.won * R.fs : null, cm = v => Math.round(Math.abs(v) * 100);
+  const how = B.result === 'stuck' ? (B.won <= 0 ? 'You were already in balance when your feet touched down.' : `Won ${fmt(B.won, 2)} s after touchdown: from there you could stop.`) : B.result === 'on' ? `Your weight ran ${cm(B.end)} cm ahead of your toes, so you had to move on. Perfect in the middle of a line. To stick it, land with your feet further in front of you.` : `Your weight ended ${cm(B.end)} cm behind your heels. Reach forward with your arms, or let your hips come over your feet sooner.`;
+  return `<div style="margin:8px 0 2px;display:flex;justify-content:space-between"><b>Balance</b><b style="color:${BALC[B.result]}">${{stuck: 'Stuck it', on: 'Ran on', back: 'Fell back'}[B.result]}</b></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Balance from just before touchdown until just after"><rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#0c1124"/><rect x="0" y="${Y(0.08)}" width="${W}" height="${Y(-0.08) - Y(0.08)}" fill="#c4ff3e" opacity=".22"/><path d="M${X(T)} 0 V${H}" stroke="#56607e" stroke-dasharray="3 4"/><path d="M${B.v.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' L')}" fill="none" stroke="#e9f0ff" stroke-width="2.5" stroke-linejoin="round"/>${k != null ? `<circle cx="${X(k).toFixed(1)}" cy="${Y(B.v[Math.round(k)] || 0).toFixed(1)}" r="5.5" fill="#c4ff3e"/>` : ''}<g fill="#9aa6c8" font-size="10"><text x="${W - 8}" y="13" text-anchor="end">runs on</text><text x="${W - 8}" y="${H - 6}" text-anchor="end">falls back</text><text x="${X(T) + 4}" y="${H - 6}">touchdown</text></g></svg><p class="small">${how}${B.legs > 0.15 ? ` Bringing your legs forward in the air won ${cm(B.legs)} cm of it before you landed.` : ''}</p>`;
+}
+function renderLanding(R) {
+  if (R.ins && R.ins.climbing) return '';
+  return landingsOf(R).slice(0, 4).map(({m, s, c, b}) => {
+    const when = `${esc(m.name)}, lands at ${fmt(R.series[Math.min(m.b, R.series.length - 1)].time, 1)} s`;
+    let body = `<p class="small" style="margin:0 0 6px">${when}</p>`;
+    if (c && c.ok) { const top = c.share.indexOf(Math.max(...c.share)), g = (x, y, v) => `<circle cx="${x}" cy="${y}" r="${(5 + 13 * Math.sqrt(v)).toFixed(1)}" fill="${JCOL(v)}" opacity=".85"/>`;
+      body += `<div class="crum"><svg viewBox="0 0 120 130" width="120" height="130" aria-hidden="true"><g fill="none" stroke="#9aa6c8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M66 38 L42 72 L80 82 L64 116 L84 118"/><path d="M64 44 L92 58"/></g><circle cx="74" cy="22" r="10" fill="#9aa6c8"/>${g(42, 72, c.share[2])}${g(80, 82, c.share[1])}${g(64, 114, c.share[0])}</svg><div>${[2, 1, 0].map(k => `<div class="srow"><span>${JOINTS[k]}</span><span class="v" style="color:${JCOL(c.share[k])}">${pctJ(c.share[k])}</span></div>`).join('')}</div></div><p class="small">Your ${JOINTS[top].toLowerCase()} took most of this landing. <button type="button" class="linkbtn seeLand" data-t="${R.series[Math.max(0, c.a - 2)].time}">See it on your body</button></p>`; }
+    if (b) body += balanceCard(R, b);
+    if (s) body += s.part.map(p => kv(p.name, `${p.pts} of 2`, esc(p.note))).join('');
+    return `<div class="icard"><div class="ih"><h3>Landing</h3>${s ? `<b style="color:#c4ff3e">${fmt(s.score, s.score % 1 ? 1 : 0)}<small>/10</small></b>` : ''}</div>${s ? scoreBar(s.score * 10, '#c4ff3e') : ''}${body}<p class="small">${s ? 'Each check gives up to 2 points; checks the camera could not see are left out. ' : ''}${c && c.ok ? 'The split is an estimate from how much each joint folded while you sank.' : ''}</p></div>`;
+  }).join('');
+}
+$('insights').addEventListener('click', e => { const b = e.target.closest('.seeLand'); if (!b) return; $('resStage').scrollIntoView({behavior: 'smooth', block: 'center'}); vid2.pause(); seekTo(vid2, +b.dataset.t).then(() => { vid2.playbackRate = S.rate; vid2.play().catch(() => {}); }); });
+// On the video: the joints light up as they take the landing, and stay lit for a moment
+function drawLanding(ctx, W, R, i, m, sc) {
+  const L = landingsOf(R).find(x => x.c && x.c.ok && i >= x.c.a && i <= x.c.b + R.fs * 0.8); if (!L) return;
+  const c = L.c, sh = c.at(i), fade = i <= c.b ? 1 : Math.max(0, 1 - (i - c.b) / (R.fs * 0.8)), J = jointsAt(R, i, m), T = J.T, all = [J.anL, J.anR, J.knL, J.knR, J.hipL, J.hipR];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  [[J.anL, J.anR], [J.knL, J.knR], [J.hipL, J.hipR]].forEach((pr, k) => { const v = sh[k]; if (v < 0.05) return; for (const p of pr) { const r = T * (0.16 + 0.5 * Math.sqrt(v)), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), h = Math.round(75 - 75 * Math.min(1, v / 0.7)); g.addColorStop(0, `hsla(${h},100%,65%,${0.95 * fade})`); g.addColorStop(0.35, `hsla(${h},100%,55%,${0.55 * fade})`); g.addColorStop(1, `hsla(${h},100%,50%,0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); } });
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fade; ctx.font = `700 ${14 * sc}px "Chakra Petch", sans-serif`; ctx.textBaseline = 'middle'; ctx.shadowColor = '#000'; ctx.shadowBlur = 5 * sc;
+  const right = Math.max(...all.map(p => p[0])) + T * 0.45, left = Math.min(...all.map(p => p[0])) - T * 0.45, on = right + 145 * sc < W; ctx.textAlign = on ? 'left' : 'right'; let last = -1e9;
+  [[J.hipL, J.hipR, 2], [J.knL, J.knR, 1], [J.anL, J.anR, 0]].forEach(([a, b, k]) => { if (sh[k] < 0.1) return; last = Math.max((a[1] + b[1]) / 2, last + 18 * sc); ctx.fillStyle = JCOL(sh[k]); ctx.fillText(`${JOINTS[k].toUpperCase()} ${Math.round(sh[k] * 20) * 5}%`, on ? right : left, last); });
+  ctx.restore();
+}
+// A faint warm glow in hips, knees and ankles while the legs push off, stronger the harder the push
+function drawPush(ctx, R, i, m) {
+  const f = R.moves.find(x => x.kind === 'flight' && good(x) && x.duration >= 0.2 && i >= x.a - R.fs * 0.3 && i <= x.a + R.fs * 0.12); if (!f || R.series[i].est) return;
+  const fade = i <= f.a ? 1 : 1 - (i - f.a) / (R.fs * 0.12), v = Math.max(0, Math.min(1, (R.series[Math.min(i, f.a)].forceS - 1.1) / 2.6)) * fade; if (v < 0.04) return;
+  const J = jointsAt(R, i, m), T = J.T; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const [p, w] of [[J.hipL, 0.8], [J.hipR, 0.8], [J.knL, 1], [J.knR, 1], [J.anL, 0.9], [J.anR, 0.9]]) { const r = T * (0.22 + 0.34 * v) * w, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(255,214,150,${0.42 * v})`); g.addColorStop(0.45, `rgba(255,120,150,${0.18 * v})`); g.addColorStop(1, 'rgba(255,62,165,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+// The landing sight: from the moment the feet leave, a ring on the ground closes in on the spot where they come down
+function sightsOf(R) {
+  return R._sight || (R._sight = R.moves.filter(m => m.kind === 'flight' && good(m) && m.duration >= 0.25 && m.landingWith === 'feet' && m.b + 2 < R.series.length).map(m => { let p = [0, 0, 0], n = 0, lo = 1e9; for (let k = m.b + 1; k <= Math.min(R.series.length - 1, m.b + 4); k++) { if (R.series[k].est) continue; for (const j of [27, 28, 31, 32]) { const q = R.P[k][j]; p = [p[0] + q[0], p[1], p[2] + q[2]]; lo = Math.min(lo, q[1]); n++; } } return n >= 4 ? {m, at: [p[0] / n, lo - 0.03, p[2] / n]} : null; }).filter(Boolean));
+}
+function drawSight(ctx, R, i, m, sc) {
+  const s = sightsOf(R).find(q => i >= q.m.a && i <= q.m.b + R.fs * 0.35); if (!s) return; setOff(R, i);
+  const T = s.m.b - s.m.a, u = Math.min(1, (i - s.m.a) / T), down = i > s.m.b, fade = down ? 1 - (i - s.m.b) / (R.fs * 0.35) : Math.min(1, (i - s.m.a) / (R.fs * 0.06)), at = (r, a) => m.to(...R.project([s.at[0] + r * Math.cos(a), s.at[1], s.at[2] + r * Math.sin(a)])), arc = (r, a, b) => { ctx.beginPath(); for (let k = 0; k <= 10; k++) { const p = at(r, a + (b - a) * k / 10); k ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke(); };
+  ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = 0.85 * fade; ctx.strokeStyle = down ? '#c4ff3e' : '#3ef2ff'; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 8 * sc; ctx.lineWidth = 2 * sc;
+  const r = 0.24 + 0.5 * (1 - u) ** 1.5, tw = (1 - u) * 1.4; for (let k = 0; k < 4; k++) arc(r, tw + k * Math.PI / 2 + 0.25, tw + (k + 1) * Math.PI / 2 - 0.25); if (down) arc(0.24 + 0.5 * (1 - fade), 0, 2 * Math.PI);
+  ctx.lineWidth = 1.5 * sc; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, p = at(0.05, a), q = at(0.15, a); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); } ctx.restore();
+}
+/* ---------- How sure: the likely range of each headline number, filled in a moment after the results show ---------- */
+const SURE = [['Longest flight', 'duration', 's', 2], ['Highest jump (centre of mass)', 'jumpHeight', 'm', 2], ['Biggest drop (feet)', 'feetDrop', 'm', 2], ['Longest jump (feet travel)', 'feetDistance', 'm', 2], ['Hardest landing', 'landingPeak', 'BW', 1]];
+function howSure(R) {
+  if (R.sure) { showSure(R); return; }
+  if (R._sureOn || !R._in || typeof Worker === 'undefined' || R.series.length > 2400 || !R.moves.some(m => m.kind === 'flight')) return; R._sureOn = true;
+  setTimeout(() => {
+    if (!S.results.includes(R)) return; let w; try { w = new Worker('rangework.js'); } catch (e) { return; }
+    const to = setTimeout(() => w.terminate(), 90000), end = () => { clearTimeout(to); w.terminate(); }, {f, cx, cy, down, k1} = R._in.cam;
+    w.onmessage = e => { end(); if (!e.data.ok) { console.warn('range', e.data.message); return; } R.sure = e.data.list; if (S.results[S.sel] === R) showSure(R); }; w.onerror = end;
+    w.postMessage({frames: R._in.frames, cam: {f, cx, cy, down, k1}, opt: R._in.opt, runs: 8, scale: Math.max(cx, cy) / 1920, sri: SRI});
+  }, 1500);
+}
+function showSure(R) {
+  const fl = R.moves.filter(m => good(m) && m.kind === 'flight' && m.duration >= 0.15);
+  for (const [label, key, u, d] of SURE) {
+    const top = fl.filter(m => Number.isFinite(m[key])).sort((a, b) => b[key] - a[key])[0], q = top && R.sure.find(z => Math.abs(z.t0 - top.t0) < 1e-6), r = q && q[key]; if (!r) continue;
+    const row = [...$('moves').querySelectorAll('.srow')].find(e => e.firstElementChild && e.firstElementChild.textContent === label); if (!row || row.querySelector('.sure')) continue;
+    if (Math.abs(parseFloat(row.querySelector('.v').textContent) - top[key]) > 0.06) continue; // the row shows another measure
+    const c = document.createElement('span'); c.className = 'c sure'; c.textContent = `most likely between ${fmt(Math.max(0, r[0]), d)} and ${fmt(r[1], d)} ${u}`; row.append(c);
+  }
+}
 function renderSummary(R) {
   const ser = R.series, mv = R.moves.filter(good), fl = mv.filter(m => m.kind === 'flight' && m.duration >= 0.15), sw = mv.filter(m => m.kind === 'swing');
   const lands = fl.filter(m => Number.isFinite(m.landingPeak)), feetLands = lands.filter(m => m.landingWith === 'feet' && !m.landingEstimated);
@@ -870,7 +1016,8 @@ function renderSummary(R) {
   const flips = fl.reduce((q, m) => q + (m.flipTurns || 0), 0), air = fl.reduce((q, m) => q + m.duration, 0), dur = ser[ser.length - 1].t - ser[0].t;
   let path = 0; for (let i = 1; i < ser.length; i++) if (!ser[i].est && !ser[i - 1].est) path += Math.hypot(R.com[i][0] - R.com[i - 1][0], R.com[i][2] - R.com[i - 1][2]);
   const speed = p95(tracked, x => x.speed), jump = mx(fl, m => m.jumpHeight ?? m.rise), drop = mx(fl, m => m.feetDrop), far = mx(fl, m => m.feetDistance);
-  const land = mx(lands, m => m.landingPeak), rot = mx(fl, m => m.peakFlip / 360), gHead = mx(fl.filter(m => m.flipTurns), m => m.peakGHead), grip = mx(sw, m => m.peakGrip);
+  const land = mx(lands, m => m.landingPeak), rot = mx(fl, m => m.peakOmega / 360), // round any axis, the same number as at the top
+    gHead = mx(fl.filter(m => m.flipTurns), m => m.peakGHead), grip = mx(sw, m => m.peakGrip);
   // limb speeds: a high percentile over tracked frames, so one mis-tracked frame cannot set the record
   const limb = (a, b) => p95(tracked.filter(x => x.limbs), x => Math.max(x.limbs[a], x.limbs[b]));
   const foot = limb('lFoot', 'rFoot'), hand = limb('lHand', 'rHand'), knee = mx(feetLands, m => m.kneeBend);
@@ -962,7 +1109,7 @@ function lineSummary() {
   return {...insightSummary(), clips: S.results.length, longest: mx('longest'), rot: mx('rot'), grip: mx('grip'), foot: mx('foot'), peakForce: mx('peakForce'), allSoft: landings.length > 0 && landings.every(x => x < 5)};
 }
 function recordLine() {
-  for (const R of S.results) if (!R.summary) { const k = S.sel; S.sel = S.results.indexOf(R); try { const ser = R.series, mv = R.moves.filter(good), fl = mv.filter(m => m.kind === 'flight'), sw = mv.filter(m => m.kind === 'swing'); const maxOf = (arr, f) => arr.length ? Math.max(...arr.map(f).filter(Number.isFinite)) : NaN; R.summary = {flights: fl.length, longest: maxOf(fl, m => m.duration), peakForce: max2(maxOf(ser.filter(s => !s.est), s => s.forceS), maxOf(fl.filter(m => Number.isFinite(m.landingPeak)), m => m.landingPeak)), peakSpeed: maxOf(ser.filter(s => !s.est), s => s.speed), jump: maxOf(fl, m => m.jumpHeight ?? m.rise), rot: maxOf(mv, m => m.peakOmega / 360), grip: maxOf(sw, m => m.peakGrip), foot: maxOf(mv, m => m.peakFoot)}; } finally { S.sel = k; } }
+  for (const R of S.results) if (!R.summary) { const k = S.sel; S.sel = S.results.indexOf(R); try { const ser = R.series, mv = R.moves.filter(good), fl = mv.filter(m => m.kind === 'flight'), sw = mv.filter(m => m.kind === 'swing'); const maxOf = (arr, f) => arr.length ? Math.max(...arr.map(f).filter(Number.isFinite)) : NaN; R.summary = {flights: fl.length, longest: maxOf(fl, m => m.duration), peakForce: max2(maxOf(ser.filter(s => !s.est), s => s.forceS), maxOf(fl.filter(m => Number.isFinite(m.landingPeak)), m => m.landingPeak)), peakSpeed: maxOf(ser.filter(s => !s.est), s => s.speed), jump: maxOf(fl, m => m.jumpHeight ?? m.rise), rot: maxOf(fl, m => m.peakOmega / 360), grip: maxOf(sw, m => m.peakGrip), foot: maxOf(mv, m => m.peakFoot)}; } finally { S.sel = k; } }
   const d = store.get(); d.history = d.history || []; d.ach = d.ach || {}; d.chal = d.chal || [];
   const s = lineSummary(), when = new Date().toLocaleString('sv-SE').slice(0, 16);
   const done = [];
@@ -992,188 +1139,30 @@ function renderProgress() {
 }
 renderProgress();
 
-/* ---------- Sport packs and insights ---------- */
-const SPORTS = {parkour: 'Parkour', tricking: 'Tricking', trampoline: 'Trampoline', climbing: 'Climbing'};
-const SPORT_TXT = {parkour: 'Lines with jumps, drops, vaults, swings and flips.', tricking: 'Flips, twists and kicks: names each trick, kick speed, combos and landings.', trampoline: 'Bounces and skills: time of flight, height, drift from the centre and a FIG-style difficulty estimate.', climbing: 'Bouldering and routes: film facing the wall. Moving, reaching and resting time, straight arms, quiet feet and dynos.'};
-S.sport = SPORTS[store.get().sport] ? store.get().sport : 'parkour';
-function setSport(k, save) {
-  S.sport = k;
-  for (const b of document.querySelectorAll('#sportSeg button')) b.setAttribute('aria-pressed', b.dataset.s === k);
-  $('sportTxt').textContent = SPORT_TXT[k]; $('rcSport').value = k;
-  if (save) { const d = store.get(); d.sport = k; store.set(d); }
-}
-for (const b of document.querySelectorAll('#sportSeg button')) b.addEventListener('click', () => { S.sportTouched = true; setSport(b.dataset.s, true); if (S.clips) S.clips.forEach((_, j) => aiCard(j)); });
-$('rcSport').addEventListener('change', () => { setSport($('rcSport').value, true); for (const R of S.results) withInsights(R); selectClip(S.sel); toast(`Now showing the ${SPORTS[S.sport]} pack. No new tracking needed.`); });
-setSport(S.sport, false);
-/* ---------- Video AI (MoViNet-A0): sport detection, where the action is, second opinion ---------- */
-S.ai = {ranges: new Map(), state: 'idle'};
-const pct = v => Math.round(v * 100) + '%';
-const actv = g => Math.max(g.jump, g.climbing);
-async function startAI() {
-  if (!self.AirAction || !S.scan || !S.scan.aiFrames) return;
-  const tok = {}; S.ai = {ranges: new Map(), state: 'run', tok};
-  S.clips.forEach((c, k) => aiCard(k));
-  try {
-    await AirAction.load();
-    const keys = [...new Set(S.clips.map(c => c.lo + '-' + c.hi))];
-    for (const key of keys) {
-      const [lo, hi] = key.split('-').map(Number);
-      const w = await AirAction.analyseRange(S.scan, lo, hi, S.src.fps || 30, p => {
-        if (S.ai.tok !== tok) return;
-        S.clips.forEach((c, k) => { const el = $('ai' + k); if (el && c.lo === lo && c.hi === hi) el.textContent = `Video AI: watching the clip… ${pct(p)}`; });
-      });
-      if (S.ai.tok !== tok) return;
-      S.ai.ranges.set(key, w);
-      S.clips.forEach((c, k) => { if (c.lo + '-' + c.hi === key) aiCard(k); });
-    }
-    S.ai.state = 'done'; autoSport();
-  } catch (e) {
-    if (S.ai.tok !== tok) return;
-    S.ai.state = 'failed'; console.warn('video AI', e); S.clips.forEach((c, k) => aiCard(k));
-  }
-}
-
-/* ---------- Video AI hints for tracking and physics (A–D) ---------- */
-function aiWin(clip) { return S.ai && S.ai.ranges && S.ai.ranges.get(clip.lo + '-' + clip.hi) || null; }
-// A + C: 'action' where the AI sees jumping, flips or climbing; 'quiet' where it sees no movement at all
-function aiActionAt(clip) {
-  const w = aiWin(clip); if (!w || !w.length) return null;
-  return i => {
-    let any = false, act = 0, quiet = true, mass = 0;
-    for (const x of w) if (i >= x.a && i <= x.b) { any = true; mass = Math.max(mass, x.mass || 0); act = Math.max(act, actv(x.groups)); if (!(x.mass < 0.15 && actv(x.groups) < 0.1)) quiet = false; }
-    return !any ? null : act >= 0.25 && mass >= 0.2 ? 'action' : quiet ? 'quiet' : null;
-  };
-}
-// D: what kind of movement each stretch is: 'swing', or a sport pack name
-const SWINGY = ['swinging on something', 'pull ups'];
-function aiZoneAt(clip) {
-  const w = aiWin(clip); if (!w || !w.length || !AirAction.labels) return null;
-  const si = SWINGY.map(n => AirAction.labels.indexOf(n)).filter(i => i >= 0);
-  const z = w.map(x => { const sw = si.reduce((q, i) => q + (x.rel ? x.rel[i] : 0), 0); if (sw >= 0.3) return 'swing'; if (!(x.mass >= 0.2)) return null; const sg = AirAction.suggestSport(x.groups); return sg.sport; });
-  return i => { let best = null, bw = -1; w.forEach((x, k) => { if (i >= x.a && i <= x.b && z[k]) { const mid = Math.abs(i - (x.a + x.b) / 2); if (bw < 0 || mid < bw) { bw = mid; best = z[k]; } } }); return best; };
-}
-// B: frames in the AI's flip stretches are detected again with the precise model (it handles fast, twisting
-// bodies better); a frame is replaced only when the precise result fits clearly better and is the same person.
-async function refineFlips(tr, clip, cn) {
-  const hint = flipHint(clip); if (!hint || S.model === 2 || !PW.worker) return 0;
-  // only the hard frames inside the flip stretch: not found, unsure, or body not upright (plus 3 frames around them)
-  const upright = f => { const L = f.lm; if (!L) return false; const sx = (L[11][0] + L[12][0]) / 2 - (L[23][0] + L[24][0]) / 2, sy = (L[11][1] + L[12][1]) / 2 - (L[23][1] + L[24][1]) / 2; return -sy > Math.abs(sx) * 1.2; };
-  const hard = tr.frames.map(f => f.index != null && hint(f.index) && (!f.ok || (f.score || 0) < 0.6 || !upright(f)));
-  const want = new Map(); tr.frames.forEach((f, i) => { if (f.index != null && hard.slice(Math.max(0, i - 3), i + 4).some(Boolean) && hint(f.index)) want.set(f.index, i); });
-  if (want.size < 5) return 0;
-  // An optional extra pass, so it has a time limit: it must never hold up the analysis. Whatever it improved
-  // before the limit is kept. A detection that hangs ends the pass instead of restarting the big model.
-  const until = performance.now() + 30000, txt = $('procTxt');
-  txt.textContent = `Clip ${cn}: loading the precise model to check the flip…`;
-  if (!(await PW.start(2))) { await PW.start(1); return 0; }
-  if (S.cancel) { await PW.start(1); return 0; }
-  PW.noRestart = true; PW.stuck = false; let done = 0;
-  const keys = [...want.keys()], a = Math.min(...keys), b = Math.max(...keys), cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; const cx = cv.getContext('2d');
-  const near = i => { for (let d = 0; d < 30; d++) for (const j of [i - d, i + d]) { const f = tr.frames[j]; if (f && f.ok && f.lm) return f.lm; } return null; };
-  let better = 0;
-  try {
-    for await (const {frame, index} of S.src.frames(a, b)) {
-      if (S.cancel || PW.stuck || performance.now() > until) { frame.close(); break; }
-      const i = want.get(index); if (i == null) { frame.close(); continue; }
-      txt.textContent = `Clip ${cn}: checking the flip with the precise model · frame ${++done} of ${want.size}`;
-      S.src.draw(cx, frame, S.W, S.H); frame.close();
-      const f = tr.frames[i], ref = f.ok && f.lm ? f.lm : near(i); if (!ref) continue;
-      const xs = ref.map(p => p[0]), ys = ref.map(p => p[1]), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.7 + 30;
-      const c0 = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2], roi = {x: c0[0] - size / 2, y: c0[1] - size / 2, w: size};
-      let best = null;
-      for (const rot of [0, 180, 90, 270]) { if (rot === 90 && best && best.score >= 0.5) break; if (S.cancel || PW.stuck || performance.now() > until) break; const d = await detect(cv, roi, rot, true); if (d && (!best || d.score > best.score)) best = {...d, rot}; }
-      if (!best) continue;
-      const bx = best.lm.map(p => p[0]), by = best.lm.map(p => p[1]), c1 = [(Math.max(...bx) + Math.min(...bx)) / 2, (Math.max(...by) + Math.min(...by)) / 2];
-      if (Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) > size * 0.35) continue; // someone else
-      if (!f.ok || best.score > (f.score || 0) + 0.05) {
-        const cands = [{lm: best.lm, w: best.w, score: best.score, rot: best.rot}, ...(f.cands || [])];
-        Object.assign(f, {ok: true, lm: best.lm, w: best.w, score: best.score, how: 'precise', cands}); better++;
-      }
-    }
-  } finally { PW.noRestart = false; PW.stuck = false; await PW.start(1); }
-  return better;
-}
-// Frames where the video AI saw a flip (backflip, somersault, tumbling, cartwheel): the tracker then also tries
-// rotated crops there. Coarse on purpose: the AI only knows "somewhere in these 3 seconds".
-const FLIPPY = ['backflip (human)', 'somersaulting', 'gymnastics tumbling', 'cartwheeling', 'breakdancing', 'capoeira', 'springboard diving', 'diving cliff'];
-function flipHint(clip) {
-  const dbg = null; if (dbg) return i => i >= dbg[0] && i <= dbg[1];
-  const w = S.ai && S.ai.ranges && S.ai.ranges.get(clip.lo + '-' + clip.hi); if (!w || !AirAction.labels) return null;
-  const ix = FLIPPY.map(n => AirAction.labels.indexOf(n)).filter(i => i >= 0);
-  const zones = w.filter(x => ix.reduce((q, i) => q + (x.rel ? x.rel[i] : x.probs[i]), 0) >= 0.25).map(x => [x.a, x.b]);
-  return zones.length ? i => zones.some(([a, b]) => i >= a && i <= b) : null;
-}
-// Same hint for the physics, by series position (series i = tracked frame i; frames carry their video index)
-function flipHintRange(clip, frames) {
-  const h = flipHint(clip); if (!h) return null;
-  return (a, b) => { for (let i = a; i <= b; i++) if (frames[i] && frames[i].index != null && h(frames[i].index)) return true; return false; };
-}
-function aiSummary(c) { const w = S.ai && S.ai.ranges.get(c.lo + '-' + c.hi); return w ? AirAction.summarise(w, c.a, c.b) : null; }
-// The stretch of the clip where the AI sees jumping, flips or climbing. A frame counts only if every window
-// that covers it sees action (sharper edges than whole 3-second windows), plus 0.5 s on each side.
-function aiActionSpan(w, c) {
-  const fps = S.src.fps || 30, mx = Math.max(...w.map(x => actv(x.groups)));
-  if (!(mx >= 0.2)) return null;
-  const thr = Math.max(0.15, 0.5 * mx); let a = -1, b = -1;
-  for (let i = c.lo; i <= c.hi; i++) {
-    const cov = w.filter(x => x.a <= i && x.b >= i);
-    if (cov.length && cov.every(x => actv(x.groups) >= thr)) { if (a < 0) a = i; b = i; }
-  }
-  if (a < 0) return null;
-  const pad = Math.round(fps * 0.5); a = Math.max(c.lo, a - pad); b = Math.min(c.hi, b + pad);
-  return b - a >= MINF() ? {a, b} : null;
-}
-function aiCard(k) {
-  const c = S.clips[k], el = $('ai' + k), band = $('ab' + k), btn = $('ta' + k); if (!el || !c) return;
-  if (!self.AirAction || !S.ai || S.ai.state === 'idle') { el.textContent = ''; return; }
-  if (S.ai.state === 'failed') { el.textContent = 'The video AI could not start on this device. Everything else works as before.'; band.innerHTML = ''; return; }
-  const w = S.ai.ranges.get(c.lo + '-' + c.hi);
-  if (!w) { if (!el.textContent) el.textContent = 'Video AI: getting ready…'; return; }
-  const sm = AirAction.summarise(w, c.a, c.b); if (!sm) { el.textContent = ''; return; }
-  const sug = sm.suggest;
-  el.innerHTML = `<b>Video AI sees</b> <span class="small">(sport and movement actions only)</span>: ${sm.top.map(([n, p]) => `${esc(n)} ${pct(p)}`).join(' · ')}` +
-    (sug.sport && sug.sport !== S.sport ? ` <button type="button" class="aisw" data-s="${sug.sport}">Use the ${SPORTS[sug.sport]} pack</button>` : '');
-  const sw = el.querySelector('.aisw');
-  if (sw) sw.addEventListener('click', () => { S.sportTouched = true; setSport(sw.dataset.s, true); S.clips.forEach((_, j) => aiCard(j)); });
-  const span = c.hi - c.lo || 1;
-  band.innerHTML = w.map(x => { const v = actv(x.groups); return v < 0.15 ? '' : `<b style="left:${((x.a - c.lo) / span * 100).toFixed(2)}%;width:${((x.b - x.a) / span * 100).toFixed(2)}%;opacity:${Math.min(1, 0.2 + v).toFixed(2)}"></b>`; }).join('');
-  band.title = 'Pink: where the video AI sees jumping, flips or climbing';
-  if (band.children.length) el.insertAdjacentHTML('beforeend', '<br><span class="small">Pink bar under the trim: where it sees the action.</span>');
-  const act = aiActionSpan(w, c); btn.classList.toggle('hidden', !act || (act.a <= c.a + 2 && act.b >= c.b - 2));
-}
-// Once every clip is watched: switch to the pack that fits, unless you picked a sport yourself
-function autoSport() {
-  if (S.sportTouched) return;
-  const g = {parkour: 0, tricking: 0, trampoline: 0, climbing: 0, jump: 0}; let n = 0;
-  for (const c of S.clips.filter(c => c.include)) { const sm = aiSummary(c); if (!sm) continue; const len = c.b - c.a + 1; for (const k in g) g[k] += sm.groups[k] * len; n += len; }
-  if (!n) return; for (const k in g) g[k] /= n;
-  const sug = AirAction.suggestSport(g);
-  if (sug.sport && sug.sport !== S.sport && sug.score >= 0.45) {
-    setSport(sug.sport, false); S.clips.forEach((_, j) => aiCard(j));
-    toast(`The video AI thinks this is ${SPORTS[sug.sport].toLowerCase()} (${pct(sug.score)}), so the ${SPORTS[sug.sport]} pack is on. Tap another sport to change it.`);
-  }
-}
-function renderAiRes(R) {
-  const box = $('aiRes'), sm = self.AirAction && R.clip ? aiSummary(R.clip) : null;
-  if (!sm) { box.classList.add('hidden'); return; }
-  const fl = R.moves.filter(good).filter(m => m.kind === 'flight' && m.duration >= 0.15).length, g = sm.groups, act = actv(g), t0 = sm.top[0][0];
-  let note;
-  if (fl && act >= 0.15) note = '✓ Agrees with the physics: both see jumping.';
-  else if (fl && act < 0.08 && !AirAction.isJumpy(t0)) note = `⚠ Second opinion: the video AI mostly sees “${esc(t0)}”, not jumping. If a flight below looks wrong, the tracker may have followed the wrong thing.`;
-  else if (!fl && g.jump >= 0.4) note = '⚠ Second opinion: the video AI sees jumping or flips, but no flight was measured. The athlete may have been lost. Try Max accuracy, or tap the athlete again.';
-  else if (!fl && g.jump < 0.2) note = '✓ Agrees with the physics: no jumps.';
-  else note = 'The video AI isn’t sure what it sees in this clip.';
-  const sug = sm.suggest;
-  box.innerHTML = `<p><b>Video AI sees:</b> ${sm.top.map(([n, p]) => `${esc(n)} ${pct(p)}`).join(' · ')}</p><p class="small">${note}</p>` +
-    (sug.sport && sug.sport !== S.sport ? `<p class="small">Looks more like ${SPORTS[sug.sport].toLowerCase()}.<button type="button" id="aiSw">Show the ${SPORTS[sug.sport]} pack</button></p>` : '') +
-    '<p class="small">A general model (MoViNet, 600 everyday actions). It knows “parkour” and “somersaulting”, not kong vaults, and it doesn’t time takeoffs or landings.</p>';
-  box.classList.remove('hidden');
-  const b = $('aiSw'); if (b) b.addEventListener('click', () => { S.sportTouched = true; $('rcSport').value = sug.sport; $('rcSport').dispatchEvent(new Event('change')); });
-}
+/* ---------- Insights: worked out from the movement itself, no sport to choose ---------- */
+S.sport = 'parkour';
 function withInsights(R) {
-  try { R.ins = AirInsights.compute(R, {sport: S.sport, good, audio: R.audio, zoneAt: R.zoneAt}); } catch (e) { console.warn('insights', e); R.ins = null; }
-  return R;
+  try { R.ins = AirInsights.compute(R, {good, audio: R.audio}); } catch (e) { console.warn('insights', e); R.ins = null; }
+  findMine(R); return R;
 }
+/* ---------- Signature moves: name one once, and it is found in later videos (sig.js) ---------- */
+function findMine(R) {
+  const L = store.get().sigs || []; if (!self.HopSig || (R.ins && R.ins.climbing)) return;
+  for (const m of R.moves) if (m.kind === 'flight' && good(m) && m.duration >= 0.18) { if (m.sig === undefined) try { m.sig = HopSig.sign(R, m); } catch (e) { m.sig = null; } const f = HopSig.find(m.sig, L); m.mine = f && !(m.notMine || []).includes(f.name) ? f.name : null; }
+}
+function renderMine(R) {
+  const fl = R.moves.filter(m => m.sig); if (!fl.length) return ''; const t = m => fmt(R.series[m.a].time, 1), L = store.get().sigs || [];
+  return `<div class="icard" id="mineCard"><div class="ih"><h3>Your moves</h3></div>${fl.slice(0, 12).map(m => { const i = R.moves.indexOf(m); return `<div class="srow"><span><button class="linkbtn" data-see="${i}">${t(m)} s</button> ${m.mine ? `<b style="color:#c4ff3e">${esc(m.mine)}</b>` : esc(m.flipTurns ? (m.flipTurns > 1 ? `${m.flipTurns} flips` : 'Flip') : 'Jump')}</span><span class="v">${m.mine ? `<button data-not="${i}">Not this one</button>` : `<button data-nm="${i}">Name it</button>`}</span></div>`; }).join('')}<p class="small">${L.length ? 'Named moves are found by how your body moves. This is new: it can miss one, or pick the wrong one.' : 'Name a move once, and Hoptics finds it in your next videos.'} Name it again in another clip to make it surer.</p></div>`;
+}
+function redrawMine() { const R = S.results[S.sel]; for (const r of S.results) findMine(r); const c = $('mineCard'); if (c) c.outerHTML = renderMine(R); renderMoments(R); drawAll(); }
+$('insights').addEventListener('click', e => {
+  const b = e.target.closest('#mineCard button'); if (!b) return; const R = S.results[S.sel], q = b.dataset, m = R.moves[+(q.see || q.not || q.nm)]; if (!m) return;
+  if (q.see) { vid2.pause(); seekRes(R.series[m.a].time); $('resStage').scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+  if (q.not) { (m.notMine = m.notMine || []).push(m.mine); redrawMine(); return; }
+  const names = (store.get().sigs || []).map(s => s.name), row = b.closest('.srow'); row.innerHTML = `<input maxlength="40" list="mineL" placeholder="Name of the move" aria-label="Name of the move" style="flex:1;min-width:0"><datalist id="mineL">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist><button class="go">Save</button>`;
+  const inp = row.querySelector('input'), save = () => { const nm = inp.value.trim().slice(0, 40); if (!nm) { redrawMine(); return; } const d = store.get(); d.sigs = d.sigs || []; let s = d.sigs.find(z => z.name.toLowerCase() === nm.toLowerCase()); if (!s) d.sigs.push(s = {name: nm, date: new Date().toISOString().slice(0, 10), s: []}); s.s = [...s.s, m.sig].slice(-5); d.sigs = d.sigs.slice(-40); if (!store.set(d)) { toast('The browser storage is full, so it was not saved.'); return; } m.notMine = []; redrawMine(); toast(`“${nm}” is saved. Hoptics will look for it in your videos.`); };
+  row.querySelector('.go').addEventListener('click', ev => { ev.stopPropagation(); save(); }); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') redrawMine(); }); inp.focus();
+});
 const pctS = v => `${Math.round(v * 100)}%`;
 const scoreBar = (v, col) => `<div class="sbar"><i style="width:${Math.max(2, Math.min(100, v))}%;background:${col}"></i></div>`;
 function icard(title, score, col, body, note) {
@@ -1187,22 +1176,17 @@ function renderInsights(R) {
   const out = [];
   if (I.trampoline) out.push(renderTrampoline(I.trampoline));
   if (I.tricking) out.push(renderTricking(I.tricking));
-  for (const p of I.parts || []) {
-    const head = `${SPORTS[p.sport]} part, ${fmt(p.t0, 1)}–${fmt(p.t1, 1)} s`;
-    out.push(p.sport === 'trampoline' ? renderTrampoline(p.res).replace('<h3>Trampoline</h3>', `<h3>${head}</h3>`) : p.sport === 'tricking' ? renderTricking(p.res).replace('<h3>Tricking</h3>', `<h3>${head}</h3>`)
-      : icard(head, NaN, '', kv('Height climbed', p.res.height > 0.3 ? `${fmt(p.res.height, 1)} m` : '') + kv('Moving / reaching / resting', `${pctS(p.res.moving)} / ${pctS(p.res.reaching)} / ${pctS(p.res.resting)}`) + kv('Straight arms while holding', Number.isFinite(p.res.straightArms) ? pctS(p.res.straightArms) : '') + kv('Hand moves', String(p.res.handMoves)), 'The video AI saw climbing in this stretch, so it gets the climbing numbers too.'));
-  }
   // flow
   const F = I.flow;
   if (F && !F.short) out.push(icard('Flow', F.score, '#3ef2ff',
     kv('Speed kept between moves', pctS(F.kept), 'how much of your speed survives each move') + kv('Hesitations', String(F.pauses.length), F.pauses.length ? 'marked ⏸ on the timeline' : 'none: you kept moving') + kv('Smoothness', `${fmt(F.turnRate, 1)} /s`, 'jerk turning points per second, fewer is smoother'),
     'Based on a parkour fluency study: smoothness from the jerk of your centre of mass, hesitation as the drop in its speed.'));
-  else if (F && F.short && S.sport !== 'climbing') out.push(icard('Flow', NaN, '', '<p class="small">Flow needs a line with two or more moves. This clip is one move.</p>'));
+  else if (F && F.short && !I.climbing) out.push(icard('Flow', NaN, '', '<p class="small">Flow needs a line with two or more moves. This clip is one move.</p>'));
   // rhythm
   const Rh = I.rhythm;
   if (Rh && Rh.strip.length) {
     const t0 = Rh.strip[0].t0, t1 = Rh.strip[Rh.strip.length - 1].t1 || t0 + 1, col = {air: '#3ef2ff', swing: '#ff3ea5', hands: '#ffcf3e', ground: '#c4ff3e'};
-    const strip = `<div class="rstrip" aria-label="Rhythm: time in the air and on the ground">${Rh.strip.map(s => `<i style="left:${((s.t0 - t0) / (t1 - t0) * 100).toFixed(2)}%;width:${Math.max(0.4, (s.t1 - s.t0) / (t1 - t0) * 100).toFixed(2)}%;background:${col[s.kind]}"></i>`).join('')}</div><div class="legend" style="margin:4px 0 8px"><span style="--c:#3ef2ff">air</span><span style="--c:#c4ff3e">ground</span><span style="--c:#ff3ea5">swing</span><span style="--c:#ffcf3e">hands</span></div>`;
+    const strip = `<div class="rstrip" role="img" aria-label="Rhythm: time in the air and on the ground">${Rh.strip.map(s => `<i style="left:${((s.t0 - t0) / (t1 - t0) * 100).toFixed(2)}%;width:${Math.max(0.4, (s.t1 - s.t0) / (t1 - t0) * 100).toFixed(2)}%;background:${col[s.kind]}"></i>`).join('')}</div><div class="legend" style="margin:4px 0 8px"><span style="--c:#3ef2ff">air</span><span style="--c:#c4ff3e">ground</span><span style="--c:#ff3ea5">swing</span><span style="--c:#ffcf3e">hands</span></div>`;
     const body = strip + (Rh.beats >= 2 ? kv('Tempo', `${fmt(Rh.bpm, 0)} jumps/min`, `one jump every ${fmt(Rh.interval, 2)} s`) + kv('Ground contact between jumps', Number.isFinite(Rh.contact) ? `${fmt(Rh.contact, 2)} s` : '', Rh.rebounds ? `${Rh.rebounds} quick rebound${Rh.rebounds > 1 ? 's' : ''} under 0.25 s` : '') : '<p class="small">Tempo needs two or more jumps.</p>');
     out.push(icard('Rhythm', Rh.beats >= 3 ? Rh.steadiness : NaN, '#c4ff3e', body, Rh.beats >= 3 ? 'The score is how even the beat is: 100 = every jump the same time apart.' : ''));
   }
@@ -1231,15 +1215,15 @@ function renderInsights(R) {
 function renderTrampoline(T) {
   if (!T.bounces.length) return icard('Trampoline', NaN, '', '<p class="small">No bounces found. Film the whole bed from the side, with the camera still.</p>');
   const rows = T.bounces.map((b, k) => `<tr><td>${k + 1}</td><td>${esc(b.name)}</td><td>${b.fig || '–'}</td><td>${fmt(b.tof, 2)}</td><td>${fmt(b.height, 2)}</td><td>${fmt(b.drift, 2)}</td><td>${b.dd ? fmt(b.dd, 1) : '–'}</td></tr>`).join('');
-  return icard('Trampoline', NaN, '', kv('Time of flight', `${fmt(T.tof, 2)} s`, `${T.bounces.length} bounce${T.bounces.length === 1 ? "" : "s"}`) + kv('Estimated difficulty', T.skills ? fmt(T.dd, 1) : '', `${T.skills} skill${T.skills === 1 ? '' : 's'}`) + kv('Highest bounce', `${fmt(T.maxHeight, 2)} m`) + kv('Height steadiness', Number.isFinite(T.steadiness) ? `${T.steadiness}/100` : '') + kv('Drift from first landing', `${fmt(T.maxDrift, 2)} m max`, `${fmt(T.avgDrift, 2)} m average`) +
+  return icard('Bounces', NaN, '', kv('Time of flight', `${fmt(T.tof, 2)} s`, `${T.bounces.length} bounce${T.bounces.length === 1 ? "" : "s"}`) + kv('Estimated difficulty', T.skills ? fmt(T.dd, 1) : '', `${T.skills} skill${T.skills === 1 ? '' : 's'}`) + kv('Highest bounce', `${fmt(T.maxHeight, 2)} m`) + kv('Height steadiness', Number.isFinite(T.steadiness) ? `${T.steadiness}/100` : '') + kv('Drift from first landing', `${fmt(T.maxDrift, 2)} m max`, `${fmt(T.avgDrift, 2)} m average`) +
     `<div class="tscroll"><table class="ttab"><thead><tr><th>#</th><th>Skill</th><th>FIG</th><th>Flight s</th><th>Height m</th><th>Drift m</th><th>DD</th></tr></thead><tbody>${rows}</tbody></table></div>`,
     'Difficulty follows the FIG count (0.1 per quarter somersault, 0.1 per half twist, plus somersault bonuses). Twists are hard to see on video: check them. Drift towards or away from the camera is less certain.');
 }
 function renderTricking(T) {
-  if (!T.tricks.length) return icard('Tricking', NaN, '', '<p class="small">No tricks found in this clip.</p>');
+  if (!T.tricks.length) return '';
   const rows = T.tricks.map((x, k) => kv(`${k + 1}. ${esc(x.name)}${x.guessTwist ? ' (twist unsure)' : ''}`, `${fmt(x.air, 2)} s air`, [Number.isFinite(x.height) ? `${fmt(x.height, 2)} m high` : '', Number.isFinite(x.kick) ? `kick ${fmt(x.kick, 1)} m/s` : '', x.clean ? 'clean landing' : 'stepped out', x.oneFoot ? 'one foot' : ''].filter(Boolean).join(' · '))).join('');
-  return icard('Tricking', NaN, '', rows + kv('Longest combo', T.longestCombo > 1 ? T.comboNames.map(esc).join(' → ') : '', `${T.longestCombo} tricks`) + kv('Fastest kick', Number.isFinite(T.topKick) ? `${fmt(T.topKick, 1)} m/s` : '', 'foot speed relative to your body') + kv('Clean landings', `${T.clean} of ${T.tricks.length}`),
-    'Trick names are guessed from the counted flips and twists; tell a friend if it got yours wrong, the names will get better.');
+  return icard('Flips and spins', NaN, '', rows + kv('In a row', T.longestCombo > 1 ? T.comboNames.map(esc).join(' → ') : '', `${T.longestCombo} moves`) + kv('Clean landings', `${T.clean} of ${T.tricks.length}`),
+    'Names are worked out from the flips and twists that were measured.');
 }
 function renderClimb(R) {
   const C = R.ins.climbing, sh = (v, c) => `<i style="width:${(v * 100).toFixed(1)}%;background:${c}"></i>`;
@@ -1356,7 +1340,7 @@ function drawFingerprint(R, c, big) {
     x.strokeStyle = 'rgba(154,166,200,.18)'; x.lineWidth = 2 * k; x.beginPath(); x.moveTo(90 * k, 1130 * k); x.lineTo(N - 90 * k, 1130 * k); x.stroke();
     st.forEach(([v, l], q) => { const px = N * (0.14 + q * 0.24); x.fillStyle = '#e9f0ff'; x.font = `700 ${44 * k}px "Chakra Petch", sans-serif`; x.fillText(v, px, 1195 * k); x.fillStyle = '#9aa6c8'; x.font = `${24 * k}px Barlow, sans-serif`; x.fillText(l, px, 1230 * k); });
     x.fillStyle = '#9aa6c8'; x.font = `${21 * k}px Barlow, sans-serif`; x.fillText('outer petals: speed  ·  middle: height  ·  inner: force  ·  seeds: every frame  ·  stamens: landings', cx, 1280 * k);
-    x.fillStyle = '#56607e'; x.font = `${21 * k}px Barlow, sans-serif`; x.fillText(`${SPORTS[S.sport]} · ${new Date().toLocaleDateString('sv-SE')} · grown with Hoptics`, cx, 1322 * k);
+    x.fillStyle = '#56607e'; x.font = `${21 * k}px Barlow, sans-serif`; x.fillText(`${new Date().toLocaleDateString('sv-SE')} · grown with Hoptics`, cx, 1322 * k);
   }
 }
 $('fpBtn').addEventListener('click', () => {
@@ -1446,37 +1430,45 @@ function brandOn(x, W, H, im, fp) {
 let vpURL = null;
 function previewVideo(blob, name, note) {
   if (vpURL) URL.revokeObjectURL(vpURL); vpURL = URL.createObjectURL(blob);
-  const v = $('vpVid'); v.src = vpURL; $('vpTxt').textContent = note || ''; $('vidPrev').classList.remove('hidden');
+  const v = $('vpVid'), pic = /^image/.test(blob.type), im = $('vpImg'); $('vpH').textContent = pic ? 'Your photo' : 'Your video'; v.classList.toggle('hidden', pic); im.classList.toggle('hidden', !pic); if (pic) im.src = vpURL; else v.src = vpURL; $('vpTxt').textContent = note || ''; $('vidPrev').classList.remove('hidden');
   const file = (() => { try { return new File([blob], name, {type: blob.type}); } catch (e) { return null; } })();
   $('vpShare').classList.toggle('hidden', !(file && navigator.canShare && navigator.canShare({files: [file]})));
   $('vpSave').onclick = async () => { if (await core.saveFile(name, blob, $('vpTxt'))) $('vpTxt').textContent = 'Saved.'; };
   $('vpShare').onclick = async () => { try { await navigator.share({files: [file], title: 'Hoptics'}); } catch (e) {} };
   setTimeout(() => $('vpSave').focus(), 30);
 }
-function closePreview() { const v = $('vpVid'); v.pause(); v.removeAttribute('src'); v.load(); $('vidPrev').classList.add('hidden'); if (vpURL) { URL.revokeObjectURL(vpURL); vpURL = null; } }
+function closePreview() { const v = $('vpVid'); $('vpImg').removeAttribute('src'); v.pause(); v.removeAttribute('src'); v.load(); $('vidPrev').classList.add('hidden'); if (vpURL) { URL.revokeObjectURL(vpURL); vpURL = null; } }
 $('vpClose').addEventListener('click', closePreview);
 $('vidPrev').addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); });
 // The whole analysed clip, as shown in the player (video, skeleton or Hoptic), at real speed, made frame by frame
 // (not recorded live, so nothing is dropped and the beat sits exactly on the landings).
-async function renderJumpVideo(R, buf, fp, msg) {
+// The look (video, skeleton or Hoptic, and its background) is fixed when the button is pressed: switching views while the
+// video is being made changes only the player, never the saved file.
+const lookNow = () => ({view: S.view || 'video', skel: S.skel});
+function oneVideo() { if (S.making) { toast('One video at a time. This one is still being made.'); return false; } S.making = true; return true; }
+// after: draws on the picture before the numbers go on top (hiding faces). slow: 4 = a quarter of real speed. t0, t1: only this part.
+async function renderJumpVideo(R, buf, fp, msg, after, o = {}) {
+  const look = o.look || lookNow(), src = S.src, SW = S.W, SH = S.H, slow = o.slow || 1;
+  if (look.view !== 'video' && look.skel === 'frame' && !stillFor(R)) for (let k = 0; k < 100 && !R._still && R._stillLoading; k++) await new Promise(r => setTimeout(r, 150)); // the still background must be there from the first frame
   if (!self.Mediabunny) await AirVideo.loadScript('lib/mediabunny.min.js'); const MB = Mediabunny;
-  const W = Math.min(1280, S.W) & ~1, H = Math.round(W * S.H / S.W) & ~1, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const W = Math.min(1280, SW) & ~1, H = Math.round(W * SH / SW) & ~1, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const vcodec = await MB.getFirstEncodableVideoCodec(['avc', 'vp9', 'av1', 'vp8'], {width: W, height: H});
   if (!vcodec) throw new Error('this browser cannot make videos');
   const mp4 = vcodec === 'avc' || vcodec === 'av1', acodec = buf ? await MB.getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus'], {numberOfChannels: 2, sampleRate: buf.sampleRate}) : null;
   const out = new MB.Output({format: mp4 ? new MB.Mp4OutputFormat({fastStart: 'in-memory'}) : new MB.WebMOutputFormat(), target: new MB.BufferTarget()});
-  const fps = Math.min(60, Math.round(S.src.fps || 30)), vsrc = new MB.CanvasSource(c, {codec: vcodec, bitrate: MB.QUALITY_HIGH});
+  const sf = src.fps || 30, fps = slow > 1 ? 30 : Math.min(60, Math.round(sf)), vsrc = new MB.CanvasSource(c, {codec: vcodec, bitrate: MB.QUALITY_HIGH});
   out.addVideoTrack(vsrc, {frameRate: fps});
   const asrc = acodec ? new MB.AudioBufferSource({codec: acodec, bitrate: 160e3}) : null; if (asrc) out.addAudioTrack(asrc);
   await out.start();
-  const im = await logo(), ser = R.series, t0 = ser[0].time, t1 = ser[ser.length - 1].time, a = R.tracked[0].index, b = R.tracked[R.tracked.length - 1].index, k = W / S.W, mm = {k, to: (px, py) => [px * k, py * k]};
-  let last = -1;
+  const im = await logo(), ser = R.series, t0 = o.t0 == null ? ser[0].time : o.t0, t1 = o.t1 == null ? ser[ser.length - 1].time : o.t1, near = t => R.tracked[idxAt(R, t)].index, a = o.t0 == null ? R.tracked[0].index : near(t0), b = o.t1 == null ? R.tracked[R.tracked.length - 1].index : near(t1), k = W / SW, mm = {k, to: (px, py) => [px * k, py * k]};
+  let last = -1, held = 0;
   try {
-    for await (const {frame, index, time} of S.src.frames(a, b)) {
-      const ts = time - t0; if (ts < last + 0.5 / fps - 1e-6) { frame.close(); continue; } // keep at most the output frame rate
-      S.src.draw(x, frame, W, H); frame.close();
-      core.hudTop = Math.max(0, brandTop(W, H) - 8 * (W / 700)); drawHudOn(x, W, H, mm, R, idxAt(R, time), W / 700, false); core.hudTop = 0; brandOn(x, W, H, im, fp);
-      await vsrc.add(ts, 1 / fps); last = ts;
+    for await (const {frame, index, time} of src.frames(a, b)) {
+      const ts = Math.max(0, time - t0); if (ts < last + 0.5 / fps - 1e-6) { frame.close(); continue; } // keep at most the output frame rate
+      src.draw(x, frame, W, H); frame.close(); if (after) after(x, k, idxAt(R, time));
+      core.hudTop = Math.max(0, brandTop(W, H) - 8 * (W / 700)); drawHudOn(x, W, H, mm, R, idxAt(R, time), W / 700, false, look); core.hudTop = 0; brandOn(x, W, H, im, fp);
+      if (slow > 1) { while (held / fps < (ts + 1 / sf) * slow - 1e-6) { await vsrc.add(held / fps, 1 / fps); held++; } } else await vsrc.add(ts, 1 / fps);
+      last = ts;
       if (index % 10 === 0) msg(`Making the video… ${Math.round(ts / (t1 - t0) * 100)}%`);
     }
   } finally { core.hudTop = 0; }
@@ -1491,26 +1483,26 @@ async function renderJumpVideo(R, buf, fp, msg) {
 }
 function brandTop(W, H) { const u = Math.max(26, Math.round(Math.min(W, H) / 13)), m = Math.round(u * 0.3); return m + u + m * 0.6; }
 const VIEW_NAME = {video: 'video', skeleton: 'skeleton', character: 'Hoptic'};
-function vidSaveLabel() { const b = $('vidSave'); if (b && !b.disabled) b.textContent = `⤓ Save video (${VIEW_NAME[S.view] || 'video'})`; }
+function vidSaveLabel() { const b = $('vidSave'); if (b && !b.disabled) b.textContent = `⤓ Save video${S.view && S.view !== 'video' ? ` (${VIEW_NAME[S.view]})` : ''}`; }
 $('vidSave').addEventListener('click', async () => {
-  const R = S.results[S.sel], btn = $('vidSave'); if (!R || btn.disabled) return;
+  const R = S.results[S.sel], btn = $('vidSave'), look = lookNow(); if (!R || btn.disabled || !oneVideo()) return;
   btn.disabled = true; vid2.pause(); const msg = t => { btn.textContent = t.replace('Making the video… ', 'Saving… '); };
   try {
-    const v = await renderJumpVideo(R, null, null, msg), name = `hoptics-clip${R.clipNo}-${S.view || 'video'}.${v.ext}`;
+    const v = await renderJumpVideo(R, null, null, msg, null, {look}), name = `hoptics-clip${R.clipNo}-${look.view === 'character' ? 'hoptic' : look.view}.${v.ext}`;
     toast((await core.saveFile(name, v.blob, $('shareMsg'))) ? `Video saved (${(v.blob.size / 1e6).toFixed(1)} MB).` : 'Could not save the video.');
   } catch (e) { toast('Could not make the video: ' + (e.message || e)); }
-  finally { btn.disabled = false; vidSaveLabel(); }
+  finally { S.making = false; btn.disabled = false; vidSaveLabel(); }
 });
 $('beatVid').addEventListener('click', async () => {
-  const R = S.results[S.sel], btn = $('beatVid'); if (btn.disabled) return;
+  const R = S.results[S.sel], btn = $('beatVid'), look = lookNow(); if (btn.disabled || !oneVideo()) return;
   btn.disabled = true; vid2.pause(); const msg = t => { $('beatTxt').textContent = t; };
   try {
     msg('Mixing your beat…'); const buf = await beatFor(R), fp = document.createElement('canvas'); drawFingerprint(R, fp);
-    const v = await renderJumpVideo(R, buf, fp, msg);
+    const v = await renderJumpVideo(R, buf, fp, msg, null, {look});
     msg(`Your video with the beat is ready (${(v.blob.size / 1e6).toFixed(1)} MB${v.sound ? '' : ', without sound: this browser cannot encode audio'}).`);
     previewVideo(v.blob, `hoptics-clip${R.clipNo}-with-beat.${v.ext}`, BEAT.plan ? BEAT.plan.summary.join(' · ') : '');
   } catch (e) { msg('Could not make the video: ' + (e.message || e)); }
-  finally { btn.disabled = false; }
+  finally { S.making = false; btn.disabled = false; }
 });
 /* ---------- Weekly challenges and friend battles ---------- */
 function isoWeek(d = new Date()) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-W${String(Math.ceil(((t - y) / 864e5 + 1) / 7)).padStart(2, '0')}`; }
@@ -1522,13 +1514,11 @@ const WEEKLY = [
   {key: 'soft', sport: '*', text: 'Feather: 3 or more landings, all under 4 body weights', test: s => s.soft3},
   {key: 'spin', sport: '*', text: 'Spin cycle: rotate at 1.5 rev/s or faster', test: s => s.rot >= 1.5},
   {key: 'dropsoft', sport: 'parkour', text: 'Big drop, soft touch: a 1.5 m+ drop landed under 6 body weights', test: s => s.dropSoft},
-  {key: 'combo', sport: 'tricking', text: 'Combo: 3 tricks in a row', test: s => s.combo >= 3},
-  {key: 'tof', sport: 'trampoline', text: 'Up there: 8 s total time of flight in one clip', test: s => s.tof >= 8},
-  {key: 'climb', sport: 'climbing', text: 'Keep moving: 3 m climbed with 70%+ of the time moving', test: s => s.climbOk},
+  {key: 'combo', sport: '*', text: 'Combo: 3 flips or spins in a row', test: s => s.combo >= 3},
 ];
 function weeklySet() {
   const wk = isoWeek(); let h = 0; for (const ch of wk) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const gen = WEEKLY.filter(w => w.sport === '*'), sp = WEEKLY.filter(w => w.sport === S.sport);
+  const gen = WEEKLY.filter(w => w.sport === '*'), sp = WEEKLY.filter(w => w.sport === 'parkour');
   const a = gen[h % gen.length], b = gen[(h >>> 4) % gen.length] === a ? gen[(h % gen.length + 1) % gen.length] : gen[(h >>> 4) % gen.length];
   return {wk, list: [a, b, sp[0] || gen[(h >>> 8) % gen.length]].filter((x, i, arr) => arr.indexOf(x) === i)};
 }
@@ -1536,7 +1526,8 @@ function weeklySet() {
 const BM = {
   longest: {name: 'Longest flight', u: 's', d: 2}, jump: {name: 'Highest jump', u: 'm', d: 2}, speed: {name: 'Top speed', u: 'm/s', d: 1}, rot: {name: 'Fastest rotation', u: 'rev/s', d: 2},
   foot: {name: 'Fastest foot', u: 'm/s', d: 1}, quiet: {name: 'Landing silence', u: '/100', d: 0}, flow: {name: 'Flow score', u: '/100', d: 0}, steady: {name: 'Rhythm steadiness', u: '/100', d: 0},
-  tof: {name: 'Trampoline time of flight', u: 's', d: 2}, combo: {name: 'Longest tricking combo', u: 'tricks', d: 0}, climbSpeed: {name: 'Climbing speed', u: 'm/min', d: 1},
+  tof: {name: 'Trampoline time of flight', u: 's', d: 2}, combo: {name: 'Most flips in a row', u: 'flips', d: 0}, climbSpeed: {name: 'Climbing speed', u: 'm/min', d: 1},
+  jumpLeg: {name: 'Highest jump, in leg lengths', u: 'legs', d: 2, fair: 1}, fairSpeed: {name: 'Top speed, size-adjusted', u: 'm/s*', d: 1, fair: 1},
   // lifting (Mateo Ruiz): estimated max from measured bar speed. The weight on the bar is the lifter's own word, so lifting
   // battles are for friends you trust; the proof shows the speed and the maths behind the estimate add up.
   sqMax: {name: 'Squat, estimated max', u: 'kg', d: 0}, bpMax: {name: 'Bench, estimated max', u: 'kg', d: 0}, dlMax: {name: 'Deadlift, estimated max', u: 'kg', d: 0},
@@ -1591,6 +1582,7 @@ function bestProofs() {
 function storeProofs() { const d = store.get(); d.proofs = d.proofs || {}; for (const [k, x] of Object.entries(bestProofs())) if (!d.proofs[k] || x.v > d.proofs[k].v) d.proofs[k] = x; store.set(d); }
 function checkProof(k, v, p) {
   if (!p || typeof p !== 'object') return 'none';
+  if (FAIR[k]) return p.L >= 0.5 && p.L <= 1.25 ? checkProof(FAIR[k][0], v / FAIR[k][1](p.L), p) : 'bad';
   const near = (a, b, tol) => Number.isFinite(a) && Math.abs(a - b) <= tol, arr = x => Array.isArray(x) && x.every(Number.isFinite);
   try {
     if (k === 'longest' || k === 'jump') {
@@ -1667,7 +1659,11 @@ function readCode(txt) {
   } else bad();
   return o;
 }
+// Fair battles (dinosaur maths: palaeontologists compare the speed of animals of different size through their leg length).
+// Worked out from the ordinary bests and your height, so nothing extra is stored. Size-adjusted = as if your legs were 0.94 m.
+const FAIR = {jumpLeg: ['jump', L => 1 / L], fairSpeed: ['speed', L => Math.sqrt(0.94 / L)]}, legLen = () => { const h = store.get().height; return h >= 100 && h <= 230 ? Math.round(h * 0.53) / 100 : NaN; };
 function myBest(k) {
+  if (FAIR[k]) return myBest(FAIR[k][0]) * FAIR[k][1](legLen());
   if (LIFT_BM[k]) { const v = ((store.get().lift || {}).hist || []).filter(x => x.lift === LIFT_BM[k][0]).map(x => x.est).filter(Number.isFinite); return v.length ? Math.max(...v) : NaN; }
   const h = store.get().history || [];
   const v = h.map(x => x[k]).filter(Number.isFinite);
@@ -1768,7 +1764,7 @@ function accept(o, d = store.get()) {
 }
 
 /* --- Making codes --- */
-function proofOf(k) { const pr = (store.get().proofs || {})[k], best = myBest(k); return pr && !(best > pr.v * 1.02) ? pr : null; }
+function proofOf(k) { if (FAIR[k]) { const q = proofOf(FAIR[k][0]), L = legLen(); return q && L > 0 ? {v: q.v * FAIR[k][1](L), p: {...q.p, L}} : null; } const pr = (store.get().proofs || {})[k], best = myBest(k); return pr && !(best > pr.v * 1.02) ? pr : null; }
 function valOf(k) { const pr = proofOf(k); return +fmt(pr ? pr.v : myBest(k), BM[k].d); }
 function codeFor(k, name, reply) { const pr = proofOf(k), o = {n: name, k, v: valOf(k), d: new Date().toISOString().slice(0, 10)}; if (pr) o.p = pr.p; if (reply) o.r = 1; return battleCode(o); }
 function codeB3(ks, name, reply) { const o = {f: 'b3', n: name, ks, vs: ks.map(valOf), d: new Date().toISOString().slice(0, 10)}; const ps = ks.map(k => (proofOf(k) || {}).p || 0); if (ps.some(Boolean)) o.ps = ps; if (reply) o.r = 1; return battleCode(o); }
@@ -1792,7 +1788,8 @@ async function sendCode(code, line, k, card) {
 }
 
 /* --- Duel card image (1080×1350) --- */
-let logoImg = null; const logo = () => logoImg || (logoImg = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'logo.svg'; }));
+let logoImg = null; const brandFonts = () => (document.fonts ? Promise.all(['700 20px "Chakra Petch"', '600 20px "Chakra Petch"', '400 20px Barlow', '600 20px Barlow'].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve()); // canvas text needs the fonts before it is drawn
+const logo = () => brandFonts().then(() => logoImg || (logoImg = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'logo.svg'; })));
 async function duelCard(spec) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#120a1f'); g.addColorStop(0.55, '#080b14'); g.addColorStop(1, '#06121a'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
@@ -1873,6 +1870,7 @@ function renderStart() {
   BT.sel = BT.sel.filter(k => keys.includes(k)); if (BT.f !== 'b3') BT.sel = BT.sel.slice(0, 1);
   $('bHint').textContent = !keys.length ? 'Analyse a clip first. Your best numbers show up here as battle tiles.'
     : BT.f === 'b3' ? (keys.length < 3 ? 'Best of 3 needs three of your numbers. Analyse a few more clips.' : `Pick three numbers (${BT.sel.length} of 3). Your friend has to beat two of them.`)
+    : BT.sel.some(k => BM[k].fair) ? 'Fair battle: your leg length is part of the maths, so short and tall meet on equal terms. It is estimated from your height, and it travels with the code. A playful handicap, not science for children: they do not move like small adults.'
     : BT.f === 'c' ? 'Pick one number. Everyone in your group chat joins one leaderboard and sends it on.' : 'Pick one number. Your friend has to beat it.';
   $('bTiles').innerHTML = keys.map(k => `<button class="btile" data-k="${k}" aria-pressed="${BT.sel.includes(k)}"><small>${esc(BM[k].name)}</small><b>${fmt(myBest(k), BM[k].d)}</b><i>${esc(BM[k].u)}</i>${fromClip.has(k) ? '<span class="bnew">This clip</span>' : ''}</button>`).join('');
   const ready = BT.f === 'b3' ? BT.sel.length === 3 : BT.sel.length === 1;
@@ -2082,10 +2080,39 @@ $('spotSave').addEventListener('click', () => {
 });
 function renderSpots() {
   const sp = store.get().spots || [];
-  $('spotBook').innerHTML = sp.length ? sp.slice().reverse().map((s, ri) => `<div class="spot"><img src="${s.thumb}" alt=""><div><b>${esc(s.name)}</b><div class="small">${esc(s.date)}</div><div>${s.m.map(v => `${fmt(v, 2)} m`).join(' · ')}</div><button data-k="${sp.length - 1 - ri}" class="spDel">Delete</button></div></div>`).join('') : '<p class="small">No saved spots yet.</p>';
+  $('spotBook').innerHTML = sp.length ? sp.slice().reverse().map((s, ri) => `<div class="spot"><img src="${s.thumb}" alt=""><div><b>${esc(s.name)}</b><div class="small">${esc(s.date)}</div><div>${s.m.map(v => `${fmt(v, 2)} m`).join(' · ')}</div><button data-k="${sp.length - 1 - ri}" class="spDel">Delete</button>${s.m.length ? ` <button type="button" class="spTwin" data-n="${esc(s.name)}" data-m="${Math.max(...s.m)}">Build it in the gym</button>` : ''}</div></div>`).join('') : '<p class="small">No saved spots yet.</p>';
   $('spotBook').querySelectorAll('.spDel').forEach(b => b.addEventListener('click', () => { const d = store.get(); d.spots.splice(+b.dataset.k, 1); store.set(d); renderSpots(); }));
 }
-$('spotBtn').addEventListener('click', () => { renderSpots(); show('spot'); });
+/* ---------- Gym twin: rebuild a gap with boxes ---------- */
+const cleanKit = a => (Array.isArray(a) ? a : []).map(Number).filter(v => Number.isFinite(v) && v >= 5 && v <= 250).map(Math.round).slice(0, 10), kitOf = () => cleanKit($('twKit').value.split(/[^0-9]+/).filter(Boolean));
+let twToes = false; // the gap came from a filmed jump: measured from toes to toes, not from edge to edge
+const KIT0 = [90, 60, 60, 45, 30, 30], numOf = id => +$(id).value.replace(',', '.');
+function renderTwin() {
+  const dir = $('twDir').value, gap = numOf('twGap'), dy = (numOf('twDy') || 0) * (dir === 'down' ? -1 : dir === 'up' ? 1 : 0), kit = kitOf(), out = $('twOut');
+  $('twDyL').classList.toggle('hidden', dir === 'level');
+  if (!(gap > 0.3 && gap < 8) || !(Math.abs(dy) < 4)) { out.innerHTML = $('twGap').value ? '<p class="small">Type a gap between 0.3 and 8 m, and a height under 4 m.</p>' : ''; return; }
+  if (!kit.length) { out.innerHTML = '<p class="small">Type the heights of the boxes you have, in cm, with a space between.</p>'; return; }
+  const r = HopExtras.recipe(gap, dy, kit), st = b => b.boxes.length ? `${b.h} cm${b.boxes.length > 1 ? ` (${b.boxes.join(' + ')})` : ''}` : 'the floor', W = 340, k = Math.min((W - 130) / gap, 110 / Math.max(0.6, r.takeoff.h / 100, r.landing.h / 100)), y0 = 150, x1 = (W - gap * k) / 2, x2 = x1 + gap * k;
+  const pile = (b, x, d) => { let y = y0; return b.boxes.map(h => { const hh = h / 100 * k; y -= hh; return `<rect x="${(d < 0 ? x - 48 : x).toFixed(1)}" y="${y.toFixed(1)}" width="48" height="${hh.toFixed(1)}" rx="3" fill="#1b2445" stroke="#3ef2ff"/>` + (hh > 13 ? `<text x="${(d < 0 ? x - 24 : x + 24).toFixed(1)}" y="${(y + hh / 2 + 4).toFixed(1)}" fill="#e9f0ff" font-size="11" text-anchor="middle">${h}</text>` : ''); }).join(''); };
+  const t = y0 - r.takeoff.h / 100 * k, l = y0 - r.landing.h / 100 * k;
+  const top = Math.max(0, Math.round(Math.min(t, l) - 40));
+  out.innerHTML = `<svg viewBox="0 ${top} ${W} ${180 - top}" style="width:100%;max-width:460px;display:block" role="img" aria-label="Side view of the boxes"><path d="M4 ${y0} H${W - 4}" stroke="#56607e" stroke-width="2"/>${pile(r.takeoff, x1, -1)}${pile(r.landing, x2, 1)}<path d="M${x1} ${t} Q${(x1 + x2) / 2} ${Math.max(-20, Math.min(t, l) - 46)} ${x2} ${l}" fill="none" stroke="#ff3ea5" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M${x1} ${y0 + 10} H${x2} M${x1} ${y0 + 5} v10 M${x2} ${y0 + 5} v10" stroke="#c4ff3e" stroke-width="2"/><text x="${(x1 + x2) / 2}" y="${y0 + 27}" fill="#c4ff3e" font-size="13" text-anchor="middle">${fmt(gap, 2)} m</text></svg>` +
+    kv('Take off from', st(r.takeoff)) + kv('Land on', st(r.landing), Math.abs(r.off) >= 3 ? `the closest your boxes get: the landing is ${Math.abs(r.off)} cm ${r.off > 0 ? 'higher' : 'lower'} than in the real spot` : 'same height difference as the real spot') + kv(twToes ? 'Toes to toes' : 'Gap between the edges', `${fmt(gap, 2)} m`, twToes ? 'from where your toes leave to where they land, so the gap itself is a little shorter' : '') +
+    `<p class="small" style="margin:10px 0 4px">Work up to it:</p>` + r.steps.map((s, i) => kv(['First', 'Then', 'Full size'][i], `${fmt(s.gap, 2)} m`)).join('') + `<p class="small">Check that every box stands firm and put a mat at the landing. The real place still has its own surface, edges and wind.</p>`;
+}
+function openTwin(gap, dy, from) {
+  const d = store.get(), lvl = !Number.isFinite(dy) || Math.abs(dy) < 0.1; $('twKit').value = (d.kit && d.kit.length ? d.kit : KIT0).join(' ');
+  $('twGap').value = Number.isFinite(gap) ? fmt(gap, 2) : ''; $('twDir').value = lvl ? 'level' : dy < 0 ? 'down' : 'up'; $('twDy').value = lvl ? '' : fmt(Math.abs(dy), 2); $('twFrom').textContent = from || ''; twToes = /^From your jump/.test(from || ''); renderTwin();
+}
+for (const id of ['twGap', 'twDy', 'twDir', 'twKit']) $(id).addEventListener('input', renderTwin);
+$('twGap').addEventListener('input', () => { twToes = false; $('twFrom').textContent = ''; renderTwin(); });
+$('twKit').addEventListener('change', () => { const k = kitOf(); if (k.length) { const d = store.get(); d.kit = k; store.set(d); } });
+$('twinBtn').addEventListener('click', async () => {
+  await jumpReady(); const m = selMove(); if (!m || m.kind !== 'flight' || !(m.feetDistance >= 0.3)) { $('shareMsg').textContent = 'This one needs a jump that travelled at least 30 cm, with your feet seen at takeoff and landing.'; return; }
+  renderSpots(); show('spot'); openTwin(m.feetDistance, -(m.feetDrop || 0), `From your jump: ${fmt(m.feetDistance, 2)} m, toes to toes.`); $('twin').scrollIntoView({block: 'start'});
+});
+$('spotBook').addEventListener('click', e => { const b = e.target.closest('.spTwin'); if (!b) return; jumpReady().then(() => { openTwin(+b.dataset.m, NaN, `From ${b.dataset.n}. Is the landing higher or lower? Set it below.`); $('twin').scrollIntoView({behavior: 'smooth', block: 'start'}); }); });
+$('spotBtn').addEventListener('click', () => { renderSpots(); show('spot'); jumpReady().then(() => openTwin(NaN, NaN, '')); });
 $('spotBack').addEventListener('click', () => {
   // the full picture is only ever held in memory while measuring; saved spots keep a small re-drawn preview (no GPS or camera data)
   if (SP.vid) { URL.revokeObjectURL(SP.vid.src); SP.vid.removeAttribute('src'); SP.vid = null; }
@@ -2096,10 +2123,10 @@ $('spotBack').addEventListener('click', () => {
 
 /* ---------- Your data: inventory, export/import, PIN lock, delete ---------- */
 const WHY_OK = ["Numbers look wrong", "Hard to understand", "Too slow", "Missing something", "Loved the numbers", "Fun to share"];
-const KEEP = {height: 'number', mass: 'number', expert: 'boolean', sport: 'string', name: 'string', delegate: 'string', history: 'array', ach: 'object', chal: 'array', habits: 'object', ratings: 'array', battles: 'array', spots: 'array', weekly: 'object', proofs: 'object', pin: 'object', rivals: 'object', weeksDone: 'array', badges: 'object', seen: 'array', mode: 'string', lift: 'object'};
+const KEEP = {height: 'number', mass: 'number', expert: 'boolean', sport: 'string', name: 'string', delegate: 'string', history: 'array', ach: 'object', chal: 'array', habits: 'object', ratings: 'array', battles: 'array', spots: 'array', kit: 'array', moves: 'array', sigs: 'array', weekly: 'object', proofs: 'object', pin: 'object', rivals: 'object', weeksDone: 'array', badges: 'object', seen: 'array', mode: 'string', lift: 'object'};
 function renderData() {
   const d = store.get(), n = k => (d[k] || []).length, bytes = (localStorage.getItem('hoptics') || '').length;
-  $('dataList').innerHTML = [kv('Analysed videos (numbers only)', String(n('history'))), kv('Achievements', String(Object.keys(d.ach || {}).length)), kv('Saved spots', String(n('spots')), 'small previews, no location data'),
+  $('dataList').innerHTML = [kv('Analysed videos (numbers only)', String(n('history'))), kv('Achievements', String(Object.keys(d.ach || {}).length)), kv('Saved spots', String(n('spots')), 'small previews, no location data'), kv('Gym boxes', String(n('kit')), 'heights only'), kv('Moves you built', String(n('moves')), store.get().moveDraft ? 'and the line you are working on' : ''), kv('Signature moves', String(n('sigs')), 'the name and body angles of moves you named, no pictures'),
     kv('Battles', String(n('battles'))), kv('Rivals and badges', `${Object.keys(d.rivals || {}).length} rivals (names and win–loss), ${Object.keys(d.badges || {}).length} badges, ${(d.weeksDone || []).length} challenge weeks`), kv('Your ratings', String(n('ratings')), 'score 1–5 and an optional reason, per result'), kv('Movement habits', d.habits ? 'counts of left/right' : 'none'), kv('Settings', [d.height && `height ${d.height} cm`, d.mass && `mass ${d.mass} kg`, d.sport, d.name && `name “${esc(d.name)}”`].filter(Boolean).join(', ') || 'none'),
     kv('Lifting', d.lift ? `${(d.lift.hist || []).length} analysed sets, ${Object.keys(d.lift.max || {}).length} saved best lifts` : 'none', 'numbers only: weights, speeds and rep counts'), kv('Space used', `${Math.ceil(bytes / 1024)} kB`)].join('');
   $('pinOff').classList.toggle('hidden', !d.pin); $('pinSet').textContent = d.pin ? 'Change PIN' : 'Set PIN';
@@ -2117,6 +2144,9 @@ function cleanImport(o) {
     out[k] = v;
   }
   if (typeof out.name === 'string') out.name = out.name.slice(0, 40);
+  if (out.kit) out.kit = cleanKit(out.kit);
+  if (out.moves) out.moves = HopSig.cleanMoves(out.moves);
+  if (out.sigs) out.sigs = HopSig.clean(out.sigs);
   if (out.spots) out.spots = out.spots.filter(x => x && typeof x.name === 'string' && typeof x.thumb === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.thumb) && x.thumb.length < 200000 && Array.isArray(x.m)).map(x => ({name: x.name.slice(0, 60), date: String(x.date || '').slice(0, 10), m: x.m.filter(Number.isFinite).slice(0, 20), thumb: x.thumb})).slice(-30);
   const okK = k => typeof k === 'string' && Object.hasOwn(BM, k), nm = x => String(x).slice(0, 40), day = x => String(x || '').slice(0, 10), st = x => ['won', 'lost'].includes(x) ? x : 'open', pf = x => ['ok', 'bad', 'none'].includes(x) ? x : 'none';
   if (out.battles) out.battles = out.battles.filter(b => b && typeof b.from === 'string').map(b => {
@@ -2141,7 +2171,7 @@ function cleanImport(o) {
 $('dataImport').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    if (f.size > 5e6) throw new Error('That file is too big to be a Hoptics data file.');
+    if (f.size > 5e6) throw new Error('That file is too big to be a Hoptics data file.'); await jumpReady();
     const d = cleanImport(JSON.parse(await f.text())), cur = store.get(); if (cur.pin) d.pin = cur.pin;
     if (!store.set(d)) throw new Error('The browser storage is full, so nothing was imported.'); renderData(); renderProgress(); $('dataMsg').textContent = 'Imported. Your data from the file has replaced what was here.';
   } catch (err) { $('dataMsg').textContent = err instanceof SyntaxError ? 'That file is not readable as Hoptics data.' : err.message; }
@@ -2178,7 +2208,7 @@ $('legalBack').addEventListener('click', () => goHome());
 $('legalData').addEventListener('click', () => $('dataBtn').click());
 $('howToExplore').addEventListener('click', () => show('explore'));
 // Top-right menu: the main pages, one tap away from anywhere (hidden while an analysis runs).
-const PAGE_OF = {load: 'load', res: 'res', spotBtn: 'spot', battleBtn: 'battle', howBtn: 'how', exploreBtn: 'explore', dataBtn: 'data', legalBtn: 'legal'};
+const PAGE_OF = {load: 'load', res: 'res', spotBtn: 'spot', battleBtn: 'battle', howBtn: 'how', exploreBtn: 'explore', dataBtn: 'data', legalBtn: 'legal', labBtn: 'lab'};
 function menuOpen(on) {
   $('menu').classList.toggle('hidden', !on); $('menuBtn').setAttribute('aria-expanded', on);
   if (on) { $('menuRes').classList.toggle('hidden', !S.results.length); $('menu').querySelector('button:not(.hidden)').focus(); }
@@ -2206,7 +2236,7 @@ const ARTICLES = [["Parkour","Parkour landings soften the impact","Puddle & Maul
     if (!deck.length) deck = ARTICLES.map((_, i) => i).sort(() => Math.random() - 0.5);
     const [tag, title, by, text, url] = ARTICLES[deck.pop()]; seen++;
     const c = $('rndCard'); c.href = url; c.classList.remove('spin'); void c.offsetWidth; c.classList.add('spin');
-    $('rndTag').textContent = tag; $('rndTitle').textContent = title; c.setAttribute('aria-label', `${title} (opens in a new tab)`); $('rndBy').textContent = by; $('rndText').textContent = text;
+    $('rndTag').textContent = tag; $('rndTitle').textContent = title; c.removeAttribute('aria-label'); c.title = 'Opens in a new tab'; $('rndBy').textContent = by; $('rndText').textContent = text;
     $('rndGo').textContent = 'Read it ↗'; $('rndCount').textContent = `${(seen - 1) % ARTICLES.length + 1} of ${ARTICLES.length}`;
   };
   $('rndBtn').addEventListener('click', next);
@@ -2292,7 +2322,30 @@ function dispPose(R) {
   }
   R.Pd = out; R.Pd.spine = Lsp; return out;
 }
+// On the video itself the skeleton sits exactly on the body: it is drawn from the points the tracker saw in each frame
+// (lightly smoothed), not from the 3D body, so nothing in the 3D model can shift it. Where the athlete was hidden, the 3D
+// pose is used, moved and scaled to meet the seen frames on both sides. Points are kept without the phone's movement.
+function videoPose(R) {
+  if (R.Pv) return R.Pv;
+  const fr = R._in && R._in.frames, n = R.P.length; if (!fr || fr.length !== n) return R.Pv = null;
+  const Pd = dispPose(R), ok = fr.map((f, i) => !!(f.ok && f.lm && !R.series[i].est)), ts = R.series.map(s => s.time), KEY = [11, 12, 23, 24, 25, 26, 27, 28];
+  const lock = R._lockOff, cur = R.curOff, q3 = i => { R._lockOff = null; R.curOff = (R.tracked[i] && R.tracked[i].camOff) || null; const o = R.curOff || [0, 0]; return Pd[i].map(p => { const q = R.project(p); return [q[0] - o[0], q[1] - o[1]]; }); };
+  const tor = i => { const L = fr[i].lm; return Math.hypot((L[11][0] + L[12][0] - L[23][0] - L[24][0]) / 2, (L[11][1] + L[12][1] - L[23][1] - L[24][1]) / 2); };
+  const out = new Array(n), J = Pd[0].length;
+  let i = 0; while (i < n) { // each seen stretch: smooth it both ways, in body lengths, so a small far body and a big near one are treated alike
+    if (!ok[i]) { i++; continue; } let j = i; while (j < n && ok[j]) j++;
+    const sz = Math.max(8, [...Array(j - i).keys()].map(k => tor(i + k)).sort((a, b) => a - b)[Math.floor((j - i) * 0.7)]) * 2, t = ts.slice(i, j), rt = t.slice().reverse(); for (let k = i; k < j; k++) out[k] = fr[k].lm.map(() => [0, 0]);
+    for (let p = 0; p < J; p++) for (let c = 0; c < 2; c++) { const xs = []; for (let k = i; k < j; k++) xs.push(fr[k].lm[p][c] / sz); const fw = oneEuro(xs, t, 2.5, 1.2), bw = oneEuro(xs.slice().reverse(), rt, 2.5, 1.2).reverse(); for (let k = i; k < j; k++) out[k][p][c] = (fw[k - i] + bw[k - i]) / 2 * sz; }
+    i = j; }
+  const fit = k => { // how the 3D pose has to be moved and scaled to sit on the seen body in frame k
+    const Q = q3(k), a = [0, 0], b = [0, 0]; for (const p of KEY) { a[0] += Q[p][0] / 8; a[1] += Q[p][1] / 8; b[0] += out[k][p][0] / 8; b[1] += out[k][p][1] / 8; } let sa = 0, sb = 0; for (const p of KEY) { sa += Math.hypot(Q[p][0] - a[0], Q[p][1] - a[1]); sb += Math.hypot(out[k][p][0] - b[0], out[k][p][1] - b[1]); } return {d: [b[0] - a[0], b[1] - a[1]], s: Math.max(0.5, Math.min(2, sb / (sa || 1)))}; };
+  i = 0; while (i < n) { if (ok[i]) { i++; continue; } let j = i; while (j < n && !ok[j]) j++; const A = i > 0 ? fit(i - 1) : null, B = j < n ? fit(j) : null;
+    for (let k = i; k < j; k++) { const u = A && B ? (k - i + 1) / (j - i + 1) : A ? 0 : 1, a = A || B, b = B || A, Q = q3(k); if (!a) { out[k] = Q; continue; } const s = a.s + (b.s - a.s) * u, d = [a.d[0] + (b.d[0] - a.d[0]) * u, a.d[1] + (b.d[1] - a.d[1]) * u], m = [0, 0]; for (const p of KEY) { m[0] += Q[p][0] / 8; m[1] += Q[p][1] / 8; } out[k] = Q.map(q => [m[0] + (q[0] - m[0]) * s + d[0], m[1] + (q[1] - m[1]) * s + d[1]]); }
+    i = j; }
+  R._lockOff = lock; R.curOff = cur; return R.Pv = out;
+}
 function poseAt(R, i) {
+  if (!R._lockOff) { const V = videoPose(R); if (V) { setOff(R, i); const fi = R._fi, f = fi && fi.i === i && i + 1 < V.length ? fi.f : 0, o = R.curOff || [0, 0], n1 = R.tracked && R.tracked[i + 1], o1 = f > 0 && n1 && n1.camOff || o, O = [o[0] + (o1[0] - o[0]) * f, o[1] + (o1[1] - o[1]) * f]; if (R.curOff) R.curOff = O; return V[i].map((p, j) => { const q = f > 0 ? V[i + 1][j] : p; return [p[0] + (q[0] - p[0]) * f + O[0], p[1] + (q[1] - p[1]) * f + O[1], 1]; }); } }
   const Pd = dispPose(R), pr = R.project, fi = R._fi, f = fi && fi.i === i && i + 1 < Pd.length ? fi.f : 0;
   setOff(R, i);
   if (f > 0) { // between two frames: blend the pose and the camera's pan
@@ -2442,7 +2495,7 @@ function floorAt(R, i, m) { // lowest foot nearby = the ground, in canvas pixels
 function figState(R, i, m, W, view) {
   const fs = R.fs || 60, st = {t: R.series[i].t, W, est: !!R.series[i].est, floorY: floorAt(R, i, m), vx: R.series[i].vel ? R.series[i].vel[0] : 0, ...facingAt(R, i)};
   const mv = R.moves.find(x => i >= x.a && i <= x.b), word = hudState(R, i, mv);
-  st.landing = word === 'LANDING'; st.airborne = word === 'IN THE AIR' || word === 'FLIP'; st.grounded = !st.airborne && word !== 'SWING';
+  st.landing = word === 'LANDING'; st.airborne = !!mv && mv.kind === 'flight' && mv.duration >= 0.15; st.grounded = !st.airborne && word !== 'SWING';
   if (i > 0) { const fi = R._fi, h1 = jointsAt(R, i, m).head, h0 = (R._fi = null, jointsAt(R, i - 1, m).head); R._fi = fi; st.hv = [h1[0] - h0[0], h1[1] - h0[1]]; } // head movement per frame, for Hoptic's trailing headband
   setOff(R, i); return st;
 }
@@ -2456,8 +2509,9 @@ function setView(v, sk, noDraw) {
   hud.setAttribute('aria-label', names[S.view] || names.video);
   if (!noDraw && S.results.length) drawAll();
 }
-for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
-for (const b of document.querySelectorAll('[data-skel]')) b.addEventListener('click', () => setView(null, b.dataset.skel));
+const keepNote = () => { if (S.making) toast('The video being made keeps the look it started with.'); };
+for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => { setView(b.dataset.view); keepNote(); });
+for (const b of document.querySelectorAll('[data-skel]')) b.addEventListener('click', () => { setView(null, b.dataset.skel); keepNote(); });
 // ---------- Surfaces: what the athlete touched, as a simple map (no video) ----------
 // Every contact (a foot or hand that stays put for a few frames) is placed in 3D and sorted by where it sits against
 // the body: under the body = a floor (flat circle), beside it = a wall (wide line), a hand above the shoulders or a
@@ -2540,8 +2594,8 @@ function drawSurfaces(ctx, R, i, m) {
   }
   ctx.restore();
 }
-function drawHudOn(ctx, W, H, m, R, i, sc, compact) {
-  const view = S.view || 'video', map = view !== 'video' && S.skel === 'surfaces';
+function drawHudOn(ctx, W, H, m, R, i, sc, compact, look = lookNow()) {
+  const view = look.view, map = view !== 'video' && look.skel === 'surfaces';
   // Skeleton and Character: the camera is held at the first frame. Over the still first frame (with the athlete
   // removed), or, for Surfaces, on a dark stage framed to fit the whole line.
   R._lockOff = view !== 'video' ? ((R.tracked && R.tracked[0] && R.tracked[0].camOff) || [0, 0]) : null;
@@ -2562,6 +2616,8 @@ function drawHudOn(ctx, W, H, m, R, i, sc, compact) {
   // skeleton (dashed yellow when estimated)
   if (view === 'video' || !self.HopChars) { drawSkeleton(ctx, m, poseAt(R, i), s.est ? '#ffcf3e' : '#c4ff3e', !s.est, 3 * sc, s.est, bodyT); } // J0.T: the fixed spine at the body's depth, steady through bends
   else { HopChars.drawFigure(ctx, jointsAt(R, i, m), view === 'character' ? 'hoptic' : view, figState(R, i, m, W, view)); setOff(R, i); }
+  if (!(R.ins && R.ins.climbing)) { drawPush(ctx, R, i, m); drawSight(ctx, R, i, m, sc); setOff(R, i); }
+  if (self.HopExtras && !(R.ins && R.ins.climbing)) { drawLanding(ctx, W, R, i, m, sc); drawBalance(ctx, W, H, R, i, sc); setOff(R, i); }
   // velocity arrow
   const c0 = pr(R.com[i]), c1 = pr(R.com[i].map((v, k) => v + s.vel[k] * 0.12)), p0 = m.to(...c0), p1 = m.to(...c1);
   arrow(ctx, p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1], '#3ef2ff', bs);
@@ -2590,7 +2646,7 @@ function drawHudOn(ctx, W, H, m, R, i, sc, compact) {
 function hudState(R, i, mv) {
   const s = R.series[i];
   if (R.ins && R.ins.climbing) return {moving: 'MOVING', reaching: 'REACHING', resting: 'RESTING', dyno: 'DYNO'}[R.ins.climbing.state[i]] || 'CLIMBING';
-  if (mv && mv.kind === 'flight' && mv.duration >= 0.15) return mv.flipTurns ? 'FLIP' : 'IN THE AIR';
+  if (mv && mv.kind === 'flight' && mv.duration >= 0.15) return mv.mine ? mv.mine.toUpperCase().slice(0, 18) : mv.flipTurns ? 'FLIP' : 'IN THE AIR';
   if (mv && mv.kind === 'swing') return 'SWING';
   const prev = R.moves.find(m => m.kind === 'flight' && m.duration >= 0.15 && i > m.b && R.series[i].t - R.series[m.b].t < 0.35);
   if (prev) return prev.landingWith === 'feet' ? 'LANDING' : 'CATCH';
@@ -2670,13 +2726,12 @@ function reviveVideo() {
   return reviving;
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (!vid2.paused && !recording) vid2.pause(); return; }
-  if (S.results.length && (vid2.currentSrc || vid2.src) && !recording) reviveVideo();
+  if (document.hidden) { if (!vid2.paused) vid2.pause(); return; }
+  if (S.results.length && (vid2.currentSrc || vid2.src)) reviveVideo();
 });
-addEventListener('pageshow', e => { if (e.persisted && S.results.length && !recording) reviveVideo(); });
+addEventListener('pageshow', e => { if (e.persisted && S.results.length) reviveVideo(); });
 const playVid = () => Promise.race([vid2.play().catch(() => {}), new Promise(r => setTimeout(r, 1500))]); // play() can hang on a dead decoder
-let recording = false;
-function loop() { drawAll(); const R = S.results[S.sel], a = R.series; if (vid2.currentTime >= a[a.length - 1].time) vid2.pause(); if (!vid2.paused && !recording) { 'requestVideoFrameCallback' in vid2 ? vid2.requestVideoFrameCallback(loop) : requestAnimationFrame(loop); } }
+function loop() { drawAll(); const R = S.results[S.sel], a = R.series; if (vid2.currentTime >= a[a.length - 1].time) vid2.pause(); if (!vid2.paused) { 'requestVideoFrameCallback' in vid2 ? vid2.requestVideoFrameCallback(loop) : requestAnimationFrame(loop); } }
 $('playBtn').addEventListener('click', async () => {
   if (vid2.paused) {
     if (reviving) await reviving;
@@ -2729,31 +2784,6 @@ async function saveFile(name, data, msg) {
   } catch (e) { msg.textContent = 'Could not save the file here.'; return false; }
 }
 async function save(name, data) { return saveFile(name, data, $('shareMsg')); }
-// Temporary, inside Claude only: hands over the big model files for the GitHub launch (removed in the public build).
-// Claude's downloads take only some file types, so the files go into a plain (uncompressed) .zip with their folders.
-function zipStore(files) { // files: [{name, data: Uint8Array}] → Blob
-  const T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
-  const crc = d => { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  const parts = [], central = []; let off = 0;
-  for (const f of files) {
-    const nm = new TextEncoder().encode(f.name), c = crc(f.data), h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true); h.setUint32(14, c, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, nm.length, true);
-    parts.push(h.buffer, nm, f.data);
-    const e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint32(16, c, true); e.setUint32(20, f.data.length, true); e.setUint32(24, f.data.length, true); e.setUint16(28, nm.length, true); e.setUint32(42, off, true);
-    central.push(e.buffer, nm); off += 30 + nm.length + f.data.length;
-  }
-  const size = central.reduce((s, b) => s + (b.byteLength ?? b.length), 0), end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
-  return new Blob([...parts, ...central, end.buffer], {type: 'application/zip'});
-}
-if ($('devDl') && inClaude()) { $('devDl').classList.remove('hidden'); for (const b of document.querySelectorAll('#devDl [data-dl]')) b.addEventListener('click', async () => {
-  const want = b.dataset.dl === 'all' ? ['mpt/model_full_1.js', 'mpt/model_heavy_1.js', 'mpt/model_heavy_2.js', 'movinet_a0.js'] : [b.dataset.dl], msg = $('devMsg'); b.disabled = true;
-  try {
-    const files = []; for (const p of want) { msg.textContent = 'Getting ' + p + '…'; const r = await fetch(p, {integrity: SRI[p]}); if (!r.ok) throw new Error(p + ': ' + r.status); files.push({name: p, data: new Uint8Array(await r.arrayBuffer())}); }
-    msg.textContent = 'Packing…'; const z = zipStore(files), d = await claudeDownloads(); if (!d) throw new Error('saving is not available in this view');
-    await d.save({filename: want.length > 1 ? 'hoptics-model-files.zip' : want[0].split('/').pop().replace('.js', '') + '.zip', data: z}); msg.textContent = 'Saved. Unzip it, then upload what is inside.';
-  } catch (e) { msg.textContent = 'Could not save: ' + (e && (e.code || e.message) || e); } finally { b.disabled = false; } }); }
-
 const selMove = () => { const R = S.results[S.sel]; return R.moves[S.selMove >= 0 ? S.selMove : R.moves.reduce((b, m, i) => (m.kind === 'flight' && (b < 0 || m.duration > R.moves[b].duration) ? i : b), -1)] || R.moves[0]; };
 // Small HOPTICS wordmark in the corner of every exported video, so shares carry the name
 function markOn(x, W, H) {
@@ -2763,13 +2793,13 @@ function markOn(x, W, H) {
   x.fillStyle = '#e9f0ff'; x.fillText('HOP', px, py); x.fillStyle = '#3ef2ff'; x.fillText('TICS', px + w1, py); x.restore();
 }
 async function makeCard() {
-  const R = S.results[S.sel], m = selMove(), i = Math.round((m.a + m.b) / 2);
+  const R = S.results[S.sel], m = selMove(), i = Math.round((m.a + m.b) / 2), look = lookNow();
   vid2.pause(); await seekTo(vid2, R.series[i].time);
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
   x.fillStyle = '#080b14'; x.fillRect(0, 0, 1080, 1350);
   const vh = 840, k = Math.min(1080 / vid2.videoWidth, vh / vid2.videoHeight), ox = (1080 - vid2.videoWidth * k) / 2, oy = (vh - vid2.videoHeight * k) / 2, s = vid2.videoWidth / S.W;
   x.drawImage(vid2, ox, oy, vid2.videoWidth * k, vid2.videoHeight * k);
-  drawHudOn(x, 1080, vh, {k: k * s, to: (px, py) => [ox + px * s * k, oy + py * s * k]}, R, i, 1.6, false);
+  drawHudOn(x, 1080, vh, {k: k * s, to: (px, py) => [ox + px * s * k, oy + py * s * k]}, R, i, 1.6, false, look);
   x.fillStyle = '#e9f0ff'; x.font = '700 60px "Chakra Petch", sans-serif'; x.fillText('HOP', 60, 930); x.fillStyle = '#3ef2ff'; x.fillText('TICS', 60 + x.measureText('HOP').width, 930);
   x.fillStyle = KIND[m.kind]; x.font = '700 34px "Chakra Petch", sans-serif'; x.textAlign = 'right'; x.fillText(m.name.toUpperCase(), 1020, 925); x.textAlign = 'left';
   moveRows(m, R).slice(0, 6).forEach(([l, v, u], n) => { const cx = 60 + (n % 2) * 510, cy = 1010 + Math.floor(n / 2) * 100; x.fillStyle = '#9aa6c8'; x.font = '600 24px "Chakra Petch", sans-serif'; x.fillText(l.toUpperCase(), cx, cy); x.fillStyle = '#e9f0ff'; x.font = '700 40px "Chakra Petch", sans-serif'; x.fillText(`${v} ${u}`.slice(0, 26), cx, cy + 44); });
@@ -2778,6 +2808,71 @@ async function makeCard() {
   return blob ? {blob, name: `hoptics-${m.name.replace(/\W+/g, '-').toLowerCase()}.png`} : null;
 }
 $('cardBtn').addEventListener('click', async () => { const c = await makeCard(); if (c) save(c.name, c.blob); else $('shareMsg').textContent = 'Could not create the card.'; });
+// The whole line in one photo (photo.js, loaded the first time it is asked for)
+let photoBusy = false, photoStop = false;
+async function personMask(crop, lm) { // crop: 384 x 384 around the athlete; turned upright first, the way the model knows people
+  if (!PW.worker) { PW.sample = PW.sample || crop; await loadPose(); }
+  const n = crop.width, up = Math.atan2((lm[11][0] + lm[12][0] - lm[23][0] - lm[24][0]) / 2, -(lm[11][1] + lm[12][1] - lm[23][1] - lm[24][1]) / 2), rot = Math.abs(up) > 0.9 ? -up : 0;
+  const turn = (src, a) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', {willReadFrequently: true}); x.translate(n / 2, n / 2); x.rotate(a); x.drawImage(src, -n / 2, -n / 2); return c; };
+  const r = await PW.call(PW.worker, await createImageBitmap(rot ? turn(crop, rot) : crop), true, true); if (!r || !r.mask) return null;
+  const {w, h, d} = r.mask; if (!rot && w === n && h === n) return d;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h); for (let i = 0; i < d.length; i++) im.data[i * 4 + 3] = d[i] * 255; x.putImageData(im, 0, 0);
+  const s = document.createElement('canvas'); s.width = s.height = n; s.getContext('2d').drawImage(c, 0, 0, n, n);
+  const q = turn(s, -rot).getContext('2d').getImageData(0, 0, n, n).data, out = new Float32Array(n * n); for (let i = 0; i < out.length; i++) out[i] = q[i * 4 + 3] / 255; return out;
+}
+async function makePhoto() {
+  const b = $('photoBtn'), msg = $('shareMsg'); if (photoBusy) { photoStop = true; b.textContent = 'Stopping…'; return; }
+  const R = S.results[S.sel], m = R.moves.filter(z => z.kind === 'flight').sort((p, q) => q.duration - p.duration)[0] || null; // always the whole line
+  photoBusy = true; photoStop = false; const label = b.textContent; b.textContent = 'Stop';
+  try {
+    vid2.pause(); if (!self.AirPhoto) await loadScript('photo.js');
+    AirVideo.awake(true);
+    const p = await AirPhoto.make({R, m, W: S.W, H: S.H, frame: i => frameCanvas(R.tracked[i].index), mask: personMask, onStep: t => { msg.textContent = t; }, cancelled: () => photoStop, brand: markOn});
+    const blob = await new Promise(r => p.canvas.toBlob(r, 'image/jpeg', 0.92)); p.canvas.width = 1; if (!blob) throw new Error('not enough memory');
+    msg.textContent = '';
+    previewVideo(blob, `hoptics-line-photo.jpg`, p.spread ? `${p.count} moments of your jump, side by side: there was not enough room to show them where they happened.` : `Your line in ${p.count} moments, each where it happened${p.panorama ? ', on a panorama put together from your moving video' : ''}.`);
+  } catch (e) { msg.textContent = e.message === 'cancelled' ? '' : 'Could not make the photo: ' + (e.message || e); }
+  finally { AirVideo.awake(false); photoBusy = false; b.textContent = label; }
+}
+$('photoBtn').addEventListener('click', makePhoto);
+// Lucky imaging, as astronomers do it: look at every moment in the air and keep the sharpest, most stretched-out one.
+// Pressing the button again gives the next best.
+let coverBusy = false;
+async function coverPhoto() {
+  if (coverBusy) return; const R = S.results[S.sel], b = $('coverBtn'), msg = $('shareMsg'), was = b.textContent; coverBusy = true; b.disabled = true; vid2.pause();
+  try {
+    if (!R._cover) {
+      const cand = [], fl = R.moves.filter(m => m.kind === 'flight' && good(m) && m.duration >= 0.15), rg = fl.length ? fl.map(m => [m.a, m.b]) : [[0, R.series.length - 1]];
+      for (const [a, z] of rg) for (let i = a; i <= z; i++) { const F = R.tracked[i]; if (!F || !F.ok || !F.lm || R.series[i].est) continue; const L = F.lm, T = Math.max(4, Math.hypot((L[11][0] + L[12][0] - L[23][0] - L[24][0]) / 2, (L[11][1] + L[12][1] - L[23][1] - L[24][1]) / 2)), xs = L.map(p => p[0]), ys = L.map(p => p[1]), bx = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; if (bx[0] < 2 || bx[1] < 2 || bx[2] > S.W - 2 || bx[3] > S.H - 2) continue; let far = 0; const E = [15, 16, 27, 28]; for (const p of E) for (const q of E) far += Math.hypot(L[p][0] - L[q][0], L[p][1] - L[q][1]) / 2; const u = fl.length ? (i - a) / Math.max(1, z - a) : 0.5; cand.push({i, idx: F.index, bx, form: Math.min(9, far / 6 / T) * (0.75 + 0.5 * Math.sin(Math.PI * u))}); }
+      if (!cand.length) throw new Error('you are never fully in the picture in the air'); cand.sort((p, q) => q.form - p.form); const pick = []; for (const c of cand) if (pick.length < 18 && !pick.some(q => Math.abs(q.i - c.i) < R.fs * 0.04)) pick.push(c);
+      const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}); c.width = 160; c.height = 240;
+      for (let k = 0; k < pick.length; k++) { msg.textContent = `Looking for the best frame… ${Math.round(k / pick.length * 100)}%`; const p = pick[k], f = await frameCanvas(p.idx), [x0, y0, x1, y1] = p.bx, w = Math.max(40, x1 - x0), h = Math.max(60, y1 - y0); x.drawImage(f, x0, y0, w, h, 0, 0, 160, 240); f.width = 1; const d = x.getImageData(0, 0, 160, 240).data, g = j => d[j * 4] * 0.3 + d[j * 4 + 1] * 0.59 + d[j * 4 + 2] * 0.11; let e = 0; for (let yy = 1; yy < 239; yy++) for (let xx = 1; xx < 159; xx++) { const j = yy * 160 + xx; e += Math.abs(4 * g(j) - g(j - 1) - g(j + 1) - g(j - 160) - g(j + 160)); } p.sharp = e; }
+      const mx = Math.max(...pick.map(p => p.sharp)), fm = Math.max(...pick.map(p => p.form)); for (const p of pick) p.score = Math.pow(p.sharp / mx, 0.8) * (p.form / fm); R._cover = pick.sort((p, q) => q.score - p.score).slice(0, 8); R._coverK = 0;
+    }
+    const n = R._cover.length, k = R._coverK++ % n, p = R._cover[k]; let f = await frameCanvas(p.idx); // cropped around you, 4:5, with air above and below
+    { const [x0, y0, x1, y1] = p.bx, ch = Math.min(S.H, Math.max((y1 - y0) * 2.1, (x1 - x0) * 1.25 * 1.7, Math.min(S.H, 900))), cw = Math.min(S.W, ch * 0.8), hh = Math.min(S.H, cw / 0.8), cx = Math.max(0, Math.min(S.W - cw, (x0 + x1) / 2 - cw / 2)), cy = Math.max(0, Math.min(S.H - hh, (y0 + y1) / 2 - hh * 0.48)), up = Math.min(2, Math.max(1, 1080 / cw)), g = document.createElement('canvas'); g.width = Math.round(cw * up); g.height = Math.round(hh * up); const gx = g.getContext('2d'); gx.imageSmoothingQuality = 'high'; gx.drawImage(f, cx, cy, cw, hh, 0, 0, g.width, g.height); f.width = 1; f = g; }
+    markOn(f.getContext('2d'), f.width, f.height); const blob = await new Promise(r => f.toBlob(r, 'image/jpeg', 0.94)); f.width = 1; if (!blob) throw new Error('not enough memory'); msg.textContent = '';
+    previewVideo(blob, `hoptics-cover${k ? '-' + (k + 1) : ''}.jpg`, k ? `Number ${k + 1} of the ${n} best frames.` : `The sharpest, most stretched-out moment in your clip.${n > 1 ? ' Press Cover photo again for the next best.' : ''}`);
+  } catch (e) { msg.textContent = 'Could not make the cover photo: ' + (e.message || e); } finally { coverBusy = false; b.disabled = false; b.textContent = was; }
+}
+$('coverBtn').addEventListener('click', coverPhoto);
+// Witness protection (witness.js): a side feature, downloaded only when it is used
+let hideOn = false, hideStop = false;
+$('hideBtn').addEventListener('click', () => $('hideBox').classList.toggle('hidden'));
+$('hideGo').addEventListener('click', async () => {
+  const b = $('hideGo'), msg = $('hideMsg'), R = S.results[S.sel]; if (hideOn) { hideStop = true; b.textContent = 'Stopping…'; return; } if (!$('hideOthers').checked && !$('hideMe').checked) { msg.textContent = 'Pick at least one.'; return; }
+  if (!oneVideo()) return; hideOn = true; hideStop = false; b.textContent = 'Stop'; vid2.pause(); AirVideo.awake(true);
+  try { if (!self.HopWitness) await loadScript('witness.js'); const v = await HopWitness.make({S, PW, loadPose, renderJumpVideo}, R, {others: $('hideOthers').checked, me: $('hideMe').checked, say: t => { msg.textContent = t; }, stop: () => hideStop}); msg.textContent = ''; previewVideo(v.blob, `hoptics-hidden-faces.${v.ext}`, `${$('hideOthers').checked ? (v.count ? 'The faces found around you are covered. ' : 'Nobody else was found. ') : ''}Watch it all the way through before you share it: someone far away, half hidden or turned away can be missed.`); }
+  catch (e) { msg.textContent = e.message === 'cancelled' ? '' : 'Could not make the video: ' + (e.message || e); } finally { AirVideo.awake(false); S.making = false; hideOn = false; b.textContent = 'Make the video'; }
+});
+/* ---------- 3D lab (lab.js, stage3d.js, moves.js and three.js: loaded the first time it is opened) ---------- */
+let labP = null;
+function labReady() { return labP || (labP = (async () => { await jumpReady(); for (const f of ['lib/three.min.js', 'stage3d.js', 'moves.js', 'lab.js']) await loadScript(f); })().catch(e => { labP = null; throw e; })); }
+async function openLab(o, btn) {
+  const was = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Opening…'; }
+  try { vid2.pause(); await labReady(); await HopLab.open({...core, S, dispPose, surfacesOf, good, goHome}, o); } catch (e) { toast('The 3D lab could not open: ' + (e.message || e)); } finally { if (btn) { btn.disabled = false; btn.textContent = was; } }
+}
+$('labBtn').addEventListener('click', () => openLab({mode: 'make'})); $('view3d').addEventListener('click', e => openLab({R: S.results[S.sel], mode: 'view'}, e.currentTarget)); $('change3d').addEventListener('click', e => openLab({R: S.results[S.sel], mode: 'make'}, e.currentTarget));
 async function shareCard() {
   const btn = $('heroShare'); if (btn) btn.disabled = true;
   try {
@@ -2791,24 +2886,11 @@ async function shareCard() {
   } finally { if (btn) btn.disabled = false; }
 }
 $('clipBtn').addEventListener('click', async () => {
-  if (recording) return;
-  if (!window.MediaRecorder) { $('shareMsg').textContent = 'This browser cannot record clips.'; return; }
-  const R = S.results[S.sel], m = selMove(), a = R.series, t0 = Math.max(a[0].time, a[m.a].time - 0.5), t1 = Math.min(a[a.length - 1].time, a[m.b].time + 0.6);
-  const W = Math.min(1280, vid2.videoWidth), H = Math.round(W * vid2.videoHeight / vid2.videoWidth), s = vid2.videoWidth / S.W;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-  if (!mime) { $('shareMsg').textContent = 'This browser cannot record clips.'; return; }
-  recording = true; $('clipBtn').disabled = true; vid2.pause(); await seekTo(vid2, t0);
-  const k = W / vid2.videoWidth, mm = {k: k * s, to: (px, py) => [px * s * k, py * s * k]};
-  const draw = () => { x.drawImage(vid2, 0, 0, W, H); drawHudOn(x, W, H, mm, R, idxAt(R, vid2.currentTime), W / 700, false); markOn(x, W, H); };
-  draw();
-  const rec = new MediaRecorder(c.captureStream(30), {mimeType: mime, videoBitsPerSecond: 6e6}), chunks = [];
-  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-  const done = new Promise(r => rec.onstop = r);
-  rec.start(250); vid2.playbackRate = 0.25; try { await vid2.play(); } catch (e) {}
-  await new Promise(res => { const step = () => { draw(); $('shareMsg').textContent = `Recording slow-mo clip… ${Math.round((vid2.currentTime - t0) / (t1 - t0) * 100)}%`; if (vid2.currentTime >= t1 || vid2.paused) return res(); 'requestVideoFrameCallback' in vid2 ? vid2.requestVideoFrameCallback(step) : requestAnimationFrame(step); }; step(); });
-  vid2.pause(); rec.stop(); await done; recording = false; $('clipBtn').disabled = false; vid2.playbackRate = S.rate; drawAll();
-  save(`hoptics-${m.name.replace(/\W+/g, '-').toLowerCase()}-slowmo.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`, new Blob(chunks, {type: mime}));
+  const R = S.results[S.sel], m = selMove(), a = R.series, msg = $('shareMsg'), look = lookNow(); if (!oneVideo()) return; $('clipBtn').disabled = true; vid2.pause();
+  try {
+    const v = await renderJumpVideo(R, null, null, t => { msg.textContent = t.replace('Making the video', 'Making the slow-mo clip'); }, null, {look, slow: 4, t0: Math.max(a[0].time, a[m.a].time - 0.5), t1: Math.min(a[a.length - 1].time, a[m.b].time + 0.6)}); msg.textContent = '';
+    previewVideo(v.blob, `hoptics-${(m.mine || m.name).replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}-slowmo.${v.ext}`, 'Slow motion, a quarter of real speed.');
+  } catch (e) { msg.textContent = 'Could not make the clip: ' + (e.message || e); } finally { S.making = false; $('clipBtn').disabled = false; }
 });
 $('csvBtn').addEventListener('click', () => {
   const rows = [['clip', 'time_s', 'phase', 'move', 'estimated', 'com_x_m', 'com_y_m', 'com_z_m', 'vel_x', 'vel_y', 'vel_z', 'speed_mps', 'contact_force_bw', 'power_w_per_kg', 'flip_dps', 'twist_dps', 'side_dps', 'tuck', 'g_head', 'g_feet', 'l_foot_mps', 'r_foot_mps', 'l_hand_mps', 'r_hand_mps', 'contacts']];
@@ -2824,7 +2906,7 @@ $('rcForm').addEventListener('submit', e => e.preventDefault());
 /* ---------- Jumps or Lifts: two packs in one app (Henrik Wallin, Marcus Holm, Nora Sjöberg) ----------
    The Lift pack (lift.js) is only downloaded when someone picks Lifts. It borrows the app's video reader, pose
    model, storage and saving through this small set of shared parts. */
-const core = {store, show, esc, fmt, toast, saveFile, inClaude, markOn, brandOn, brandTop, previewVideo, logo, hudTop: 0, probeVideo, loadPose, detect, PW, AirVideo, jumpReady, BADGES, WHY_OK,
+const core = {store, show, stepIn, esc, fmt, toast, saveFile, inClaude, markOn, brandOn, brandTop, previewVideo, logo, hudTop: 0, probeVideo, loadPose, detect, PW, AirVideo, jumpReady, BADGES, WHY_OK,
   // lifting badges, proofs, battles and ratings go through the same store and checks as the jump ones
   award(ids) { const d = store.get(), had = new Set(Object.keys(d.badges || {})); for (const id of ids) if (BADGES.some(B => B.id === id)) award(d, id); store.set(d); return BADGES.filter(B => ids.includes(B.id) && !had.has(B.id) && (d.badges || {})[B.id]); }, // returns only the new ones
   saveProof(k, v, p) { if (!LIFT_BM[k] || !Number.isFinite(v)) return; const d = store.get(); d.proofs = d.proofs || {}; if (!d.proofs[k] || v >= d.proofs[k].v) d.proofs[k] = {v, p}; store.set(d); },
@@ -2841,7 +2923,7 @@ const mode = () => store.get().mode === 'lift' ? 'lift' : 'jump';
 const TAGS = {jump: 'See the physics of every jump: parkour, tricking, trampoline, climbing.', lift: 'See the physics of every rep: squat, bench press, deadlift, snatch, clean & jerk.'};
 function syncMode() {
   const m = mode(), other = m === 'lift' ? 'jumps and climbing' : 'lifting';
-  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === m);
+  for (const b of document.querySelectorAll('button[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === m);
   $('tagLine').textContent = TAGS[m]; $('menuMode').textContent = `Switch to ${other}`; $('footMode').textContent = `Switch to ${other}`;
   document.body.dataset.mode = m;
 }
@@ -2851,7 +2933,7 @@ async function goHome() {
   else { $('file').value = ''; show('load'); }
 }
 function setMode(m) { const d = store.get(); d.mode = m === 'lift' ? 'lift' : 'jump'; store.set(d); syncMode(); goHome(); }
-for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => { if (b.dataset.mode !== mode() || $(mode() === 'lift' ? 'lift' : 'load').classList.contains('hidden')) setMode(b.dataset.mode); });
+for (const b of document.querySelectorAll('button[data-mode]')) b.addEventListener('click', () => { if (b.dataset.mode !== mode() || $(mode() === 'lift' ? 'lift' : 'load').classList.contains('hidden')) setMode(b.dataset.mode); });
 $('footMode').addEventListener('click', () => setMode(mode() === 'lift' ? 'jump' : 'lift'));
 $('modePick').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; $('modePick').classList.add('hidden'); setMode(b.dataset.pick); });
 syncMode();

@@ -58,10 +58,10 @@
           let timer = 0, slow = 0;
           const t0 = Date.now();
           if (opts.onSlow) slow = setInterval(() => opts.onSlow(Math.round((Date.now() - t0) / 1000)), 3000);
-          const next = await Promise.race([it.next(), new Promise(r => { timer = setTimeout(() => r({stall: true}), last >= p1 - endSlack ? END_STALL_MS : FRAME_STALL_MS); })]);
+          const next = await Promise.race([it.next(), new Promise(r => { timer = setTimeout(() => r({stall: true}), last >= p0 && last >= p1 - endSlack ? END_STALL_MS : FRAME_STALL_MS); })]);
           clearTimeout(timer); clearInterval(slow);
           if (next.stall) {
-            if (last >= p1 - endSlack) return; // only the very end is missing: carry on with what was read
+            if (last >= p0 && last >= p1 - endSlack) return; // only the very end is missing: carry on with what was read (never with nothing at all: a slow phone gets more time)
             throw new Error(`The video decoder stopped responding at ${((this.pres[Math.max(p0, last)].ts - this.t0) / 1e6).toFixed(2)} s. Try again, or export the video as H.264 MP4.`);
           }
           if (next.done) return;
@@ -131,8 +131,8 @@
     const cb = document.createElement('canvas'); cb.width = BW; cb.height = BH; const xb = cb.getContext('2d', {willReadFrequently: true});
     const thumbs = [], times = [], keep = [];
     const n = src.pres.length;
-    // Small colour frames (172×172) about 5 per second for the video AI; at most ~600 kept for long videos
-    const AS = 172, aiStride = Math.max(1, Math.round((src.fps || 30) / 5), Math.ceil(n / 600)), aiFrames = [];
+    // Small colour frames (172×172) about 5 per second for the filmstrip; at most ~600 kept for long videos
+    const AS = 172, stripStride = Math.max(1, Math.round((src.fps || 30) / 5), Math.ceil(n / 600)), strip = [];
     const ca = document.createElement('canvas'); ca.width = AS; ca.height = AS; const xa = ca.getContext('2d', {willReadFrequently: true});
     // Speed: reading pixels back from the graphics chip stalls it, so frames are drawn into a sheet of 8×8 small
     // pictures and read back once per 64 frames instead of once per frame. Above 30 fps, motion is sampled at
@@ -150,13 +150,13 @@
       if (aSlots.length) { const d = xas.getImageData(0, 0, aSheet.width, aSheet.height).data;
         aSlots.forEach((idx, k) => { const ox = (k % AG) * AS, oy = Math.floor(k / AG) * AS, rgb = new Uint8Array(AS * AS * 3);
           for (let y = 0, j = 0; y < AS; y++) for (let x0 = 0; x0 < AS; x0++) { const o = ((oy + y) * aSheet.width + ox + x0) * 4; rgb[j++] = d[o]; rgb[j++] = d[o + 1]; rgb[j++] = d[o + 2]; }
-          aiFrames[idx] = rgb; }); aSlots = []; }
+          strip[idx] = rgb; }); aSlots = []; }
     };
     for await (const {frame, index, time} of src.frames()) {
       times[index] = time; last = index;
       if (index % step === 0) { const k = slots.length; src.draw(xs, frame, TW, TH, (k % G) * TW, Math.floor(k / G) * TH); slots.push(index); }
       if (index % 20 === 0) { src.draw(xb, frame, BW, BH); keep.push({index, data: xb.getImageData(0, 0, BW, BH)}); }
-      if (index % aiStride === 0) { const k = aSlots.length; src.draw(xas, frame, AS, AS, (k % AG) * AS, Math.floor(k / AG) * AS); aSlots.push(index); }
+      if (index % stripStride === 0) { const k = aSlots.length; src.draw(xas, frame, AS, AS, (k % AG) * AS, Math.floor(k / AG) * AS); aSlots.push(index); }
       frame.close();
       if (slots.length === G * G || aSlots.length === AG * AG) flush();
       if (index % 10 === 0 && onProgress) onProgress(index / n);
@@ -196,7 +196,7 @@
       for (let k = 0; k < bg.length; k++) { tmp2.length = 0; for (const g of pick) tmp2.push(g[k]); tmp2.sort((p, q) => p - q); bg[k] = tmp2[tmp2.length >> 1]; }
       cl.bgThumb = bg;
     }
-    return {thumbs, times, clips, TW, TH, diff, cuts, aiFrames, aiStride};
+    return {thumbs, times, clips, TW, TH, diff, cuts, strip, stripStride};
   }
 
   // Moving regions in a frame (from the thumbnails), in full-frame pixels, largest first.

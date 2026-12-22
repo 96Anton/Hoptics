@@ -6,6 +6,8 @@ leave the device, there is no account and no tracking.
 - **Jumps:** parkour, tricking, trampoline and climbing. Flight time, landing force, flips, swings, flow and rhythm.
 - **Lifts:** squat, bench press, deadlift, snatch and clean & jerk. Bar speed, path, depth, force, power and an
   estimated max.
+- **Move builder:** put a new move or a whole line together in 3D and see what it takes, or change a jump from your own
+  clip.
 
 Made by Anton Ahlm, Helsingborg, Sweden. Terms and privacy are in the app (footer → Terms & privacy).
 

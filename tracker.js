@@ -67,16 +67,21 @@
     let prev = null, cum = [0, 0];
     const ring = []; // the last few grey frames with the camera position at each, for finding what moves
     return {
-      step(source, roi) {
+      // roi: the square around the athlete. lm: their last known points, if fresh. Close to the camera the square can cover
+      // the whole picture; then only the body itself is left out, so the background beside it still shows how the phone moved.
+      step(source, roi, lm) {
         x.drawImage(source, 0, 0, SW, SH);
         const d = x.getImageData(0, 0, SW, SH).data, g = new Uint8Array(SW * SH);
         for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
         let shift = [0, 0], used = 0;
         if (prev) {
           const mx0 = roi ? roi.x / f - 6 : -1e9, my0 = roi ? roi.y / f - 6 : -1e9, mx1 = roi ? (roi.x + roi.w) / f + 6 : -1e9, my1 = roi ? (roi.y + roi.w) / f + 6 : -1e9;
-          const dxs = [], dys = [];
-          for (let py = R + 2; py + P + R + 2 < SH; py += Math.floor((SH - 2 * R - P) / 9)) for (let px = R + 2; px + P + R + 2 < SW; px += Math.floor((SW - 2 * R - P) / 5)) {
-            if (px + P > mx0 && px < mx1 && py + P > my0 && py < my1) continue; // athlete
+          let limbs = null, br = 0;
+          if (lm) { const ys = lm.map(p => p[1] / f), xs = lm.map(p => p[0] / f), size = Math.max(Math.max(...ys) - Math.min(...ys), Math.max(...xs) - Math.min(...xs)); br = 0.13 * size + P * 0.7; limbs = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [15, 19], [12, 14], [14, 16], [16, 20], [23, 25], [25, 27], [27, 31], [24, 26], [26, 28], [28, 32], [0, 11], [0, 12]].map(([a, b]) => [lm[a][0] / f, lm[a][1] / f, lm[b][0] / f, lm[b][1] / f]); }
+          const onBody = (cx, cy) => limbs.some(([ax, ay, bx, by]) => { const vx = bx - ax, vy = by - ay, u = Math.max(0, Math.min(1, ((cx - ax) * vx + (cy - ay) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(cx - ax - u * vx, cy - ay - u * vy) < br; });
+          const dxs = [], dys = [], big = limbs && (mx1 - mx0) > 0.45 * SW; // a big athlete leaves little background: look in more places
+          for (let py = R + 2; py + P + R + 2 < SH; py += Math.floor((SH - 2 * R - P) / (big ? 16 : 9))) for (let px = R + 2; px + P + R + 2 < SW; px += Math.floor((SW - 2 * R - P) / (big ? 9 : 5))) {
+            if (px + P > mx0 && px < mx1 && py + P > my0 && py < my1 && (!limbs || onBody(px + P / 2, py + P / 2))) continue; // athlete
             let mean = 0; for (let yy = 0; yy < P; yy++) for (let xx = 0; xx < P; xx++) mean += prev[(py + yy) * SW + px + xx]; mean /= P * P;
             let vr = 0; for (let yy = 0; yy < P; yy++) for (let xx = 0; xx < P; xx++) vr += (prev[(py + yy) * SW + px + xx] - mean) ** 2;
             if (vr / (P * P) < 60) continue; // flat wall: nothing to match
@@ -262,8 +267,8 @@
     for await (const {frame, index, time} of decoded) {
       if (o.cancelled && o.cancelled()) { frame.close(); throw new Error('cancelled'); }
       src.draw(pctx, frame, W, H); frame.close();
-      camShift[index] = cam.step(proc, roi);
-      // Hints from the video AI (optional): where it sees action every frame is detected; where it sees nobody
+      { const lf = frames.length ? frames[frames.length - 1] : null; camShift[index] = cam.step(proc, roi, lf && lf.ok ? lf.lm : null); }
+      // Hints from outside (optional): where they say there is action every frame is detected; where they see nobody
       // moving, calm stretches may skip up to 3 frames.
       const act = o.actionAt ? o.actionAt(index) : null, sNow = act === 'action' ? 1 : act === 'quiet' ? Math.max(stride, 3) : stride;
       if (act) stats[act + 'Frames'] = (stats[act + 'Frames'] || 0) + 1;
@@ -277,7 +282,7 @@
       const pred = predict(time);
       const lostFor = lostSince >= 0 ? index - lostSince : 0;
       budget = lostFor > 60 ? (lostFor % 3 ? 1 : 6) : lostFor > 0 ? 8 : 5;
-      // lost while the video AI still sees action: search harder; lost where it sees none: search rarely (saves time)
+      // lost while the hint still says there is action: search harder; lost where it sees none: search rarely (saves time)
       const actL = lostFor > 0 && o.actionAt ? o.actionAt(index) : null;
       if (actL === 'action') budget = Math.max(budget, 10); else if (actL === 'quiet' && lostFor > 30) budget = lostFor % 15 ? 0 : 4;
       // Upside-down retries only when the body was last seen tilted or inverted, or when nothing was found.
@@ -288,7 +293,7 @@
       if (pred && hist.length >= 3) { const dx = pred.c[0] - hist[hist.length - 1].c[0], dy = pred.c[1] - hist[hist.length - 1].c[1]; if (Math.hypot(dx, dy) > 0.03 * roi.w) r1 = clampRoi({x: roi.x + dx, y: roi.y + dy, w: roi.w}); }
       let best = await attempt(proc, r1, pred, lostSince >= 0, [0]);
       // 2. inverted or blurred body: retry the same region rotated
-      // A hint from outside (the video AI sees a flip around here): also try rotated crops whenever the body is not
+      // A hint from outside (the hint says there is a flip around here): also try rotated crops whenever the body is not
       // clearly upright, even when the upright crop found something, and keep whichever fits best.
       const flipZone = !!(o.expectFlip && o.expectFlip(index));
       if (flipZone) stats.flipZoneFrames = (stats.flipZoneFrames || 0) + 1;

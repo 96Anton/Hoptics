@@ -10,34 +10,29 @@ Hoptics ships these third-party parts unchanged. Each keeps its own licence.
    Copyright Google LLC. Licensed under the Apache License, Version 2.0 (full text below).
    https://github.com/google-ai-edge/mediapipe
 
-2. MoViNet-A0 action recognition model (movinet_a0.js, movinet-labels.txt).
-   Copyright The TensorFlow Authors. Licensed under the Apache License, Version 2.0 (full text below).
-   https://github.com/tensorflow/models/tree/master/official/projects/movinet
+2. three.js r180 (lib/three.min.js: the parts Hoptics uses, bundled from the npm package without other changes).
+   Copyright (c) 2010-2025 three.js authors. Licensed under the MIT License (text below).
+   https://github.com/mrdoob/three.js
 
-3. ONNX Runtime Web (ort/ort.wasm.min.js, ort/ort-wasm-simd-threaded.js,
-   ort/ort-wasm-simd-threaded.wasm).
-   Copyright (c) Microsoft Corporation. Licensed under the MIT License (text below).
-   https://github.com/microsoft/onnxruntime
-
-4. Mediabunny (lib/mediabunny.min.js).
+3. Mediabunny (lib/mediabunny.min.js).
    Copyright (c) 2026-present, Vanilagy and contributors. Licensed under the Mozilla
    Public License, v. 2.0. The file is unchanged; its source code is available at
    https://github.com/Vanilagy/mediabunny and the licence at https://mozilla.org/MPL/2.0/
 
-5. Fonts Chakra Petch and Barlow (fonts/*.woff2).
+4. Fonts Chakra Petch and Barlow (fonts/*.woff2).
    SIL Open Font License 1.1: see fonts/OFL-ChakraPetch.txt and fonts/OFL-Barlow.txt.
 
-6. Beat sounds (beatkit.js): Karoryfer Samples (Gogodze Phu Vol II, Big Rusty Drums, Emilyguitar, Growlybass),
+5. Beat sounds (beatkit.js): Karoryfer Samples (Gogodze Phu Vol II, Big Rusty Drums, Emilyguitar, Growlybass),
    Versilian Studios VSCO 2 Community Edition, the Sonic Pi sample library and jRhodes3d electric piano notes,
    all public domain (CC0 1.0): sources in beatkit-licence.txt.
 
 The rest of Hoptics (its own code, icon, texts and demo videos) is made for Hoptics.
 
 
-MIT License (ONNX Runtime Web)
-------------------------------
+MIT License (three.js)
+----------------------
 
-Copyright (c) Microsoft Corporation
+Copyright (c) 2010-2025 three.js authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -58,7 +53,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Apache License, Version 2.0 (MediaPipe, MoViNet)
+Apache License, Version 2.0 (MediaPipe)
 ------------------------------------------------
 
 

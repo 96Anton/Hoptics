@@ -16,7 +16,7 @@
 <meta property="og:image" content="icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="claude:search" content="A browser tool that analyses parkour and freerunning videos: it splits a video into clips, tracks the athlete through occlusions and flips, and measures flights, landings, contact forces, bar swings (grip force, centrifugal g), rotations per axis and limb speeds. Results appear as a neon game-HUD overlay with a timeline of phases, cards per move, charts, share card and progress tracking. Also known as a parkour line analyser or motion physics app.">
-<style>@font-face{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}@font-face{font-family:Barlow,sans-serif;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}@font-face{font-family:Barlow,sans-serif;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}@font-face{font-family:Barlow,sans-serif;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}@font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}@font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}@font-face{font-family:Barlow;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:dark;--bg:#080b14;--panel:#10152a;--line:#232b4a;--ink:#e9f0ff;--mute:#9aa6c8;--cy:#3ef2ff;--mg:#ff3ea5;--li:#c4ff3e;--warn:#ffcf3e;--bad:#ff5c5c;--or:#ff9a3e}
 *{box-sizing:border-box;min-width:0}
@@ -97,11 +97,11 @@ header .wrap{position:relative;padding-right:64px}
 @media(prefers-reduced-motion:reduce){.menubtn span{transition:none}}
 header .tag{color:var(--mute);font-size:14px}
 .modesw{display:flex;gap:3px;padding:3px;border-radius:12px;background:#0b1124;border:1px solid var(--line);flex:none}
-.modesw button{min-height:38px;border:0;border-radius:9px;background:none;color:var(--mute);font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:15px;padding:0 14px}
+.modesw button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--mute);font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:15px;padding:0 14px}
 .modesw button[aria-pressed=true]{background:var(--cy);color:#041018}
 @media(max-width:520px){header .tag{flex-basis:100%}.modesw button{padding:0 11px}}
 .mpick{position:fixed;inset:0;z-index:45;background:rgba(5,7,14,.97);display:grid;place-items:center;padding:16px;overflow:auto}.mpick.hidden{display:none}
-.viewbar .vsave{align-self:flex-start}.mpbox{max-width:720px;width:100%;display:grid;gap:14px;text-align:center}
+.viewbar .vrow{display:flex;flex-wrap:wrap;gap:8px}.mpbox{max-width:720px;width:100%;display:grid;gap:14px;text-align:center}
 .mpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.mpgrid{grid-template-columns:1fr}}
 .mpgrid button{display:grid;gap:6px;justify-items:center;padding:20px 16px;min-height:0;border-radius:16px;background:var(--panel);text-align:center}
 .mpgrid button:hover,.mpgrid button:focus-visible{border-color:var(--cy)}
@@ -115,6 +115,7 @@ header .tag{color:var(--mute);font-size:14px}
 <button data-go="load">Home</button>
 <button data-go="mode" id="menuMode">Switch to lifting</button>
 <button data-go="res" id="menuRes" class="hidden">Your last result</button>
+<button data-go="labBtn">Move builder</button>
 <button data-go="spotBtn">Measure a spot</button>
 <button data-go="battleBtn">Battles</button>
 <button data-go="howBtn">How it measures</button>
@@ -140,7 +141,10 @@ header .tag{color:var(--mute);font-size:14px}
 .steps3 span{font-size:14px;color:var(--mute)}
 label.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;cursor:pointer}
 details.guide{margin-top:14px;font-size:15px}
-details.guide summary{cursor:pointer;color:var(--cy)}
+details.guide summary{cursor:pointer;color:var(--cy);min-height:44px;display:flex;align-items:center}
+details.guide summary::before,details.adjust summary::before{content:'▸';margin-right:8px}details.guide[open] summary::before,details.adjust[open] summary::before{content:'▾'}
+#howBox{margin-top:0}#howBoxTxt p{margin:0 0 8px}
+.labcard{position:relative;display:block;width:100%;padding:0;margin:18px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;background:#04081c}.labcard img{display:block;width:100%;height:auto;aspect-ratio:960/384;object-fit:cover}.labcard span{display:block;padding:10px 14px 14px;font:400 15px/1.45 Barlow,system-ui,sans-serif;color:var(--mute)}.labcard b{display:block;font:700 19px/1.3 "Chakra Petch",sans-serif;color:var(--ink)}
 .err{color:var(--bad);font-weight:600}
 .trust{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:14px;color:var(--mute)}
 .trust span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--li);box-shadow:0 0 6px var(--li);margin-right:7px;vertical-align:1px}
@@ -165,6 +169,7 @@ details.guide summary{cursor:pointer;color:var(--cy)}
         <button id="sampleBtn">Try a sample clip</button>
       </div>
       <p class="trust"><span>Free</span><span>No account</span><span>Your video never leaves your phone</span></p>
+      <button id="labBtn" class="labcard"><img src="build.jpg" alt="" width="960" height="384" loading="lazy"><span><b>Build a move nobody has done</b>Put a line together in 3D and see what it takes. No video needed.</span></button>
       <nav class="more" aria-label="More in Hoptics"><button id="spotBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15 15 3l6 6L9 21z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/></svg>Measure a spot</button><button id="battleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Battles</button><button id="howBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M7 9l5 3 5-3M12 12v8"/></svg>How it measures</button><button id="exploreBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v14H4z"/><path d="M15 8h5v9a2 2 0 0 1-2 2h-3"/><path d="M7 9h5M7 12h5M7 15h3"/></svg>News &amp; research</button><button id="dataBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your data</button></nav>
       <input id="file" type="file" accept="video/*" class="hidden">
       <p id="loadErr" class="err" role="alert"></p>
@@ -251,7 +256,7 @@ details.adv .body{margin-top:4px}
 .exlist{display:grid;gap:10px}.exl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;padding:14px;border-radius:16px;background:#0d1222;border:1px solid #1c2440;text-decoration:none;color:inherit}
 .exl:hover,.exl:focus-visible,.exfeat:hover,.exfeat:focus-visible{border-color:rgba(62,242,255,.55)}.exl b{font-size:16px;color:#e9f0ff}.exl p{margin:6px 0 0;color:#c7d0ea;line-height:1.45;font-size:15px}
 .excreator{text-align:center;font-size:12px;color:#6f7ca3;margin:28px 0 8px}.excreator a{color:#8fa0c8}
-.linkbtn{background:none;border:0;padding:0;min-height:0;color:var(--cy);text-decoration:underline;font:inherit;cursor:pointer}
+.linkbtn{background:none;border:0;padding:0;min-height:36px;color:var(--cy);text-decoration:underline;font:inherit;cursor:pointer}
 @media(max-width:560px){.exl{grid-template-columns:1fr}.exl .exgo{justify-self:start}}
 .howproof{margin-top:14px}.howrow{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;padding:8px 0;border-top:1px solid #1c2440;font-size:14px}.howrow b{color:#e9f0ff;white-space:nowrap}
 </style>
@@ -265,10 +270,6 @@ details.adv .body{margin-top:4px}
     <div class="body">
       <div class="field"><label for="height">Your height in shoes (cm)</label><input id="height" type="number" inputmode="decimal" min="120" max="220" placeholder="e.g. 178"><span class="small">Sets the real-world scale. Remembered on this device.</span></div>
       <div class="field"><label for="mass">Body mass (kg)</label><input id="mass" type="number" inputmode="decimal" min="25" max="200" placeholder="e.g. 72"><span class="small">Optional. Needed for forces in newtons and power in watts.</span></div>
-      <div class="field"><span class="lbl">Sport</span>
-        <div class="seg" role="group" aria-label="Sport" id="sportSeg"><button type="button" data-s="parkour" aria-pressed="true">Parkour</button><button type="button" data-s="tricking" aria-pressed="false">Tricking</button><button type="button" data-s="trampoline" aria-pressed="false">Trampoline</button><button type="button" data-s="climbing" aria-pressed="false">Climbing</button></div>
-        <span class="small" id="sportTxt"></span>
-      </div>
       <details class="adv"><summary>Advanced: tracking model and speed</summary><div class="body">
       <div class="field"><span class="lbl">Tracking</span>
         <div class="seg" role="group" aria-label="Tracking model"><button type="button" id="modStd" aria-pressed="true">Standard</button><button type="button" id="modPre" aria-pressed="false">Precise</button></div>
@@ -300,7 +301,7 @@ details.adv .body{margin-top:4px}
 </style>
 <section id="proc" class="wrap hidden">
   <div class="cols">
-    <div><canvas id="pv" aria-label="Live tracking preview"></canvas></div>
+    <div><canvas id="pv" role="img" aria-label="Live tracking preview"></canvas></div>
     <div class="panel">
       <h2 id="procTitle">Tracking</h2>
       <div class="bar"><i id="procBar"></i></div>
@@ -373,7 +374,7 @@ details.adv .body{margin-top:4px}
 .hero2 .samp{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}.hero2 .samp b{color:var(--ink)}.hero2 .samp label{min-height:44px;margin-left:auto}
 .hero2 .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 details.adjust{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-details.adjust summary{cursor:pointer;color:var(--cy);font-weight:600}
+details.adjust summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--cy);font-weight:600}
 details.adjust .recalc{margin:10px 0 2px}
 .note{margin-top:22px;font-size:14px;color:var(--mute);max-width:80ch}
 </style>
@@ -384,7 +385,7 @@ details.adjust .recalc{margin:10px 0 2px}
     <div>
       <div class="stage" id="resStage">
         <video id="vid2" playsinline muted preload="auto"></video>
-        <canvas id="hud" aria-label="Video with physics overlay"></canvas>
+        <canvas id="hud" role="img" aria-label="Video with physics overlay"></canvas>
       </div>
       <button id="closeTheater" class="hidden">Close</button>
       <div class="viewbar">
@@ -396,7 +397,7 @@ details.adjust .recalc{margin:10px 0 2px}
         <div class="chips hidden" id="skelChips" role="radiogroup" aria-label="Background">
           <button role="radio" data-skel="frame" aria-checked="true">Video frame</button>
           <button role="radio" data-skel="surfaces" aria-checked="false">Surfaces</button></div>
-        <button type="button" id="vidSave" class="vsave">⤓ Save video (video)</button>
+        <div class="vrow"><button type="button" id="view3d" class="vsave v3d">Walk around it in 3D</button><button type="button" id="change3d" class="vsave v3d">Change this move</button><button type="button" id="vidSave" class="vsave">⤓ Save video</button></div>
       </div>
       <div class="ctrl">
         <button id="playBtn">Play</button>
@@ -410,16 +411,16 @@ details.adjust .recalc{margin:10px 0 2px}
       <div class="timeline" id="timeline" role="group" aria-label="Timeline with key moments; tap to jump"></div>
       <div class="tlegend"><span class="mk" style="--c:#3ef2ff">▲ takeoff</span><span class="mk" style="--c:#c4ff3e">▼ landing</span><span class="mk" style="--c:#ff3ea5">◆ swing</span><span class="mk" style="--c:#ffcf3e">↻ flip</span><span class="mk" style="--c:#ff8a3e">⏸ hesitation</span><span class="mk" style="--c:#9aa6c8">▨ estimated</span></div>
       <div class="moments" id="moments" role="group" aria-label="Key moments; tap to jump"></div>
-      <div class="aires hidden" id="aiRes" aria-live="polite"></div>
     </div>
     <div>
       <div class="chips hidden" id="chips" aria-hidden="true"></div>
       <div class="warns hidden" id="warnBox"></div>
+      <details id="howBox" class="guide hidden"><summary>How this clip was measured</summary><div id="howBoxTxt" class="small"></div></details>
       <div class="summary" id="moves"></div>
       <div class="icard fpcard" id="fpCard"><div class="ih"><h3>Your line fingerprint</h3></div><div class="fp"><canvas id="fpCv" width="360" height="360" aria-label="Line fingerprint: a picture unique to this line"></canvas><div><p class="small">Your line, grown as a flower. Time runs clockwise from the top. Outer petals are your speed, middle petals your height, inner petals the force through your body, coloured by phase. The seeds are every frame, stamens are landings (longer = harder), gold whorls are flips. No two lines grow the same flower.</p><div class="row"><button id="fpBtn">Save fingerprint</button></div><div class="beatbox"><div class="row"><button id="beatBtn" class="go">▶ Play your beat</button><button id="beatSave" class="hidden">Save beat</button><button id="beatVid">Add beat to video</button></div><p class="small" id="beatTxt">Your line as music, in time with the video: hard underground hip hop, turning into hard rock or metal when you land hard and move fast. Landings hit, the music muffles while you are in the air. Add it to the video to watch it first, then save it.</p></div></div></div></div>
       <div class="insights" id="insights"></div>
-      <details class="adjust" id="adjustBox"><summary>Numbers look off? Adjust height, mass or sport</summary>
-  <form class="recalc" id="rcForm"><label>Height in shoes <input id="rcHeight" type="number" inputmode="decimal" min="120" max="220"> cm</label><label>Mass <input id="rcMass" type="number" inputmode="decimal" min="25" max="200" placeholder="optional"> kg</label><label>Sport <select id="rcSport"><option value="parkour">Parkour</option><option value="tricking">Tricking</option><option value="trampoline">Trampoline</option><option value="climbing">Climbing</option></select></label><button type="button" id="rcBtn">Recalculate</button><span class="small">Uses the saved tracking, so it takes about a second.</span></form>
+      <details class="adjust" id="adjustBox"><summary>Numbers look off? Adjust height or mass</summary>
+  <form class="recalc" id="rcForm"><label>Height in shoes <input id="rcHeight" type="number" inputmode="decimal" min="120" max="220"> cm</label><label>Mass <input id="rcMass" type="number" inputmode="decimal" min="25" max="200" placeholder="optional"> kg</label><button type="button" id="rcBtn">Recalculate</button><span class="small">Uses the saved tracking, so it takes about a second.</span></form>
       </details>
     </div>
   </div>
@@ -431,9 +432,9 @@ details.adjust .recalc{margin:10px 0 2px}
   <label class="switch"><input type="checkbox" id="expert"> Expert view: charts and full data export</label>
   <div id="expertBox" class="hidden">
     <div class="charts">
-      <div class="chart"><h3>Speed (m/s)</h3><canvas id="cS" aria-label="Chart of speed over time"></canvas></div>
-      <div class="chart"><h3>Contact force (body weights)</h3><canvas id="cF" aria-label="Chart of contact force over time"></canvas></div>
-      <div class="chart"><h3>Rotation speed (°/s)</h3><canvas id="cR" aria-label="Chart of rotation speed over time"></canvas></div>
+      <div class="chart"><h3>Speed (m/s)</h3><canvas id="cS" role="img" aria-label="Chart of speed over time"></canvas></div>
+      <div class="chart"><h3>Contact force (body weights)</h3><canvas id="cF" role="img" aria-label="Chart of contact force over time"></canvas></div>
+      <div class="chart"><h3>Rotation speed (°/s)</h3><canvas id="cR" role="img" aria-label="Chart of rotation speed over time"></canvas></div>
     </div>
     <div class="row" style="margin-top:12px"><button id="csvBtn" class="hidden">Export all data (CSV)</button></div>
   </div>
@@ -447,7 +448,8 @@ details.adjust .recalc{margin:10px 0 2px}
     <div class="panel">
       <h3>Share</h3>
       <p class="small">A card for the selected move, or a slow-motion clip of it with the overlay. Both carry the Hoptics mark.</p>
-      <div class="row"><button id="resBattle" class="go">Challenge a friend with this</button><button id="cardBtn">Save share card</button><button id="clipBtn">Save slow-mo clip</button></div>
+      <div class="row"><button id="resBattle" class="go">Challenge a friend with this</button><button id="photoBtn">Whole line in one photo</button><button id="coverBtn">Cover photo</button><button id="twinBtn">Build this jump in the gym</button><button id="cardBtn">Save share card</button><button id="clipBtn">Save slow-mo clip</button><button id="hideBtn">Hide faces</button></div>
+      <div class="panel hidden" id="hideBox"><p style="margin:0 0 6px"><b>Hide faces in a saved video</b></p><label class="switch"><input type="checkbox" id="hideOthers" checked> People around me</label> <label class="switch"><input type="checkbox" id="hideMe"> A Hoptic helmet on me</label><div class="row"><button id="hideGo">Make the video</button></div><p class="small" id="hideMsg" role="status"></p></div>
       <p class="small" id="shareMsg" role="status"></p>
     </div>
     <div class="panel">
@@ -506,8 +508,8 @@ details.adjust .recalc{margin:10px 0 2px}
 .rival{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:#0d1222}
 .rival .rec{font-family:"Chakra Petch",sans-serif;font-size:22px}.rival .rec .w{color:var(--li)}.rival .rec .l{color:var(--bad)}.rival small{display:block;color:var(--mute);font-size:12px}.rival button{min-height:38px}
 .bstreak{font-size:13px;color:var(--or);font-weight:600}
-.bbadges{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:24px}.badge{min-width:0;overflow:hidden;text-align:center;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:#0d1222;opacity:.45}
-.badge.on{opacity:1;border-color:rgba(255,207,62,.6);background:radial-gradient(100% 100% at 50% 0,rgba(255,207,62,.15),transparent 70%),#0d1222}.badge svg{width:34px;height:34px}.badge b{display:block;font-size:13px;margin-top:4px}.badge small{display:block;font-size:11px;color:var(--mute);line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.bbadges{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:24px}.badge{min-width:0;overflow:hidden;text-align:center;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:#0d1222}.badge:not(.on) svg{opacity:.45}.badge:not(.on){border-style:dashed}
+.badge.on{border-color:rgba(255,207,62,.6);background:radial-gradient(100% 100% at 50% 0,rgba(255,207,62,.15),transparent 70%),#0d1222}.badge svg{width:34px;height:34px}.badge b{display:block;font-size:13px;margin-top:4px}.badge small{display:block;font-size:11px;color:var(--mute);line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .winfx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(5,7,14,.82);padding:20px}.winfx.hidden{display:none}#winConf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .wincard{position:relative;max-width:420px;width:100%;text-align:center;padding:24px 18px;border-radius:22px;border:1px solid var(--li);background:radial-gradient(120% 90% at 50% 0,rgba(196,255,62,.2),transparent 60%),#0d1222;animation:winpop .45s cubic-bezier(.2,1.4,.4,1)}
 .winkick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--li)}.wincard h2{font-family:"Chakra Petch",sans-serif;font-size:40px;margin:4px 0 8px;line-height:1}.wincard p{color:#c7d0ea;margin:6px 0}
@@ -517,7 +519,7 @@ details.adjust .recalc{margin:10px 0 2px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:#10152a;border:1px solid var(--li);color:var(--ink);border-radius:12px;padding:12px 18px;font-family:"Chakra Petch",sans-serif;font-weight:600;box-shadow:0 0 24px rgba(196,255,62,.35);max-width:90vw}
 </style>
 <div class="toast hidden" id="toast" role="status"></div>
-<div id="vidPrev" class="mpick hidden" role="dialog" aria-modal="true" aria-labelledby="vpH"><div class="mpbox"><h2 id="vpH" class="hud">Your video</h2><video id="vpVid" controls playsinline style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video><p class="small" id="vpTxt" role="status" style="margin:0"></p><div class="row" style="justify-content:center"><button class="go" id="vpSave">⤓ Download</button><button id="vpShare" class="hidden">Share</button><button id="vpClose">Close</button></div></div></div>
+<div id="vidPrev" class="mpick hidden" role="dialog" aria-modal="true" aria-labelledby="vpH"><div class="mpbox"><h2 id="vpH" class="hud">Your video</h2><img id="vpImg" class="hidden" alt="Your whole line in one photo" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px"><video id="vpVid" controls playsinline style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video><p class="small" id="vpTxt" role="status" style="margin:0"></p><div class="row" style="justify-content:center"><button class="go" id="vpSave">⤓ Download</button><button id="vpShare" class="hidden">Share</button><button id="vpClose">Close</button></div></div></div>
 <div id="modePick" class="mpick hidden" role="dialog" aria-modal="true" aria-labelledby="mpH"><div class="mpbox"><div class="logo hud" style="justify-content:center"><img src="logo.svg" alt="" width="46" height="46">HOP<b>TICS</b><i class="lab">LAB</i></div><h2 id="mpH">What do you want to analyse?</h2>
 <div class="mpgrid"><button type="button" data-pick="jump"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="26" cy="8" r="3.5"/><path d="M25 13l-4 11 8 5-3 11M21 24l-9 3M25 15l9 4 4-6M6 42c8-14 22-20 36-16"/></svg><b>Jumps &amp; climbing</b><span>Parkour, tricking, trampoline and climbing: flights, landings, flips and forces.</span></button>
 <button type="button" data-pick="lift"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14h40M8 9v10M40 9v10M12 11v6M36 11v6"/><circle cx="24" cy="8" r="3.2"/><path d="M24 12v13M17 14l7 6 7-6M24 25l-7 7 3 10M24 25l7 7-3 10"/></svg><b>Lifting</b><span>Squat, bench press, deadlift, snatch and clean &amp; jerk: bar speed, depth, bar path, left vs right.</span></button></div>
@@ -527,6 +529,7 @@ details.adjust .recalc{margin:10px 0 2px}
 #lock{position:fixed;inset:0;z-index:50;background:rgba(5,7,14,.97);display:grid;place-items:center;padding:20px}#lock.hidden{display:none}#lock .panel{max-width:420px}
 #pin1,#pinIn{width:170px}
 .insights{display:grid;gap:12px;margin-top:12px}
+.crum{display:flex;gap:14px;align-items:center}.crum>div{flex:1}.twf{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.twf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.twf input,.twf select{background:#0c1124;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}.twf .wide{flex:1 1 100%}
 .icard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .icard .ih{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .icard h3{margin:0;font-family:"Chakra Petch",sans-serif;font-size:18px}
@@ -549,6 +552,8 @@ details.adjust .recalc{margin:10px 0 2px}
 </style>
 <section id="lift" class="wrap hidden"><p class="small">Loading lifting…</p></section>
 
+<section id="lab" class="wrap hidden" aria-label="3D lab"></section>
+
 <section id="spot" class="wrap hidden">
   <div class="row hdr" style="justify-content:space-between"><h2>Measure a spot</h2><button id="spotBack">Back</button></div>
   <p class="small">A photo or video of the spot with you (or a friend) standing upright in it, close to what you want to measure. Hoptics finds the person and uses your height as the ruler; then tap two points to measure a gap, a wall or a rail. Everything stays on this device.</p>
@@ -564,6 +569,10 @@ details.adjust .recalc{margin:10px 0 2px}
     <div class="row"><input id="spotName" placeholder="Name this spot, e.g. Library rail" aria-label="Spot name" style="flex:1;min-width:180px"><button id="spotSave" class="go" disabled>Save spot</button></div>
     <p class="small">Only things at about the same distance from the camera as the person measure right: nearer things look bigger, farther things smaller. A level camera at hip height helps.</p>
   </div>
+  <div class="panel" id="twin" style="margin-top:22px"><h3 class="hud" style="font-size:18px">Build it in the gym</h3>
+    <p class="small">Type a gap you measured outdoors and the boxes you have. You get the set-up that copies it, and smaller versions to start with. <span id="twFrom"></span></p>
+    <div class="twf"><label>Gap <span><input id="twGap" inputmode="decimal" placeholder="2.30" size="5"> m</span></label><label>Landing is <select id="twDir"><option value="level">level</option><option value="down">lower</option><option value="up">higher</option></select></label><label id="twDyL" class="hidden">by <span><input id="twDy" inputmode="decimal" placeholder="0.50" size="5"> m</span></label><label class="wide">Your boxes, heights in cm <input id="twKit" placeholder="90 60 60 30"></label></div>
+    <div id="twOut" aria-live="polite"></div></div>
   <h3 class="hud" style="margin-top:22px">Your spot book</h3>
   <div id="spotBook"></div>
 </section>
@@ -572,7 +581,7 @@ details.adjust .recalc{margin:10px 0 2px}
   <div class="row hdr" style="justify-content:space-between"><h2>How Hoptics measures</h2><button id="howBack">Back</button></div>
   <div class="howhero"><p class="howk">A sports lab in one phone video</p><p class="howl">From a single clip, Hoptics rebuilds your body in 3D, frame by frame, and lets the laws of physics do the measuring.</p>
     <div class="howstats"><div><b>33</b><span>body points per frame</span></div><div><b>14</b><span>body segments weighed</span></div><div><b>60+</b><span>frames per second</span></div></div></div>
-  <div class="howlist"><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M8 10h8M12 13l-3 7M12 13l3 7"/></svg><span>01</span></div><div><h3>Your body, as 33 points</h3><p>Every frame of your video goes through Google's BlazePose model, a pose AI that finds 33 points on your body, in 3D, many times a second.</p><span class="howt">33 body points · 3D · every frame</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 8-8"/><path d="M12 8v4l3 2"/><path d="M4 4v4h4"/></svg><span>02</span></div><div><h3>Never loses you for long</h3><p>Hoptics zooms in around you for detail. If you disappear behind a wall, Hoptics looks for the thing that moves most near where it last saw you, and finds you again. A path search then rules out teleporting, impossible spins and swapped left and right.</p><span class="howt">motion search · Viterbi path</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V8M18 20V8M3 8l9-5 9 5"/></svg><span>03</span></div><div><h3>The room becomes a ruler</h3><p>Upright lines in the scene (posts, door frames, wall edges) tell Hoptics how the camera is tilted. Your height turns pixels into metres, and your body's size in the picture tells how far away you are. If the phone turns to follow you, the background shows how far it turned, and you are measured from there.</p><span class="howt">horizon from scene lines · your height as scale</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4-12 14-12 18 0"/><circle cx="12" cy="6" r="1.5"/></svg><span>04</span></div><div><h3>Gravity does the measuring</h3><p>In the air only gravity acts, so every jump follows a perfect arc. Hoptics fits that arc and reads off your takeoff speed, angle, height and distance, all from the flight time. The same arc checks the result: it must fall at 9.8 m/s². In the air nothing can change your sideways speed, so if it suddenly changes you touched something: a quick wall kick counts as two flights, not one long one. When a takeoff or landing is hard to see, as in a flip off a wall, Hoptics looks for the stretch where you fall exactly as gravity says.</p><span class="howt">ballistic fit · gravity check</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14"/><path d="M8 19l2-6 4 2 2-7"/></svg><span>05</span></div><div><h3>Touchdown to the frame</h3><p>A foot that stands still in the picture is touching something. Touchdown is the first frame your foot reaches the level it then stands at. Takeoff and landing are timed frame by frame, down to a 60th of a second.</p><span class="howt">contact from stillness · frame-by-frame timing</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10"/><path d="M7 9l5 5 5-5"/><path d="M4 20h16"/></svg><span>06</span></div><div><h3>Landing force, from momentum</h3><p>How fast you stop tells how hard you land. Your centre of mass is built from 14 body segments with their real share of your weight (the de Leva model used in sports labs), and the force is shown in body weights.</p><span class="howt">14 body segments · body weights (BW)</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5"/><path d="M4 4v5h5"/></svg><span>07</span></div><div><h3>Flips, twists and swings</h3><p>Hoptics follows how your whole body turns in 3D: flip and twist speed, how tight your tuck is, and how many full turns you made. Flips are hard for any pose AI, so Hoptics takes a second look at them with a bigger, more precise model, even turning the picture upside down. That second look has a time limit, so it never holds up your analysis. On a bar it measures the swing's radius and the force on your grip.</p><span class="howt">rotation in 3D · precise second look · grip force</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span>08</span></div><div><h3>A body that makes sense</h3><p>A body cannot fold through itself. Shoulders on the hips, a head on the hips, legs on the shoulders or a stretched shin are thrown out. Legs that leave the picture carry on from the hips, knees slightly bent, only for as long as they are out: the moment they are back in the picture, the real legs return, even when the phone has followed you far across the room.</p><span class="howt">impossible poses blocked · legs predicted</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg><span>09</span></div><div><h3>Flow, rhythm and silent landings</h3><p>How smooth you move, where you hesitate, the beat of your steps, and how quietly you land, from the sound of the clip. A video AI also names the kind of move you did.</p><span class="howt">flow score · landing sound · MoViNet</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12l3 3 5-6"/></svg><span>10</span></div><div><h3>Every number grades itself</h3><p>Each move carries a confidence level and the reasons behind it: how much was hidden, whether the flight fell at real gravity, whether the pose was steady, and whether the move ran towards the camera.</p><span class="howt">confidence on every move</span></div></article></div>
+  <div class="howlist"><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M8 10h8M12 13l-3 7M12 13l3 7"/></svg><span>01</span></div><div><h3>Your body, as 33 points</h3><p>Every frame of your video goes through Google's BlazePose model, a pose AI that finds 33 points on your body, in 3D, many times a second.</p><span class="howt">33 body points · 3D · every frame</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 8-8"/><path d="M12 8v4l3 2"/><path d="M4 4v4h4"/></svg><span>02</span></div><div><h3>Never loses you for long</h3><p>Hoptics zooms in around you for detail. If you disappear behind a wall, Hoptics looks for the thing that moves most near where it last saw you, and finds you again. A path search then rules out teleporting, impossible spins and swapped left and right.</p><span class="howt">motion search · Viterbi path</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V8M18 20V8M3 8l9-5 9 5"/></svg><span>03</span></div><div><h3>The room becomes a ruler</h3><p>Upright lines in the scene (posts, door frames, wall edges) tell Hoptics how the camera is tilted. Your height turns pixels into metres, and your body's size in the picture tells how far away you are. If the phone turns to follow you, the background shows how far it turned, and you are measured from there. When you fill the picture, only your outline is left out, so the background beside you still counts.</p><span class="howt">horizon from scene lines · your height as scale</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4-12 14-12 18 0"/><circle cx="12" cy="6" r="1.5"/></svg><span>04</span></div><div><h3>Gravity does the measuring</h3><p>In the air only gravity acts, so every jump follows a perfect arc. Hoptics fits that arc and reads off your takeoff speed, angle, height and distance, all from the flight time. The same arc checks the result: it must fall at 9.8 m/s². In the air nothing can change your sideways speed, so if it suddenly changes you touched something: a quick wall kick counts as two flights, not one long one. When a takeoff or landing is hard to see, as in a flip off a wall, Hoptics looks for the stretch where you fall exactly as gravity says.</p><span class="howt">ballistic fit · gravity check</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14"/><path d="M8 19l2-6 4 2 2-7"/></svg><span>05</span></div><div><h3>Touchdown to the frame</h3><p>A foot that stands still in the picture is touching something. Touchdown is the first frame your foot reaches the level it then stands at. Takeoff and landing are timed frame by frame, down to a 60th of a second.</p><span class="howt">contact from stillness · frame-by-frame timing</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10"/><path d="M7 9l5 5 5-5"/><path d="M4 20h16"/></svg><span>06</span></div><div><h3>Landing force, from momentum</h3><p>How fast you stop tells how hard you land. Your centre of mass is built from 14 body segments with their real share of your weight (the de Leva model used in sports labs), and the force is shown in body weights. On a landing that was seen clearly, Hoptics also shows where it went: while you sink, it follows how much of the sinking comes from your ankles, your knees and your hips, and lights them up on your body. The landing score adds up to five checks, each worth 2 points: soft, deep enough, feet together, knees over toes, and both legs sharing the work. Its limits are our own choice, not a medical test. The balance bar shows whether you could stop there: it adds your speed to where your weight is, and checks if that point is over your feet.</p><span class="howt">14 body segments · body weights (BW)</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5"/><path d="M4 4v5h5"/></svg><span>07</span></div><div><h3>Flips, twists and swings</h3><p>Hoptics follows how your whole body turns in 3D: flip and twist speed, how tight your tuck is, and how many full turns you made. Flips are hard for any pose AI, so Hoptics takes a second look at them with a bigger, more precise model, even turning the picture upside down. That second look has a time limit, so it never holds up your analysis. On a bar it measures the swing's radius and the force on your grip.</p><span class="howt">rotation in 3D · precise second look · grip force</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span>08</span></div><div><h3>A body that makes sense</h3><p>A body cannot fold through itself. Shoulders on the hips, a head on the hips, legs on the shoulders or a stretched shin are thrown out. Legs that leave the picture carry on from the hips, knees slightly bent, only for as long as they are out: the moment they are back in the picture, the real legs return, even when the phone has followed you far across the room.</p><span class="howt">impossible poses blocked · legs predicted</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg><span>09</span></div><div><h3>Flow, rhythm and silent landings</h3><p>How smooth you move, where you hesitate, the beat of your steps, and how quietly you land, from the sound of the clip. Flips and spins are named from the turns that were measured.</p><span class="howt">flow score · landing sound · flips and spins</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12l3 3 5-6"/></svg><span>10</span></div><div><h3>Every number grades itself</h3><p>Each move carries a confidence level and the reasons behind it: how much was hidden, whether the flight fell at real gravity, whether the pose was steady, and whether the move ran towards the camera. A moment after your results appear, the clip is measured eight more times with small changes in the body points, the tilt and the lens. That gives the "most likely between" range next to the main numbers.</p><span class="howt">confidence on every move</span></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z"/></svg><span>11</span></div><div><h3>Moves you named</h3><p>When you name a move, Hoptics keeps how every arm and leg pointed from just before takeoff to just after landing, and how far you turned. In later videos it compares each jump with that. Tested on 21 real flights: it matched the four pairs we knew were the same move and none that we knew were different. That is a small test, so tell it when it is wrong.</p></div></article><article class="howc"><div class="howi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>12</span></div><div><h3>The move builder</h3><p>A new move is calculated, not filmed. In the air the body flies the arc gravity gives it, and the spin follows from the body shape: tuck tighter and it turns faster, open up and it slows down. Feet and hands stay where they are placed. The poses in between are our own choice, and it does not know what your muscles or joints can take. It shows what physics allows, not what is safe to try. Other planets use the same push-off with that planet’s gravity, without a space suit or thin air in the maths.</p></div></article></div>
   <div class="panel howproof"><h3 class="hud" style="font-size:18px">Tested against a tape measure</h3>
     <p class="small">Calibration jumps filmed and measured by hand, then analysed in the app:</p>
     <div class="howrow"><span>Standing drop</span><span>measured <b>2.50 m</b></span><span>Hoptics <b>2.48 m</b></span></div>
@@ -600,7 +609,7 @@ details.adjust .recalc{margin:10px 0 2px}
 </section>
 <section id="legal" class="wrap hidden">
   <div class="row hdr" style="justify-content:space-between"><h2>Terms &amp; privacy</h2><button id="legalBack">Back</button></div>
-  <p class="small">Version of 21 December 2026. Short and plain on purpose: this is everything that applies when you use Hoptics.</p>
+  <p class="small">Version of 22 December 2026. Short and plain on purpose: this is everything that applies when you use Hoptics.</p>
   <div class="panel legal"><h3>Who runs Hoptics</h3>
     <p>Hoptics Lab ("Hoptics", hoptics.se) is a free, non-commercial app made and run by <b>Anton Ahlm</b>, Helsingborg, Sweden. Contact: <a href="mailto:ahlmanton@gmail.com">ahlmanton@gmail.com</a>.</p></div>
   <div class="panel legal"><h3>Using Hoptics</h3>
@@ -608,12 +617,12 @@ details.adjust .recalc{margin:10px 0 2px}
     <p>Do not use Hoptics to break the law or to harm, follow or expose other people, and do not try to break or overload the app.</p></div>
   <div class="panel legal"><h3>The numbers are estimates</h3>
     <p>Everything Hoptics shows is an estimate calculated from a video. It can be wrong, and every result says how sure it is. It is not coaching, medical or safety advice, and it does not tell you whether a lift, jump or landing is safe for you.</p>
-    <p>You train at your own risk. Stay within what you can do safely, use spotters or safety bars for heavy sets, and never try a jump or lift because of a number in the app.</p></div>
+    <p>You train at your own risk. Stay within what you can do safely, use spotters or safety bars for heavy sets, and never try a jump or lift because of a number in the app, or a move because it works in the builder: that shows what physics allows, not what is safe.</p></div>
   <div class="panel legal"><h3>Your videos and the people in them</h3>
-    <p>Only analyse videos you are allowed to use. Before you share a clip, card or battle code, make sure everyone who can be recognised in it agrees, including spotters, judges and people in the background. What you share, and with whom, is your choice and your responsibility.</p></div>
+    <p>Only analyse videos you are allowed to use. Before you share a clip, card or battle code, make sure everyone who can be recognised in it agrees, including spotters, judges and people in the background. What you share, and with whom, is your choice and your responsibility. “Hide faces” is a help, not a guarantee: it can miss someone, so watch the video before you share it. A battle code holds the name you typed and the numbers behind the battle; a fair battle also holds your leg length, worked out from your height.</p></div>
   <div class="panel legal"><h3>Privacy</h3>
     <p><b>Your video never leaves your phone.</b> Hoptics analyses it inside your browser. Nothing is uploaded, there is no account, and there is no tracking, advertising or analytics. Hoptics sets no cookies.</p>
-    <p><b>What is kept on your phone:</b> the settings you enter (height, body weight, loads, best lifts), your results history, spots, battles, badges and ratings. They stay in your browser's own storage, which only you can reach. See them, save a copy or delete everything under <button class="linkbtn" type="button" id="legalData">Your data</button>. Keeping them is part of the service you ask for, so no consent banner is needed.</p>
+    <p><b>What is kept on your phone:</b> the settings you enter (height, body weight, loads, best lifts, the heights of your gym boxes, moves you build, and moves you name: the name and your body's angles, no pictures), your results history, spots, battles, badges and ratings. They stay in your browser's own storage, which only you can reach. See them, save a copy or delete everything under <button class="linkbtn" type="button" id="legalData">Your data</button>. Keeping them is part of the service you ask for, so no consent banner is needed.</p>
     <p><b>The website host:</b> the site is served by GitHub Pages (GitHub, Inc.), which records visitors' IP addresses in its server logs to keep the service secure. GitHub handles these logs under its own privacy statement; Hoptics never sees them.</p>
     <p><b>If you email us:</b> your address and message are used only to answer you, and deleted when no longer needed.</p>
     <p><b>Your rights:</b> under the GDPR you can ask what we hold about you, have it corrected or deleted, and complain to the Swedish Authority for Privacy Protection (IMY, imy.se). For anything stored in the app, you can do all of this yourself under Your data.</p></div>
@@ -639,7 +648,7 @@ details.adjust .recalc{margin:10px 0 2px}
   <div class="exrand" aria-live="polite">
     <div class="row" style="justify-content:space-between;align-items:center"><h3 class="exh" style="margin:0">Article randomizer</h3><span class="exs" id="rndCount"></span></div>
     <p class="exs" style="margin:2px 0 10px">A random piece of science about jumps, flips, swings and landings. Tap for another.</p>
-    <a id="rndCard" class="exl exrc" href="#" aria-label="A random article (opens in a new tab)" target="_blank" rel="noopener noreferrer"><div><span class="extag" id="rndTag"></span><b id="rndTitle"></b><span class="exs" id="rndBy"></span><p id="rndText"></p></div><span class="exgo" id="rndGo" aria-hidden="true"></span></a>
+    <a id="rndCard" class="exl exrc" href="#" target="_blank" rel="noopener noreferrer"><div><span class="extag" id="rndTag"></span><b id="rndTitle"></b><span class="exs" id="rndBy"></span><p id="rndText"></p></div><span class="exgo" id="rndGo" aria-hidden="true"></span></a>
     <button id="rndBtn" class="exdice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>Give me another</button>
   </div>
 
@@ -749,9 +758,9 @@ details.adjust .recalc{margin:10px 0 2px}
 <div id="winFx" class="winfx hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle"><canvas id="winConf" aria-hidden="true"></canvas><div class="wincard"><div class="winkick" id="winKick"></div><h2 id="winTitle"></h2><div id="winBody"></div><div class="row" style="justify-content:center;margin-top:14px"><button class="go" id="winAct"></button><button id="winShare">Share it</button><button id="winClose">Close</button></div></div></div>
 
 </main>
-<footer><p style="text-align:center;margin:24px 12px 0"><button class="linkbtn" id="footMode" type="button">Switch to lifting</button></p><p class="small" style="text-align:center;color:var(--mute);margin:12px 12px 24px">Built with open-source parts: MediaPipe Tasks Vision (Apache-2.0), beat sounds from Karoryfer Samples, Versilian Studios (VSCO 2 CE), Sonic Pi and the jRhodes3d electric piano (all public domain, CC0, see beatkit-licence.txt), Mediabunny (MPL-2.0), ONNX Runtime Web (MIT), MoViNet (Apache-2.0), fonts Chakra Petch and Barlow (SIL OFL 1.1). <a href="LICENSES.txt" style="color:var(--cy)">Licences</a> · <button class="linkbtn" type="button" id="legalBtn">Terms &amp; privacy</button> · Made by Anton Ahlm, Helsingborg, Sweden, <a href="mailto:ahlmanton@gmail.com" style="color:var(--cy)">ahlmanton@gmail.com</a></p></footer>
-<script src="video.js?v=JqHLo8XbdJO" integrity="sha384-JqHLo8XbdJO/+XV/QLjTVZvc1+RDuFPbFQg8knFbOGY6RFjOrDzuFqgsEpZDLZ+e" defer></script>
-<script src="app.js?v=jJNB0lVxx31K" integrity="sha384-jJNB0lVxx31KTyduNg7qa5tKszmPOmC905YuzkbZSMr64DjmkCZABvvYuSCoBAdG" defer></script>
+<footer><p style="text-align:center;margin:24px 12px 0"><button class="linkbtn" id="footMode" type="button">Switch to lifting</button></p><p class="small" style="text-align:center;color:var(--mute);margin:12px 12px 24px">Built with open-source parts: MediaPipe Tasks Vision (Apache-2.0), beat sounds from Karoryfer Samples, Versilian Studios (VSCO 2 CE), Sonic Pi and the jRhodes3d electric piano (all public domain, CC0, see beatkit-licence.txt), Mediabunny (MPL-2.0), three.js (MIT), fonts Chakra Petch and Barlow (SIL OFL 1.1). <a href="LICENSES.txt" style="color:var(--cy)">Licences</a> · <button class="linkbtn" type="button" id="legalBtn">Terms &amp; privacy</button> · Made by Anton Ahlm, Helsingborg, Sweden, <a href="mailto:ahlmanton@gmail.com" style="color:var(--cy)">ahlmanton@gmail.com</a></p></footer>
+<script src="video.js?v=eXUzaTyt7sQ" integrity="sha384-/eXUzaTyt7sQiuap9kB5d+Jd+iYjU+HPF8Gnf6A2Vxatd4bxWc3VhEE1A8As4RF+" defer></script>
+<script src="app.js?v=81VrXIjbHmGc" integrity="sha384-81VrXIjbHmGcF+jiAwdHyS0H+ACpOCD8cGYna+p0cUht9LN0tjnoNSwPsvz/+RlR" defer></script>
 <script type="module" src="hot.js?v=9XUV6ncNV0x" integrity="sha384-+9XUV6ncNV0xBjH0QRexkmovmEUZ1LL7KPW3Q2LBRuPOtoE/pXHwoEFz9IdMS/Sc"></script>
 </body>
 </html>
