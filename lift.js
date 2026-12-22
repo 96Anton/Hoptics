@@ -982,7 +982,8 @@
     } catch (e) { sub('lMark'); $('lMarkErr').textContent = e.message || String(e); }
     finally { ST.busy = false; }
   }
-  async function measure(o) {
+  async function measure(o) { AirVideo.awake(true); try { return await measureSet(o); } finally { AirVideo.awake(false); } } // the screen stays on while it works
+  async function measureSet(o) {
     const src = ST.src, fps = src.fps, n = ST.i1 - ST.i0 + 1, W = ST.W, H = ST.H, side = ST.view !== 'front', angled = ST.view === 'angled', L = LIFTS[o.lift];
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
     const gw = Math.min(640, W), gh = Math.round(gw * H / W), k = gw / W, gc = document.createElement('canvas'); gc.width = gw; gc.height = gh; const gx = gc.getContext('2d', {willReadFrequently: true});

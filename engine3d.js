@@ -47,6 +47,14 @@
     const z = cross(x, up);
     return [x, up, z]; // rows: world axes expressed in camera coords
   }
+  // A phone that follows the athlete turns; it does not slide sideways. camOff is how far the background has moved in the
+  // picture since the first frame, so the phone has turned left/right by about -x/f and up/down by y/f. This gives that
+  // frame's own camera-to-world rotation: turn around the vertical, on top of the first frame's tilt.
+  function frameRotation(Rw, off, f) {
+    if (!off || (!off[0] && !off[1])) return Rw;
+    const yaw = -off[0] / f, pit = off[1] / f, c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+    return matMul([[c, 0, -s], [0, 1, 0], [s, 0, c]], matMul(Rw, [[1, 0, 0], [0, cp, -sp], [0, sp, cp]]));
+  }
   function undistort(u, v, cam) {
     if (!cam.k1) return [u, v];
     const x = (u - cam.cx) / cam.f, y = (v - cam.cy) / cam.f, r2 = x * x + y * y, k = 1 / (1 + cam.k1 * r2);
@@ -203,13 +211,14 @@
   // For each joint: (u-cx)(Z0+wz) = f (X0+wx) and (v-cy)(Z0+wz) = f (Y0+wy).
   function rootOf(f, cam, ws) {
     const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0];
-    const hip = mid3(f.w[J.lHip], f.w[J.rHip]);
+    const hip = mid3(f.w[J.lHip], f.w[J.rHip]), o = f.camOff || [0, 0]; // back to where the joint really was in this frame's picture
     let n = 0;
     for (let j = 0; j < 33; j++) {
       if (f.hid[j] || (j > 0 && j < 11)) continue; // skip hidden joints and face details
       // joints outside the picture or barely visible are guesses: they must not set the depth
-      if (f.lm[j][2] < 0.5 || f.lm[j][0] < 2 || f.lm[j][1] < 2 || f.lm[j][0] > 2 * cam.cx - 2 || f.lm[j][1] > 2 * cam.cy - 2) continue;
-      const [u, v] = undistort(f.lm[j][0], f.lm[j][1], cam), w = mul(sub(f.w[j], hip), ws), du = u - cam.cx, dv = v - cam.cy;
+      const px = f.lm[j][0] + o[0], py = f.lm[j][1] + o[1];
+      if (f.lm[j][2] < 0.5 || px < 2 || py < 2 || px > 2 * cam.cx - 2 || py > 2 * cam.cy - 2) continue;
+      const [u, v] = undistort(px, py, cam), w = mul(sub(f.w[j], hip), ws), du = u - cam.cx, dv = v - cam.cy;
       const rows = [[[cam.f, 0, -du], du * w[2] - cam.f * w[0]], [[0, cam.f, -dv], dv * w[2] - cam.f * w[1]]];
       for (const [r, y] of rows) { for (let p = 0; p < 3; p++) { b[p] += r[p] * y; for (let q = 0; q < 3; q++) A[p][q] += r[p] * r[q]; } }
       n++;
@@ -358,6 +367,7 @@
     const fs = 1 / median(t.slice(1).map((v, i) => v - t[i]));
     const ws = modelScale(frames, heightM);
     const Rw = worldRotation(cam.down);
+    const offs = frames.map(f => f.camOff || null), RwAt = offs.map(o => frameRotation(Rw, o, cam.f)); // per frame, for a phone that turns
     // Depth of the body per frame (robust), smoothed hard: depth from one camera is the noisiest axis.
     const roots = frames.map(f => f.ok && f.w ? rootOf(f, cam, ws) : null);
     let Z = roots.map(r => r && r[2] > 0.3 ? r[2] : NaN);
@@ -380,7 +390,7 @@
         if (!frames[i].ok || !fl.on[i] || !fl.on[i].length) continue;
         const w = W3(i), l = L2(i), hz = (w[J.lHip][2] + w[J.rHip][2]) / 2, ds = [];
         for (const k of fl.on[i]) for (const j of k === 'lFoot' ? [J.lToe, J.lHeel] : [J.rToe, J.rHeel]) {
-          const [u, v] = undistort(l[j][0], l[j][1], cam), dir = matVec(Rw, [(u - cam.cx) / cam.f, (v - cam.cy) / cam.f, 1]), den = dot(fl.n, dir);
+          const [u, v] = undistort(l[j][0] + (offs[i] ? offs[i][0] : 0), l[j][1] + (offs[i] ? offs[i][1] : 0), cam), dir = matVec(RwAt[i], [(u - cam.cx) / cam.f, (v - cam.cy) / cam.f, 1]), den = dot(fl.n, dir);
           if (Math.abs(den) < 1e-3) continue; const zNew = fl.d / den; if (!(zNew > 0.3)) continue;
           ds.push(zNew - (Z[i] + (w[j][2] - hz) * ws));
         }
@@ -394,16 +404,16 @@
       }
     }
     // 3D joints: image position (smoothed lightly) + depth = body depth + the joint's own depth offset from the 3D pose
-    const back = (u0, v0, z) => { const [u, v] = undistort(u0, v0, cam); return matVec(Rw, [(u - cam.cx) * z / cam.f, (v - cam.cy) * z / cam.f, z]); };
+    const back = (i, u0, v0, z) => { const o = offs[i], [u, v] = undistort(o ? u0 + o[0] : u0, o ? v0 + o[1] : v0, cam); return matVec(RwAt[i], [(u - cam.cx) * z / cam.f, (v - cam.cy) * z / cam.f, z]); };
     const P = frames.map((f, i) => {
       if (!f.ok) return null;
       const w = W3(i), l = L2(i), hz = (w[J.lHip][2] + w[J.rHip][2]) / 2;
-      const Pi = l.map((p, j) => back(p[0], p[1], Z[i] + (w[j][2] - hz) * ws));
+      const Pi = l.map((p, j) => back(i, p[0], p[1], Z[i] + (w[j][2] - hz) * ws));
       if (opts.rigid === 2) rayFix(Pi, cam, Rw, l, BL, ws);
       return Pi;
     });
     // Centre of mass: from the 2D landmarks (precise in the picture) at the body's depth
-    let com = frames.map((f, i) => { if (!f.ok) return null; const c = E.centreOfMass(f.lm); return back(c[0], c[1], Z[i]); });
+    let com = frames.map((f, i) => { if (!f.ok) return null; const c = E.centreOfMass(f.lm); return back(i, c[0], c[1], Z[i]); });
     // Lost frames: fill whole-body with physics (ballistic in flight, pendulum on a bar, smooth otherwise)
     const est = frames.map(f => !f.ok);
     fillLost(P, com, t, est);
@@ -472,6 +482,7 @@
     for (let i = 0; i < n; i++) holdBar[i] = c2.okB[i] && ((c2.lHand[i] && P[i][J.lWr][1] > P[i][J.lSh][1]) || (c2.rHand[i] && P[i][J.rWr][1] > P[i][J.rSh][1]));
     const anyContact = t.map((_, i) => Object.keys(contact).some(k => contact[k][i]) || holdBar[i]);
     const flightRun = new Array(n).fill(false), fits = [];
+    const falls = id => id.length < 5 || 2 * E.polyfit(id.map(k => t[k] - t[id[0]]), id.map(k => com[k][1]), 2)[2] < -0.46 * G; // at least about half of real gravity
     for (let i = 0; i < n;) {
       if (anyContact[i]) { i++; continue; }
       let j = i; while (j < n && !anyContact[j]) j++;
@@ -489,12 +500,29 @@
         // one parabola with real gravity must explain the whole stretch (a moving camera can hide contacts)
         bad = fit.rms > Math.max(0.1, 0.12 * dur);
         ok = !bad && (ffShare > 0.3 || (ay < -3.5 && ay > -20));
+        // Well tracked, yet falling at less than half of real gravity: something is holding the body up (running, climbing), not a flight.
+        if (ok && good.length >= 0.7 * len && !falls(good)) ok = false;
       }
       if (!ok && !bad && good.length < len * 0.5 && bounded && dur < 1.3) ok = true; // mostly unseen but between two contacts
       if (!ok) {
         // no clean contacts (e.g. a handheld camera): fall back to free-fall windows inside this stretch
-        if (bad) { let q = a; while (q <= b) { if (!ff[q] || est[q]) { q++; continue; } let r2 = q; while (r2 <= b && ff[r2]) r2++; if (r2 - q >= Math.round(fs * 0.12)) { const id = []; for (let z = q; z < r2; z++) if (!est[z]) id.push(z); for (let z = q; z < r2; z++) flightRun[z] = true; fits.push({a: q, b: r2 - 1, t0: t[q], fit: ballisticFit(id.map(z => t[z] - t[q]), id.map(z => com[z]))}); } q = r2; } }
+        if (bad) { let q = a; while (q <= b) { if (!ff[q] || est[q]) { q++; continue; } let r2 = q; while (r2 <= b && ff[r2]) r2++; if (r2 - q >= Math.round(fs * 0.12)) { const id = []; for (let z = q; z < r2; z++) if (!est[z]) id.push(z); if (!falls(id)) { q = r2; continue; } for (let z = q; z < r2; z++) flightRun[z] = true; fits.push({a: q, b: r2 - 1, t0: t[q], fit: ballisticFit(id.map(z => t[z] - t[q]), id.map(z => com[z]))}); } q = r2; } }
         continue;
+      }
+      // A touch the feet and hands did not show (a foot sliding on a wall): split the flight there.
+      const touch = hiddenTouch(good, com, t, a, b, fs);
+      if (touch) {
+        for (const [p, q, last] of [[a, touch.from - 1, false], [touch.to + 1, b, true]]) {
+          const id = good.filter(k => k >= p && k <= q); if (id.length < 5 || t[q] - t[p] < 0.12) continue;
+          const g2 = -2 * E.polyfit(id.map(k => t[k] - t[p]), id.map(k => com[k][1]), 2)[2]; if (last && !(g2 > 0.6 * G && g2 < 1.5 * G)) continue; // sliding down the wall is not a flight
+          for (let k = p; k <= q; k++) flightRun[k] = true;
+          fits.push({a: p, b: q, t0: t[p], fit: ballisticFit(id.map(k => t[k] - t[p]), id.map(k => com[k])), touch: !last});
+        }
+        continue;
+      }
+      if (good.length >= 5) { // pushed sideways and not falling at real gravity the whole time: sliding along a wall, not flying
+        const tt = good.map(k => t[k] - t[a]), q2 = c => 2 * E.polyfit(tt, good.map(k => com[k][c]), 2)[2], g1 = -q2(1);
+        if (Math.abs(q2(0)) > 6 && !(g1 > 0.75 * G && g1 < 1.3 * G)) continue;
       }
       for (let k = a; k <= b; k++) flightRun[k] = true;
       fits.push({a, b, t0: t[a], fit});
@@ -521,7 +549,17 @@
       if (foot) return 'feet';
       return 'contact';
     });
-    const segs = segments(phase, t, fs);
+    // A short contact between two flights is either a tracking blip (one parabola runs through it: merge) or a real
+    // quick touch, like a tic-tac or a hand on a wall (the body leaves it with another speed: keep them apart).
+    const velOver = (a, b, u) => { const id = []; for (let i = a; i <= b; i++) if (!est[i]) id.push(i); return id.length < 5 ? null : ballisticFit(id.map(i => t[i]), id.map(i => com[i])).vAt(u); };
+    const realTouch = (p, s, q) => { const u = (t[s.a] + t[s.b]) / 2, v0 = velOver(p.a, p.b, u), v1 = velOver(q.a, q.b, u); return !!(v0 && v1 && Math.hypot(v1[0] - v0[0], v1[1] - v0[1]) > 1.2); };
+    const segs = segments(phase, t, fs, realTouch);
+    for (const sg of segs) { // last look at each flight as a whole: well tracked but not falling = not a flight
+      if (sg.kind !== 'flight') continue;
+      const id = []; for (let i = sg.a; i <= sg.b; i++) if (!est[i]) id.push(i);
+      if (id.length >= 0.7 * (sg.b - sg.a + 1) && !falls(id)) { sg.kind = 'contact'; for (let i = sg.a; i <= sg.b; i++) phase[i] = 'contact'; }
+    }
+    for (let k = 1; k < segs.length; k++) if (segs[k].kind === segs[k - 1].kind && segs[k].kind !== 'flight') { segs[k - 1].b = segs[k].b; segs.splice(k--, 1); }
     for (const sg of segs) if (sg.kind === 'flight') { const f = fits.find(q => q.a <= sg.b && q.b >= sg.a); if (f && f.fit) sg.fit = f; }
     // Rotations: body frame per frame, angular velocity on body axes
     const RB = P.map(p => bodyFrame(p));
@@ -583,6 +621,29 @@
   }
 
   // ---------- helpers ----------
+  // In the air nothing can change the body's sideways speed. When a stretch without visible contacts does not fall at
+  // real gravity AND its sideways speed (in the picture, not depth) changes by more than 1.2 m/s partway, something was
+  // touched there. Both signs are required, so a flight that is only badly tracked is left alone.
+  function hiddenTouch(good, com, t, a, b, fs) {
+    if (t[b] - t[a] < 0.35 || good.length < 12) return null;
+    const g = -2 * E.polyfit(good.map(k => t[k] - t[a]), good.map(k => com[k][1]), 2)[2];
+    if (g > 0.75 * G && g < 1.3 * G) return null;
+    const h = Math.max(3, Math.round(fs * 0.08)), ax = {};
+    for (const i of good) {
+      if (i < a + h || i > b - h) continue; // the push-off and the landing themselves
+      const id = good.filter(k => Math.abs(k - i) <= h); if (id.length < h + 2) continue;
+      ax[i] = 2 * E.polyfit(id.map(k => t[k] - t[i]), id.map(k => com[k][0]), 2)[2];
+    }
+    let best = null;
+    for (let i = a + h; i <= b - h;) {
+      if (!(Math.abs(ax[i]) > 6)) { i++; continue; }
+      const sg = Math.sign(ax[i]); let j = i, dv = 0;
+      while (j <= b - h && (ax[j] === undefined || ax[j] * sg > 6)) { if (ax[j] !== undefined) dv += Math.abs(ax[j]) * (t[j] - t[j - 1]); j++; }
+      if (dv > 1.2 && (!best || dv > best.dv)) best = {from: i, to: j - 1, dv};
+      i = j;
+    }
+    return best;
+  }
   function ballisticFit(tt, pts) {
     // per axis: p = p0 + v0 t + 0.5 a t^2 with a = (0, -G, 0)
     const acc = [0, -G, 0], co = [0, 1, 2].map(c => {
@@ -710,7 +771,7 @@
     return out;
   }
 
-  function segments(phase, t, fs) {
+  function segments(phase, t, fs, realTouch) {
     let segs = []; let i = 0;
     while (i < phase.length) { let j = i; while (j < phase.length && phase[j] === phase[i]) j++; segs.push({kind: phase[i], a: i, b: j - 1}); i = j; }
     // merge very short segments into neighbours
@@ -721,6 +782,7 @@
       for (let k = 0; k < segs.length; k++) {
         const s = segs[k]; if (s.b - s.a + 1 >= minLen(s.kind)) continue;
         const prev = segs[k - 1], next = segs[k + 1];
+        if (s.kind !== 'flight' && prev && next && prev.kind === 'flight' && next.kind === 'flight' && realTouch && realTouch(prev, s, next)) continue;
         // Never grow a flight with leftover contact frames: flights are set by physics.
         const cands = [prev, next].filter(Boolean), nonFlight = cands.filter(c => c.kind !== 'flight');
         const pool = s.kind !== 'flight' && nonFlight.length ? nonFlight : cands;
@@ -949,7 +1011,10 @@
         let hi = 0; for (let i = s.b + 1; i <= Math.min(stop + 2, n - 1); i++) if (!S[i].est) hi = Math.max(hi, Math.hypot(accHi[0][i], accHi[1][i] + G, accHi[2][i]) / G);
         m.landingAvg = avg; m.landingStop = dts;
         m.landingPeak = Math.min(2.2 * avg, Math.max(1.2 * avg, hi || 1.57 * avg));
-        m.landingWith = next.kind === 'swing' || next.kind === 'hands' ? 'hands' : next.kind === 'mixed' ? 'hands and feet' : 'feet';
+        // pushed sideways without being stopped from below, and no foot or hand seen planted: that is a wall, not the floor
+        const nid = []; for (let i = next.a; i <= Math.min(next.b, next.a + Math.round(fs * 0.2)); i++) if (!S[i].est) nid.push(i);
+        const wall = next.kind === 'contact' && nid.length >= 5 && (() => { const tt = nid.map(i => t[i] - t[next.a]), q2 = c => 2 * E.polyfit(tt, nid.map(i => com[i][c]), 2)[2]; return Math.abs(q2(0)) > 6 && q2(1) < 5; })();
+        m.landingWith = wall || (s.fit && s.fit.touch) ? 'a wall' : next.kind === 'swing' || next.kind === 'hands' ? 'hands' : next.kind === 'mixed' ? 'hands and feet' : 'feet';
         if (m.landingWith === 'feet') {
           // Landing technique (sports science): absorption depth and time, deepest knee bend and left/right
           // difference, how far apart the feet touched down, and whether the knees move inward (knee-to-ankle
@@ -998,6 +1063,6 @@
     return m;
   }
 
-  const api = {_boneLengths: boneLengths, _prepare: prepare, analyseLine, worldRotation, centreOfMass3, bodyFrame, J, _rootOf: rootOf, _modelScale: modelScale};
+  const api = {_boneLengths: boneLengths, _prepare: prepare, analyseLine, worldRotation, frameRotation, centreOfMass3, bodyFrame, J, _rootOf: rootOf, _modelScale: modelScale};
   if (typeof module !== 'undefined') module.exports = api; else root.Engine3D = api;
 })(this);

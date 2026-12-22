@@ -212,5 +212,12 @@
     return blobs.sort((a, b) => b.n - a.n);
   }
 
-  root.AirVideo = {VideoSource, scan, motionBlobs, loadScript, prefetch};
+  // Keep the phone's screen on during an analysis: when it switches off, the browser pauses the work. The phone lets go
+  // of this by itself when the page is hidden, so it is asked for again on return. Not supported = nothing happens.
+  let wantAwake = false, lock = null;
+  async function hold() { try { if (wantAwake && !lock && navigator.wakeLock && document.visibilityState === 'visible') { const l = await navigator.wakeLock.request('screen'); if (!wantAwake) { l.release().catch(() => {}); return; } lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); } } catch (e) { /* the phone said no (battery saver): carry on */ } }
+  function awake(on) { wantAwake = on; if (on) hold(); else if (lock) { const l = lock; lock = null; l.release().catch(() => {}); } }
+  document.addEventListener('visibilitychange', hold);
+
+  root.AirVideo = {awake, VideoSource, scan, motionBlobs, loadScript, prefetch};
 })(self);

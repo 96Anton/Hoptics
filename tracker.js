@@ -61,7 +61,7 @@
   // ---------- camera motion (handheld) ----------
   // Background patches are matched between consecutive frames (on a 270-px-wide grey copy, athlete masked out);
   // the median shift is the camera's pan. Fixed cameras measure ~0.
-  function CamMotion(W, H) {
+  function CamMotion(W, H, focal) {
     const SW = 270, SH = Math.round(270 * H / W), c = document.createElement('canvas'); c.width = SW; c.height = SH;
     const x = c.getContext('2d', {willReadFrequently: true}), P = 12, R = 10, f = W / SW;
     let prev = null, cum = [0, 0];
@@ -91,7 +91,10 @@
               // sub-pixel: fit a parabola through the best match and its neighbours (keeps long pans from drifting)
               const at = (ox, oy) => SAD[(oy + R) * (2 * R + 1) + ox + R], sub = (m, c, p) => { const den = m - 2 * c + p; return den > 0 ? 0.5 * (m - p) / den : 0; };
               const fx = Math.abs(bx) < R ? sub(at(bx - 1, by), best, at(bx + 1, by)) : 0, fy = Math.abs(by) < R ? sub(at(bx, by - 1), best, at(bx, by + 1)) : 0;
-              dxs.push(bx + fx); dys.push(by + fy);
+              // when a phone turns, things near the picture's edge move further than things in the middle: take that out,
+              // so the shift is the one at the middle of the picture (it is turned into an angle later)
+              const X = focal ? ((px + P / 2) * f - W / 2) / focal : 0, Y = focal ? ((py + P / 2) * f - H / 2) / focal : 0;
+              dxs.push((bx + fx) / (1 + X * X)); dys.push((by + fy) / (1 + Y * Y));
             }
           }
           used = dxs.length;
@@ -216,7 +219,7 @@
     // detected; skipped frames are kept as small snapshots. If the next detection is no longer calm, the skipped
     // frames are detected after all (nothing around a takeoff is missed); otherwise they are interpolated.
     const stride = Math.max(1, o.stride || 1);
-    const cam = CamMotion(W, H), camShift = [];
+    const cam = CamMotion(W, H, o.focal), camShift = [];
     let skipped = [], lastActiveT = -1e9;
     const motionState = () => {
       if (hist.length < 3 || lostSince >= 0) return {calm: false};

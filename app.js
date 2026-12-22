@@ -7,7 +7,7 @@ const START_LINK = /^#b=/.test(location.hash); // opened from a battle link (the
   const bad = Object.keys(need).filter(k => !self[k]).map(k => need[k]);
   if (bad.length) { const b = document.createElement('div'); b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:99;background:#3a0d18;color:#fff;padding:14px;font:16px sans-serif';
     b.textContent = `Hoptics stopped: ${bad.join(', ')} failed the safety check (the file does not match the tested version) or did not load. Reload the page; if it keeps happening, the app has been changed and should not be used.`; document.body.prepend(b); throw new Error('files failed: ' + bad.join(', ')); } }
-const SRI = self.__SRI = /*SRI*/{"lift.js":"sha384-I7FT8uclsUwwJLiTtfgzpsNSNFDbF9cQiDKlTmkQgmzkQ/DXVlSWIXs5yNvv017a","engine.js":"sha384-2bOelTnkf3yhdGt/u/en130wtWxRZzoPOXu7FXShO1hSoDE6IkJWJ0yMsSVsmK9G","engine3d.js":"sha384-6QqoN6yNfYPsnFQxOZMT7AVf38HMOdNa7gzNe38ygCHra8kzoOJ6jr5pAzvsEvPv","video.js":"sha384-8zKewEO342zgGndDObzwNiW8fqrfxKi2r+P3GEiKn/SAtj9QyUuRrDk9WHAdX5FF","scene.js":"sha384-F6U8z2adnPE2UuvZEogC2tDvJOjPhvP5DHz28gCtfUH8gA+ANOUgx9TPL9SijQhT","tracker.js":"sha384-d7oP8MtWLBQjZkTFXM+ExU2bnaFJj8XFBv3kzSS1MObud0/6Hklk5fTbH0FhWSdE","consistency.js":"sha384-gMsMLTViFNzQglP5blrLjc7VduHTLHF6ydgw89Xs8vG8D/96EtwRjzE3mFUmuHzR","insights.js":"sha384-TcMH6Pv3FcPBYPfP9kKkMnXfcSeUoKjtPMrdkAqJSIi0PMbJAyxEXJ5dFmY6T2gJ","posework.js":"sha384-LpFOJH+97vksvkRL3nchVTRU5aHUjP8ZiJ5V/qRKyZF+iuX38/385uLX6CgvKkK7","probework.js":"sha384-Lj8KCOGQvdIkO4iQ5UJlm9IRJnKcS0Yczc+LblJIAaWWiBYp+vlDfgJW15vhQCt7","lib/mediabunny.min.js":"sha384-SEF8MimGKMKovEV20DE+ckATffpoq8mXBJjyUnk59WDyoLKPyHvMeAj8edRsJ0W9","mpt/vision_bundle.js":"sha384-y7ix6KszRf4y/2HhwHSvStGbargoLilxhSjeZAsTLo9MMWPS4dBNHOAWlOqqoxJr","mpt/vision_wasm_internal.js":"sha384-1htDoe0DSURKIKXZUzvs/M0J1waXG5mPy6xzjnWy/ePkBOGAzG1WL5oRnc1Mvxmt","mpt/vision_wasm_internal.wasm":"sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi","movinet.js":"sha384-MrVxqCX+TTP6rDwO7Q1am1lMiPP3CBWfi00v2qxcdoPu6HpXyo+gwN86J6jZ0mSV","movinet-worker.js":"sha384-4xhv4DuCpp7n1qQxOIlVBCQJRGbNbMZ7oBsGFXV6uGSXMGbp4rREUs6DQvraprUu","movinet-labels.txt":"sha384-c9KiA4mHkdW0LH7ieSERAXUzfPNelCFMUu+hUMdFFHUG9fVBHQUT11G/EHCrL5m9","ort/ort.wasm.min.js":"sha384-6hgW9I+eQKl5CrHLstudPd4L3E2eTYHm+qNKvf4pI+RZnfBJILOHAiaalHV+trgG","ort/ort-wasm-simd-threaded.js":"sha384-SyfqCcawqO3udRV2twBwYuuR4Wh7Nj/yfAxyfN6UltDOh5VTrJH4aT9HfEvthS02","beat.js":"sha384-LHiqgZIDASbmVTj5fM52MEryVFRM5hS5p54jLtmmmvppyGkPYRualAZz1f5zbLEF","sample-line.js":"sha384-KIaLgmc/MA8Xp8nfB5MNWygdUqLNYhsCQTngJ+ae9pgZeNxNrIrVBbr6LTPIEcFf","beatkit.js":"sha384-OtKf3hBmMyhsMImovC9BxW/w+eEBA/u8zOHfU+xWA82xqt6Dd6rNK5TMpk7cOvIB","movinet_a0.js":"sha384-jAiYfr5vvR7/cdiZfGbmBOoIUr2q+Xn65SZ8JtOg8CDwDSpSW9cj2kAvHaeP48p5","ort/ort-wasm-simd-threaded.wasm":"sha384-t24pimTffN4djMKJaYLDupLzilNBHTgwqbjacQNJObCC4RrMH4UjfZgDkwHEU04k","characters.js":"sha384-KwkcB+LX1ym7BTQzoxqzroTTPnnYDxUt5h05MG+Wc/CYGZkbZt1bbV65CXPXFyJu","mpt/pose_full.bin":"sha384-TnmKzKfh4Xj5j84nUfA/LcKXEuKq42dsmooUVR0Qa883BAvbhqAyQeqi5rkzaodx","mpt/pose_heavy.bin":"sha384-X4KBAEMyK3OGUpPWJbha6IzWAbi/D7xOpSLJF+cR8o5i1WHeZwg+D28U6/gJzd3C"}/*SRI*/; // file fingerprints, filled in at build time
+const SRI = self.__SRI = /*SRI*/{"lift.js":"sha384-RR7dunn4TB/jC6fXGZ1DPEZ5HVMVpHJJnvTbn2NwdbekqDJf+uJHpS8qHTlLt5KU","engine.js":"sha384-2bOelTnkf3yhdGt/u/en130wtWxRZzoPOXu7FXShO1hSoDE6IkJWJ0yMsSVsmK9G","engine3d.js":"sha384-ZsPtX4rkhow8+Uzg6qnB+f0wtf0KayYZH4MPQMXDibAq56dLHIb6aPVmPhTeKb61","video.js":"sha384-nLDnFCSBkN6bkT53vzD9bx+CzlLH6F8enmi8ktCeKL3CQpaS3UVHxdwayNZMFg+X","scene.js":"sha384-F6U8z2adnPE2UuvZEogC2tDvJOjPhvP5DHz28gCtfUH8gA+ANOUgx9TPL9SijQhT","tracker.js":"sha384-wLDjanfq2WI9gJqY+AvumbzUrD7gUD/3iB1hQ1CMrzqoxJSxa96wVKAbDjVtscH/","consistency.js":"sha384-gMsMLTViFNzQglP5blrLjc7VduHTLHF6ydgw89Xs8vG8D/96EtwRjzE3mFUmuHzR","insights.js":"sha384-TcMH6Pv3FcPBYPfP9kKkMnXfcSeUoKjtPMrdkAqJSIi0PMbJAyxEXJ5dFmY6T2gJ","posework.js":"sha384-LpFOJH+97vksvkRL3nchVTRU5aHUjP8ZiJ5V/qRKyZF+iuX38/385uLX6CgvKkK7","probework.js":"sha384-Lj8KCOGQvdIkO4iQ5UJlm9IRJnKcS0Yczc+LblJIAaWWiBYp+vlDfgJW15vhQCt7","lib/mediabunny.min.js":"sha384-SEF8MimGKMKovEV20DE+ckATffpoq8mXBJjyUnk59WDyoLKPyHvMeAj8edRsJ0W9","mpt/vision_bundle.js":"sha384-y7ix6KszRf4y/2HhwHSvStGbargoLilxhSjeZAsTLo9MMWPS4dBNHOAWlOqqoxJr","mpt/vision_wasm_internal.js":"sha384-1htDoe0DSURKIKXZUzvs/M0J1waXG5mPy6xzjnWy/ePkBOGAzG1WL5oRnc1Mvxmt","mpt/vision_wasm_internal.wasm":"sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi","movinet.js":"sha384-MrVxqCX+TTP6rDwO7Q1am1lMiPP3CBWfi00v2qxcdoPu6HpXyo+gwN86J6jZ0mSV","movinet-worker.js":"sha384-4xhv4DuCpp7n1qQxOIlVBCQJRGbNbMZ7oBsGFXV6uGSXMGbp4rREUs6DQvraprUu","movinet-labels.txt":"sha384-c9KiA4mHkdW0LH7ieSERAXUzfPNelCFMUu+hUMdFFHUG9fVBHQUT11G/EHCrL5m9","ort/ort.wasm.min.js":"sha384-6hgW9I+eQKl5CrHLstudPd4L3E2eTYHm+qNKvf4pI+RZnfBJILOHAiaalHV+trgG","ort/ort-wasm-simd-threaded.js":"sha384-SyfqCcawqO3udRV2twBwYuuR4Wh7Nj/yfAxyfN6UltDOh5VTrJH4aT9HfEvthS02","beat.js":"sha384-LHiqgZIDASbmVTj5fM52MEryVFRM5hS5p54jLtmmmvppyGkPYRualAZz1f5zbLEF","sample-line.js":"sha384-KIaLgmc/MA8Xp8nfB5MNWygdUqLNYhsCQTngJ+ae9pgZeNxNrIrVBbr6LTPIEcFf","beatkit.js":"sha384-OtKf3hBmMyhsMImovC9BxW/w+eEBA/u8zOHfU+xWA82xqt6Dd6rNK5TMpk7cOvIB","movinet_a0.js":"sha384-jAiYfr5vvR7/cdiZfGbmBOoIUr2q+Xn65SZ8JtOg8CDwDSpSW9cj2kAvHaeP48p5","ort/ort-wasm-simd-threaded.wasm":"sha384-t24pimTffN4djMKJaYLDupLzilNBHTgwqbjacQNJObCC4RrMH4UjfZgDkwHEU04k","characters.js":"sha384-KwkcB+LX1ym7BTQzoxqzroTTPnnYDxUt5h05MG+Wc/CYGZkbZt1bbV65CXPXFyJu","mpt/pose_full.bin":"sha384-TnmKzKfh4Xj5j84nUfA/LcKXEuKq42dsmooUVR0Qa883BAvbhqAyQeqi5rkzaodx","mpt/pose_heavy.bin":"sha384-X4KBAEMyK3OGUpPWJbha6IzWAbi/D7xOpSLJF+cR8o5i1WHeZwg+D28U6/gJzd3C"}/*SRI*/; // file fingerprints, filled in at build time
 const S = {file: null, play: null, src: null, scan: null, clips: [], W: 0, H: 0, model: 1, speed: 'bal', pose: null, cancel: false, results: [], sel: 0, selMove: -1, prev: null, compareNext: false, rate: 0.25};
 const SCREENS = ['load', 'prep', 'clips', 'proc', 'res', 'spot', 'battle', 'data', 'how', 'explore', 'lift', 'legal'];
 const show = id => { for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); if (typeof menuSync === 'function') menuSync(id); };
@@ -549,7 +549,8 @@ function drawSkeleton(ctx, m, lm, color, glow, lw, dashed, bodyPx) {
   ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.shadowBlur = 0; for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { const p = m.to(lm[i][0], lm[i][1]); ctx.beginPath(); ctx.arc(p[0], p[1], lw * 0.9, 0, 7); ctx.fill(); }
   ctx.restore();
 }
-async function run() {
+async function run() { AirVideo.awake(true); try { await analyseClips(); } finally { AirVideo.awake(false); } } // the screen stays on while it works
+async function analyseClips() {
   const d0 = store.get(); d0.height = +$('height').value; d0.mass = $('mass').value ? +$('mass').value : null; store.set(d0);
   show('proc'); S.cancel = false; teaserReset(); nextTip(); clearInterval(tipTimer); tipTimer = setInterval(nextTip, 7000);
   pv.width = Math.min(720, S.W); pv.height = Math.round(pv.width * S.H / S.W);
@@ -582,7 +583,7 @@ async function run() {
       const scl = (lm, f) => lm && lm.map(p => [p[0] * f, p[1] * f, p[2]]);
       const st0 = clip.start ? {index: Math.max(tc.a, Math.min(tc.b, clip.start.index)), lm: scl(clip.start.lm, sc)} : null;
       const pm2 = {to: (x, y) => [x * pv.width / W2, y * pv.height / H2]};
-      const tr = await AirTracker.trackClip({src: S.src, clip: {...clip, a: tc.a, b: tc.b}, scan: S.scan, W: W2, H: H2, start: st0, stride: SPEEDS[S.speed].stride, expectFlip: flipHint(clip), actionAt: aiActionAt(clip),
+      const tr = await AirTracker.trackClip({src: S.src, clip: {...clip, a: tc.a, b: tc.b}, scan: S.scan, W: W2, H: H2, focal: clip.cam && clip.cam.f * sc, start: st0, stride: SPEEDS[S.speed].stride, expectFlip: flipHint(clip), actionAt: aiActionAt(clip),
         detect: (src, roi, rot, fresh) => detect(src, roi, rot, fresh), cancelled: () => S.cancel,
         onStatus: t => { $('procTxt').textContent = `Clip ${cn}: ${t}`; },
         onFrame: (k, n, info) => {
@@ -631,11 +632,25 @@ const QBAR = 0.5, good = m => !Number.isFinite(m.quality) || m.quality >= QBAR;
 const hud = $('hud'), hctx = hud.getContext('2d');
 const deg = r => r * 180 / Math.PI;
 // Project a world point back to processing pixels (inverse of the engine's camera model).
+const pans = R => R._pans != null ? R._pans : (R._pans = !!(R.tracked && R.tracked.some(f => f.camOff && (f.camOff[0] || f.camOff[1]))));
 function projector(R) {
   const cam = R.camera, k = R.cal.k || 1, Rc = R.cal.R, Rw = R.Rw;
   const T = M => [[M[0][0], M[1][0], M[2][0]], [M[0][1], M[1][1], M[2][1]], [M[0][2], M[1][2], M[2][2]]], mv = (M, v) => M.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
-  // R.curOff: camera pan of the frame on screen (handheld clips), added back so the overlay sits on the video
-  return p => { let q = p.map(x => x / k); if (Rc) q = mv(T(Rc), q); q = mv(T(Rw), q); const o = R.curOff || [0, 0]; return [cam.cx + cam.f * q[0] / q[2] + o[0], cam.cy + cam.f * q[1] / q[2] + o[1]]; };
+  // Handheld clips: the phone turns to follow the athlete, so the point is seen through the camera as it was turned in
+  // the frame on screen (R.curOff). With the view held at the first frame (R._lockOff), points beyond that frame's edges
+  // are laid out as in a panorama, so a long line stays in proportion.
+  const T0 = T(Rw), RcT = Rc && T(Rc), pin = q => [cam.cx + cam.f * q[0] / q[2], cam.cy + cam.f * q[1] / q[2]], edge = Math.atan(cam.cx / cam.f);
+  let key = null, Mt = T0;
+  return p => {
+    let q = p.map(x => x / k); if (RcT) q = mv(RcT, q);
+    if (R._lockOff) {
+      if (!pans(R)) return pin(mv(T0, q));
+      const a = Math.atan2(q[0], -q[2]), e = a - Math.max(-edge, Math.min(edge, a)), c = Math.cos(e), s = Math.sin(e), r = pin(mv(T0, [c * q[0] + s * q[2], q[1], -s * q[0] + c * q[2]]));
+      return [r[0] + cam.f * e, r[1]];
+    }
+    const o = R.curOff; if (o !== key) { key = o; Mt = o ? T(Engine3D.frameRotation(Rw, o, cam.f)) : T0; }
+    return pin(mv(Mt, q));
+  };
 }
 // How far each move's numbers can be trusted, from checks that cost nothing: how much was tracked, whether the flight
 // falls at real gravity, whether the limbs kept their lengths, and how much of the move ran towards the camera.
@@ -2390,13 +2405,13 @@ function drawStill(ctx, W, H, img) { // same placement as the video (fit inside,
   ctx.fillStyle = '#080b14'; ctx.fillRect(0, 0, W, H); ctx.drawImage(img, ox, oy, vw * k, vh * k); ctx.fillStyle = 'rgba(8,11,20,.25)'; ctx.fillRect(ox, oy, vw * k, vh * k);
 }
 // Which way the body faces, from the 3D pose: 0 = towards the camera, +90° = towards the right of the picture, 180° = away.
-function camFn(R) {
-  if (R._cam) return R._cam; const k = R.cal.k || 1, Rc = R.cal.R, Rw = R.Rw;
+function camFn(R, i) { // world point -> as seen by the camera in frame i
+  const k = R.cal.k || 1, Rc = R.cal.R, f0 = R.tracked && R.tracked[i], Rw = Engine3D.frameRotation(R.Rw, f0 && f0.camOff, R.camera.f);
   const T = M => [[M[0][0], M[1][0], M[2][0]], [M[0][1], M[1][1], M[2][1]], [M[0][2], M[1][2], M[2][2]]], mv = (M, v) => M.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
-  return (R._cam = p => { let q = p.map(v => v / k); if (Rc) q = mv(T(Rc), q); return mv(T(Rw), q); });
+  const A = T(Rw), B = Rc && T(Rc); return p => { let q = p.map(v => v / k); if (B) q = mv(B, q); return mv(A, q); };
 }
 function facingAt(R, i) {
-  if (!R._yaw) { const C = camFn(R), yawOf = f => Math.atan2(f[0], -f[2]); R._yaw = dispPose(R).map(P => { try {
+  if (!R._yaw) { const yawOf = f => Math.atan2(f[0], -f[2]); R._yaw = dispPose(R).map((P, j) => { try { const C = camFn(R, j);
     const L = C(P[11]), Rr = C(P[12]), hl = C(P[23]), hr = C(P[24]), r = [Rr[0] - L[0], Rr[1] - L[1], Rr[2] - L[2]];
     const up = [(L[0] + Rr[0] - hl[0] - hr[0]) / 2, (L[1] + Rr[1] - hl[1] - hr[1]) / 2, (L[2] + Rr[2] - hl[2] - hr[2]) / 2];
     const f = [up[1] * r[2] - up[2] * r[1], up[2] * r[0] - up[0] * r[2], up[0] * r[1] - up[1] * r[0]];
@@ -2555,9 +2570,10 @@ function drawHudOn(ctx, W, H, m, R, i, sc, compact) {
   const lines = [`${fmt(s.speed, 1)} m/s`];
   if (s.omega > 2.5) lines.push(`SPIN ${fmt(s.omega / (2 * Math.PI), 2)} rev/s`);
   if (mv && mv.kind === 'swing') lines.push(`GRIP ${fmt(s.forceS, 1)} BW`);
-  ctx.save(); const pw = (compact ? 132 : 170) * sc, ph = (22 + lines.length * 19) * sc, px = 8 * sc, py = 8 * sc + (core.hudTop || 0); // hudTop: room for the logo in saved videos
+  const word = hudState(R, i, mv) + (s.est ? ' · EST' : '');
+  ctx.save(); ctx.font = `700 ${15 * sc}px "Chakra Petch", sans-serif`; const pw = Math.max((compact ? 132 : 170) * sc, ctx.measureText(word).width + 18 * sc), ph = (22 + lines.length * 19) * sc, px = 8 * sc, py = 8 * sc + (core.hudTop || 0); // hudTop: room for the logo in saved videos
   ctx.fillStyle = 'rgba(8,11,20,.75)'; ctx.strokeStyle = KIND[s.phase] || '#3ef2ff'; ctx.lineWidth = 1.5; ctx.fillRect(px, py, pw, ph); ctx.strokeRect(px, py, pw, ph);
-  ctx.font = `700 ${15 * sc}px "Chakra Petch", sans-serif`; ctx.fillStyle = KIND[s.phase] || '#3ef2ff'; ctx.fillText(hudState(R, i, mv) + (s.est ? ' · EST' : ''), px + 9 * sc, py + 19 * sc);
+  ctx.font = `700 ${15 * sc}px "Chakra Petch", sans-serif`; ctx.fillStyle = KIND[s.phase] || '#3ef2ff'; ctx.fillText(word, px + 9 * sc, py + 19 * sc);
   ctx.fillStyle = '#e9f0ff'; ctx.font = `600 ${13 * sc}px "Chakra Petch", sans-serif`;
   lines.forEach((l, k) => ctx.fillText(l, px + 9 * sc, py + (38 + k * 19) * sc));
   ctx.restore();
