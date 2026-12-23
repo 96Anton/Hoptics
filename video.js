@@ -12,6 +12,66 @@
   const call = async (obj, fn, prop) => (typeof obj[fn] === 'function' ? obj[fn]() : obj[prop]);
   const FRAME_STALL_MS = 15000; // no frame for this long = the decoder has stalled
   const END_STALL_MS = 3000; // at the very end of a range, wait only this long for frames a decoder may be holding back
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // ----- Four ways to read a video. Asking a browser "can you play this?" is not reliable: iPhones stay silent about a
+  // video until it is played, which made Hoptics refuse good iPhone files. So each way is tried on the first picture:
+  //   fast    the browser's own frame reader: H.264 (AVC1), HEVC, AV1, VP9, whatever this device supports
+  //   soft    the same reader, told to use the processor instead of the video chip
+  //   (for Apple ProRes a small extra reader is fetched first; it is only downloaded when such a file is opened)
+  //   player  the browser's video player, stepped one frame at a time: slower, for formats only the player knows
+  const NAMES = {avc: 'H.264 (AVC1)', hevc: 'HEVC', prores: 'Apple ProRes', av1: 'AV1', vp9: 'VP9', vp8: 'VP8'};
+  let proresP = null;
+  const proresReader = () => proresP || (proresP = loadScript('lib/mediabunny-prores.min.js').then(() => MediabunnyProres.registerProresDecoder()).catch(e => { proresP = null; throw e; }));
+
+  // Phones hold a video back until it is played. Waits until its size and length are known, then starts and stops it
+  // (without sound), so that the phone hands over pictures. Rejects if the file cannot be opened.
+  async function wake(v) {
+    await new Promise((ok, no) => {
+      const bad = () => no(new Error('This video could not be opened here.'));
+      if (v.error) return bad(); if (v.readyState >= 1) return ok();
+      v.addEventListener('loadedmetadata', ok, {once: true}); v.addEventListener('error', bad, {once: true}); setTimeout(bad, 12000);
+    });
+    if (v.readyState < 2) { try { await Promise.race([v.play(), wait(1500)]); } catch (e) { /* low-power mode can refuse this: moving the video is enough on most phones */ } v.pause(); }
+  }
+  // Moves a paused video and waits until it says it is there (at most 4 s)
+  const moveTo = (v, t) => new Promise(res => { let tm = 0; const done = () => { clearTimeout(tm); v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); tm = setTimeout(done, 4000); v.currentTime = Math.max(0, t); });
+  const hidden = v => { v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('aria-hidden', 'true'); v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.appendChild(v); return v; };
+
+  // The stepped player: one at a time, made again if another video took its place
+  let pl = null;
+  function dropPlayer() { if (!pl) return; const o = pl; pl = null; o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.v.remove(); URL.revokeObjectURL(o.url); }
+  async function playerFor(src) {
+    if (pl && pl.src === src && !pl.v.error) { await pl.ready; return pl; }
+    dropPlayer();
+    const v = hidden(document.createElement('video')), P = pl = {src, v, url: URL.createObjectURL(src.file), shown: null, base: 0, spare: [], turn: Promise.resolve()};
+    v.src = P.url;
+    P.ready = (async () => {
+      await wake(v); if (!(v.videoWidth > 0)) throw new Error('no picture');
+      if (v.requestVideoFrameCallback) { const tick = (now, m) => { P.shown = m.mediaTime; v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); }
+      await moveTo(v, 0); await wait(120);
+      if (P.shown != null) P.base = src.pres[0].ts - P.shown * 1e6; // the player may count from another zero than the file
+    })();
+    try { await P.ready; } catch (e) { if (pl === P) dropPlayer(); throw e; }
+    return P;
+  }
+  // One exact frame from the player as a picture, or null if the player will not stop on it. The player reports which
+  // frame it really shows; a wrong one is never used, because a wrong time would give wrong numbers.
+  async function stepShot(src, P, p) {
+    const v = P.v, a = src.pres, d = (p + 1 < a.length ? a[p + 1].ts : a[p].ts + (a[p].dur || 1e6 / src.fps)) - a[p].ts;
+    while (document.hidden) await wait(300);
+    for (const k of [0.5, 0.75, 0.25]) {
+      await moveTo(v, (a[p].ts - P.base + d * k) / 1e6);
+      const at = () => P.shown == null || src.indexAt(Math.round(P.shown * 1e6 + P.base)) === p;
+      if (P.shown == null) await wait(60);
+      for (let q = 0; q < 40 && !at(); q++) await wait(10);
+      if (!at() || v.readyState < 2) continue;
+      const c = P.spare.pop() || document.createElement('canvas'); if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight; }
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      let open = true; return {draw(ctx, x, y, w, h) { ctx.drawImage(c, x, y, w, h); }, close() { if (open) { open = false; P.spare.push(c); } }};
+    }
+    return null;
+  }
+
   class VideoSource {
     static async open(file) {
       if (!self.Mediabunny) await loadScript('lib/mediabunny.min.js');
@@ -25,7 +85,10 @@
       for await (const p of new EncodedPacketSink(track).packets(undefined, undefined, {metadataOnly: true})) ts.push([p.timestamp, p.duration]);
       if (!ts.length) throw new Error('This video has no frames.');
       ts.sort((x, y) => x[0] - y[0]);
-      const pres = ts.map(([t, d], pi) => ({ts: Math.round(t * 1e6), dur: Math.round(d * 1e6), pi}));
+      // A clip trimmed on the phone can keep the cut-off start inside the file, before time zero. No player shows it, so it
+      // is left out here too: counting it put the overlay up to a second beside the picture.
+      const shown = ts.filter(([t, d]) => t + (d || 0) / 2 > 0);
+      const pres = (shown.length ? shown : ts).map(([t, d], pi) => ({ts: Math.round(t * 1e6), dur: Math.round(d * 1e6), pi}));
       const last = pres[pres.length - 1];
       const src = new VideoSource();
       Object.assign(src, {file, input, track, pres,
@@ -33,10 +96,30 @@
         width: await call(track, 'getDisplayWidth', 'displayWidth'), height: await call(track, 'getDisplayHeight', 'displayHeight'),
         rotation: await call(track, 'getRotation', 'rotation'),
         fps: pres.length / ((last.ts + last.dur - pres[0].ts) / 1e6),
-        duration: (last.ts + last.dur - pres[0].ts) / 1e6, t0: pres[0].ts});
+        duration: (last.ts + last.dur - pres[0].ts) / 1e6, t0: pres[0].ts,
+        kind: await call(track, 'getCodec', 'codec'), way: 'fast'});
+      src.format = NAMES[src.kind] || src.codec.split('.')[0].toUpperCase();
       return src;
     }
-    async supported() { try { return !!self.VideoDecoder && await this.track.canDecode(); } catch (e) { return false; } }
+    async supported() { try { return !!(await this.track.canDecode()); } catch (e) { return false; } }
+    // Finds a way to read this file by really reading its first picture. Throws a message that says what to do if none works.
+    async ready() {
+      if (this.kind === 'prores') { try { await proresReader(); } catch (e) { /* offline: Safari's player can still read it */ } }
+      let bad = null; const can = await this.supported();
+      for (const way of can ? (this.kind === 'prores' ? ['fast', 'player'] : ['fast', 'soft', 'player']) : ['player']) {
+        this.way = way;
+        try { let n = 0; for await (const {frame} of this._read(0, 0, {}, way)) { frame.close(); n++; } if (n) return way; } catch (e) { if (way === 'fast') bad = e; }
+      }
+      this.way = 'fast'; dropPlayer();
+      throw bad || new Error(this.cannot());
+    }
+    cannot() {
+      if (this.kind === 'hevc') return 'This browser cannot read HEVC, the iPhone "High Efficiency" format. Open Hoptics on the phone itself, or in Safari, or in Chrome on a newer computer. New videos: on the iPhone choose Settings > Camera > Formats > Most Compatible.';
+      if (this.kind === 'prores') return 'This browser cannot read Apple ProRes. Open Hoptics in Safari or Chrome, or turn ProRes off in the iPhone Camera before you film.';
+      if (!this.kind) return 'This video uses a format Hoptics does not know (for example ProRes RAW). Export it as H.264 or HEVC from your phone and try again.';
+      if (!self.VideoDecoder) return 'This browser is too old to read video frame by frame. Update it (on iPhone: iOS 17 or newer), or open Hoptics in Chrome or Safari.';
+      return `This browser cannot read this ${this.format} video. Update the browser, open Hoptics in Chrome or Safari, or export the video as H.264 MP4.`;
+    }
     indexAt(us) { const a = this.pres; let lo = 0, hi = a.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m].ts < us) lo = m + 1; else hi = m; } return lo > 0 && Math.abs(a[lo - 1].ts - us) < Math.abs(a[lo].ts - us) ? lo - 1 : lo; }
     // Decode frames p0..p1 (presentation order). Yields {frame, index, time}; the caller must close each frame.
     // Stops as soon as the last wanted frame is out: some decoders (often hardware ones, at the end of a stream)
@@ -44,8 +127,32 @@
     // also ends the read if the decoder goes quiet: near the end the frames already read are used, earlier on the
     // read fails with a clear message instead of hanging. opts.onSlow(seconds) is called while the decoder is slow,
     // so the screen can say what is happening instead of looking frozen.
+    // If the video chip gives up or stops early, the rest is read with the processor, and last with the player.
     async *frames(p0 = 0, p1 = this.pres.length - 1, opts = {}) {
-      const sink = new Mediabunny.VideoSampleSink(this.track);
+      const all = this.kind === 'prores' ? ['fast', 'player'] : ['fast', 'soft', 'player']; let last = p0 - 1, err = null;
+      for (const way of all.slice(all.indexOf(this.way))) {
+        if (way === 'player' && err && /^decod|decoding error|EncodingError|DataError/i.test(err.name + ' ' + err.message)) break; // damaged picture data: say so, never measure broken pictures
+        try {
+          for await (const f of this._read(last + 1, p1, opts, way)) { last = Math.max(last, f.index); if (p1 > p0) this.way = way; yield f; }
+          if (last >= p0) return;
+          err = err || new Error('This part of the video gave no picture. Try again, or export the video as H.264 MP4.');
+        } catch (e) { err = err || e; }
+      }
+      throw err;
+    }
+    _read(p0, p1, opts, way) { return way === 'player' ? this._stepped(p0, p1, opts) : this._decoded(p0, p1, opts, way === 'soft'); }
+    async *_stepped(p0, p1, opts = {}) {
+      let missed = 0;
+      for (let p = p0; p <= p1; p++) {
+        const P = await playerFor(this), t0 = Date.now(), slow = opts.onSlow ? setInterval(() => opts.onSlow(Math.round((Date.now() - t0) / 1000)), 3000) : 0;
+        const job = P.turn.then(() => stepShot(this, P, p)); P.turn = job.catch(() => {}); // two readers never move the player at once
+        let got = null; try { got = await job; } finally { clearInterval(slow); }
+        if (got) yield {frame: got, index: p, time: (this.pres[p].ts - this.t0) / 1e6};
+        else if (++missed > Math.max(2, (p1 - p0 + 1) * 0.03) || p0 === p1) throw new Error('This browser cannot step through this video one frame at a time. Open Hoptics in Chrome or Safari, or export the video as H.264 MP4.');
+      }
+    }
+    async *_decoded(p0, p1, opts = {}, soft = false) {
+      const sink = new Mediabunny.VideoSampleSink(this.track, soft ? {hardwareAcceleration: 'prefer-software'} : {});
       const start = this.pres[p0].ts / 1e6, end = p1 + 1 < this.pres.length ? this.pres[p1 + 1].ts / 1e6 : Infinity;
       const it = sink.samples(start, end)[Symbol.asyncIterator]();
       const quit = () => { try { const r = it.return && it.return(); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
@@ -64,7 +171,10 @@
             if (last >= p0 && last >= p1 - endSlack) return; // only the very end is missing: carry on with what was read (never with nothing at all: a slow phone gets more time)
             throw new Error(`The video decoder stopped responding at ${((this.pres[Math.max(p0, last)].ts - this.t0) / 1e6).toFixed(2)} s. Try again, or export the video as H.264 MP4.`);
           }
-          if (next.done) return;
+          if (next.done) {
+            if (last < p1 - endSlack) throw new Error(`This browser stopped reading the video at ${((this.pres[Math.max(p0, last)].ts - this.t0) / 1e6).toFixed(2)} s. Try again, or export the video as H.264 MP4.`); // never measure half a video without saying so
+            return;
+          }
           const s = next.value, index = this.indexAt(Math.round(s.timestamp * 1e6));
           if (index < p0 || index > p1) { s.close(); if (index > p1) return; continue; }
           last = Math.max(last, index);
@@ -93,6 +203,36 @@
     }
     // Draw a decoded frame upright onto ctx at (0,0,W,H) (rotation metadata applied by Mediabunny).
     draw(ctx, frame, W, H, x = 0, y = 0) { frame.draw(ctx, x, y, W, H); }
+  }
+
+  // Can the results player show this file? 'yes', 'no', or 'unsure' when the browser gives no answer (never a reason to
+  // refuse: an iPhone only tells the size and length of a video before it is played).
+  function plays(blob) {
+    return new Promise(res => {
+      const v = document.createElement('video'), url = URL.createObjectURL(blob); let done = false, tm = 0;
+      const fin = r => { if (done) return; done = true; clearTimeout(tm); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); res(r); };
+      const look = () => { if (v.videoWidth > 0) fin('yes'); };
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.addEventListener('loadedmetadata', () => { look(); if (!done) setTimeout(() => { look(); fin('no'); }, 1500); }); // sound but no picture
+      v.addEventListener('loadeddata', look); v.addEventListener('error', () => fin('no')); tm = setTimeout(() => fin('unsure'), 8000);
+      v.src = url;
+    });
+  }
+  // The file the results player shows. Nearly always the video itself. If this browser can read it but not play it (ProRes
+  // in Chrome, for example) an H.264 copy is made on the device, only for watching: the measuring reads the original.
+  async function playable(src, onProgress) {
+    const f = src.file; if (src.way === 'player' || await plays(f) !== 'no') return f;
+    if (f.type !== 'video/mp4') { const g = f.slice(0, f.size, 'video/mp4'); if (await plays(g) === 'yes') return g; }
+    const MB = Mediabunny, k = Math.min(1, 1920 / Math.max(src.width, src.height)), even = x => Math.max(2, Math.round(x / 2) * 2);
+    try {
+      const output = new MB.Output({format: new MB.Mp4OutputFormat({fastStart: 'in-memory'}), target: new MB.BufferTarget()});
+      const conv = await MB.Conversion.init({input: src.input, output, showWarnings: false,
+        video: (t, n) => n > 1 ? {discard: true} : src.kind === 'avc' ? {} : {codec: 'avc', width: even(src.width * k), height: even(src.height * k), fit: 'fill', bitrate: 12e6},
+        audio: (t, n) => (n > 1 ? {discard: true} : {})});
+      if (onProgress) conv.onProgress = onProgress;
+      await conv.execute();
+      return new Blob([output.target.buffer], {type: 'video/mp4'});
+    } catch (e) { throw new Error(`This browser can read this ${src.format} video but not play it back. Open Hoptics in Safari or Chrome, or export the video as H.264 MP4.`); }
   }
 
   // Pipelining: keep decoding up to `depth` frames ahead while the caller works on the current one.
@@ -223,5 +363,5 @@
   function awake(on) { wantAwake = on; if (on) hold(); else if (lock) { const l = lock; lock = null; l.release().catch(() => {}); } }
   document.addEventListener('visibilitychange', hold);
 
-  root.AirVideo = {awake, versioned, VideoSource, scan, motionBlobs, loadScript, prefetch};
+  root.AirVideo = {awake, versioned, wake, playable, VideoSource, scan, motionBlobs, loadScript, prefetch};
 })(self);

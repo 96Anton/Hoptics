@@ -14,10 +14,12 @@ Hoptics ships these third-party parts unchanged. Each keeps its own licence.
    Copyright (c) 2010-2025 three.js authors. Licensed under the MIT License (text below).
    https://github.com/mrdoob/three.js
 
-3. Mediabunny (lib/mediabunny.min.js).
+3. Mediabunny 1.66.8 (lib/mediabunny.min.js) and its ProRes reader 1.66.8 with TurboRes 1.2.7 inside
+   (lib/mediabunny-prores.min.js, only fetched when a ProRes video is opened).
    Copyright (c) 2026-present, Vanilagy and contributors. Licensed under the Mozilla
-   Public License, v. 2.0. The file is unchanged; its source code is available at
-   https://github.com/Vanilagy/mediabunny and the licence at https://mozilla.org/MPL/2.0/
+   Public License, v. 2.0. The files are unchanged; their source code is available at
+   https://github.com/Vanilagy/mediabunny and https://github.com/Vanilagy/turbores
+   and the licence at https://mozilla.org/MPL/2.0/
 
 4. Fonts Chakra Petch and Barlow (fonts/*.woff2).
    SIL Open Font License 1.1: see fonts/OFL-ChakraPetch.txt and fonts/OFL-Barlow.txt.

@@ -43,6 +43,9 @@ self.onmessage = async e => {
   try {
     if (m.type === 'init') {
       self.__sri = m.sri || null;
+      // The model reads pictures through the graphics chip, also when it calculates on the processor. iPhones before iOS 17 do not
+      // allow that in a background thread: the model then finds nobody, without saying why.
+      { let g = null; try { g = new OffscreenCanvas(1, 1).getContext('webgl2'); } catch (e) {} if (!g) throw new Error('no graphics in background'); const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
       const t0 = performance.now();
       const fs = await FilesetResolver.forVisionTasks(m.base);
       const buf = await modelBytes(m.base, m.level);

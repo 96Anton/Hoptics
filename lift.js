@@ -861,10 +861,11 @@
       $('lErr').textContent = 'Reading the video…';
       await C.probeVideo(file);
       const src = await C.AirVideo.VideoSource.open(file);
-      if (!(await src.supported())) throw new Error('This browser cannot read this video format. Export it as H.264 MP4 or open Hoptics in Chrome or Safari.');
       if (src.fps < 24) throw new Error(`This video is ${Math.round(src.fps)} fps. Lifts need at least 25 fps (30 or 60 is best).`);
+      await src.ready(); // reads the first picture for real, the quickest way this browser can
+      const play = await C.AirVideo.playable(src, p => { $('lErr').textContent = `Making a copy to watch here… ${Math.round(p * 100)}%`; });
       const sc = Math.min(1, 1280 / Math.max(src.width, src.height));
-      Object.assign(ST, {file, src, W: Math.round(src.width * sc), H: Math.round(src.height * sc), R: null, bar: null, ends: null, athlete: null, plateR: null, pickPerson: false});
+      Object.assign(ST, {file, play, src, W: Math.round(src.width * sc), H: Math.round(src.height * sc), R: null, bar: null, ends: null, athlete: null, plateR: null, pickPerson: false});
       const dur = src.duration; $('lT0').max = $('lT1').max = dur.toFixed(2); $('lT0').value = 0; $('lT1').value = Math.min(dur, MAX_S).toFixed(2);
       trimText(); $('lErr').textContent = '';
       $('lMarkH').textContent = ST.view !== 'front' ? 'Mark the end of the bar' : 'Mark both ends of the bar';
@@ -1336,8 +1337,9 @@
   <p class="small" id="lShareMsg" role="status" style="margin:0"></p>` : ''}`;
     sub('lRes'); C.show('lift');
     $('lNew').addEventListener('click', () => { beatStop(); $('lVid').pause(); home(); });
-    const v = $('lVid'); v.src = URL.createObjectURL(ST.file); v.playbackRate = ST.rate;
-    v.addEventListener('loadeddata', () => { seek(R.series[0].t); sizeHud(); });
+    const v = $('lVid'); v.src = URL.createObjectURL(ST.play || ST.file); v.playbackRate = ST.rate;
+    v.addEventListener('loadedmetadata', () => { seek(R.series[0].t); sizeHud(); }); // iPhones send nothing later than this until the video is played
+    v.addEventListener('loadeddata', () => drawHud(), {once: true});
     $('lPlay').addEventListener('click', () => { if (v.paused) { if (v.currentTime >= R.series[R.series.length - 1].t - 0.02) v.currentTime = R.series[0].t; v.play().catch(() => {}); } else v.pause(); });
     v.addEventListener('play', () => { $('lPlay').textContent = '❚❚ Pause'; loop(); }); v.addEventListener('pause', () => { $('lPlay').textContent = '▶ Play'; drawHud(); });
     for (const b of document.querySelectorAll('[data-lr]')) { b.setAttribute('aria-pressed', +b.dataset.lr === ST.rate); b.addEventListener('click', () => { ST.rate = +b.dataset.lr; v.playbackRate = ST.rate; for (const c of document.querySelectorAll('[data-lr]')) c.setAttribute('aria-pressed', +c.dataset.lr === ST.rate); }); }

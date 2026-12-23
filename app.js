@@ -7,7 +7,7 @@ const START_LINK = /^#b=/.test(location.hash); // opened from a battle link (the
   const bad = Object.keys(need).filter(k => !self[k]).map(k => need[k]);
   if (bad.length) { const b = document.createElement('div'); b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:99;background:#3a0d18;color:#fff;padding:14px;font:16px sans-serif';
     b.textContent = `Hoptics stopped: ${bad.join(', ')} failed the safety check (the file does not match the tested version) or did not load. Reload the page; if it keeps happening, the app has been changed and should not be used.`; document.body.prepend(b); throw new Error('files failed: ' + bad.join(', ')); } }
-const SRI = self.__SRI = /*SRI*/{"witness.js":"sha384-Q5iAQ3r0ur+x16JRClPufv82q9iaOCfm9fGa18Qb73as3vcfLSvtrhBltoWluBBB","sig.js":"sha384-duDt3wXs0f6lJjYGw3Z+9lZ6HfQzG979+HgAcZznrXpbELod9qnLmH+U5Z268N1N","lab.js":"sha384-pfPGLA1TySMb4nY2CUMEIVjdJ1fYJ5xgg37tpMMtg5D/qwss8lO0vS6bfDJy04Ro","stage3d.js":"sha384-9KLUgwV1HaUi+Ft4jEV1trZ2OVTnHJSLiWUMFwhD+oHHCEG/hCs6ESbFbNeusrMn","moves.js":"sha384-9xf+hkYC4563IXyrSfy4/7UpQjCCmdLEXOPRrWkNJFry2S27jqGTuY5rzTJwT8S6","lib/three.min.js":"sha384-dmE0ocq0txMeQMpWspwZ7ZNDVPnRehWsEvxMU8p2m02e3t6sVO8GquDhyFAiY6j8","extras.js":"sha384-FU41ySyWokv4A18NQReSCPF40wtm+nJu3tHkK02IGh9z9whpxzVZGBKx+q6bsKSO","rangework.js":"sha384-MGd3a9j76BeAkQ1l4hzY5r8jEs1nxGbqEjfho4viOpy/T0Oi0QXWWYL9mo6OXxET","photo.js":"sha384-VPbqIVpL/FyFt3PxQX3ve1/DtRPJVuhzzAjKZYKT8h3RO+bHaoT8pWBY/d55cR1Y","lift.js":"sha384-BISVShacLVu/ryQkBarQjm7U788HwqA7d67Bv0yU8kQMReOMUCOH+2vyfLgmvugN","engine.js":"sha384-2bOelTnkf3yhdGt/u/en130wtWxRZzoPOXu7FXShO1hSoDE6IkJWJ0yMsSVsmK9G","engine3d.js":"sha384-t3CzDmyE+Wp5jLmXuC0bB01BVrfkBTonmEt+bxtiwto1SOhxOaiigmYZtyYCdgQ5","video.js":"sha384-/eXUzaTyt7sQiuap9kB5d+Jd+iYjU+HPF8Gnf6A2Vxatd4bxWc3VhEE1A8As4RF+","scene.js":"sha384-F6U8z2adnPE2UuvZEogC2tDvJOjPhvP5DHz28gCtfUH8gA+ANOUgx9TPL9SijQhT","tracker.js":"sha384-SRbdgHFhWgtq7p7LRGWK+pd+p4X/or3BFZooLfAkOBX1+YMCTw+f/nekDFUe+W2g","consistency.js":"sha384-egsyfi324RPc7oJC2xi3e51gY5mVMf8xEu1Vu0sw9+VqjDGv4YAR/gk9rUb5mEBp","insights.js":"sha384-W+uzHBKbTgMGxCvX90wAQjrytwFww7j/zS//TRHRDPiFWe+Md8fULXrsBU2rpSAG","posework.js":"sha384-6Qcf2OIxWKRQGbTK6fPwPSXcCW/baxDn/JNN8LrFIchWCaCEtM4fjdhIlVtxVZCZ","probework.js":"sha384-Lj8KCOGQvdIkO4iQ5UJlm9IRJnKcS0Yczc+LblJIAaWWiBYp+vlDfgJW15vhQCt7","lib/mediabunny.min.js":"sha384-SEF8MimGKMKovEV20DE+ckATffpoq8mXBJjyUnk59WDyoLKPyHvMeAj8edRsJ0W9","mpt/vision_bundle.js":"sha384-y7ix6KszRf4y/2HhwHSvStGbargoLilxhSjeZAsTLo9MMWPS4dBNHOAWlOqqoxJr","mpt/vision_wasm_internal.js":"sha384-1htDoe0DSURKIKXZUzvs/M0J1waXG5mPy6xzjnWy/ePkBOGAzG1WL5oRnc1Mvxmt","mpt/vision_wasm_internal.wasm":"sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi","beat.js":"sha384-LHiqgZIDASbmVTj5fM52MEryVFRM5hS5p54jLtmmmvppyGkPYRualAZz1f5zbLEF","sample-line.js":"sha384-KIaLgmc/MA8Xp8nfB5MNWygdUqLNYhsCQTngJ+ae9pgZeNxNrIrVBbr6LTPIEcFf","beatkit.js":"sha384-OtKf3hBmMyhsMImovC9BxW/w+eEBA/u8zOHfU+xWA82xqt6Dd6rNK5TMpk7cOvIB","characters.js":"sha384-KwkcB+LX1ym7BTQzoxqzroTTPnnYDxUt5h05MG+Wc/CYGZkbZt1bbV65CXPXFyJu","mpt/pose_full.bin":"sha384-TnmKzKfh4Xj5j84nUfA/LcKXEuKq42dsmooUVR0Qa883BAvbhqAyQeqi5rkzaodx","mpt/pose_heavy.bin":"sha384-X4KBAEMyK3OGUpPWJbha6IzWAbi/D7xOpSLJF+cR8o5i1WHeZwg+D28U6/gJzd3C"}/*SRI*/; // file fingerprints, filled in at build time
+const SRI = self.__SRI = /*SRI*/{"witness.js":"sha384-Q5iAQ3r0ur+x16JRClPufv82q9iaOCfm9fGa18Qb73as3vcfLSvtrhBltoWluBBB","sig.js":"sha384-duDt3wXs0f6lJjYGw3Z+9lZ6HfQzG979+HgAcZznrXpbELod9qnLmH+U5Z268N1N","lab.js":"sha384-pfPGLA1TySMb4nY2CUMEIVjdJ1fYJ5xgg37tpMMtg5D/qwss8lO0vS6bfDJy04Ro","stage3d.js":"sha384-9KLUgwV1HaUi+Ft4jEV1trZ2OVTnHJSLiWUMFwhD+oHHCEG/hCs6ESbFbNeusrMn","moves.js":"sha384-9xf+hkYC4563IXyrSfy4/7UpQjCCmdLEXOPRrWkNJFry2S27jqGTuY5rzTJwT8S6","lib/three.min.js":"sha384-dmE0ocq0txMeQMpWspwZ7ZNDVPnRehWsEvxMU8p2m02e3t6sVO8GquDhyFAiY6j8","extras.js":"sha384-FU41ySyWokv4A18NQReSCPF40wtm+nJu3tHkK02IGh9z9whpxzVZGBKx+q6bsKSO","rangework.js":"sha384-MGd3a9j76BeAkQ1l4hzY5r8jEs1nxGbqEjfho4viOpy/T0Oi0QXWWYL9mo6OXxET","photo.js":"sha384-VPbqIVpL/FyFt3PxQX3ve1/DtRPJVuhzzAjKZYKT8h3RO+bHaoT8pWBY/d55cR1Y","lift.js":"sha384-8HlodA4DBiTgepwhso4rJk6mZj67xDQ7tVO/mLr7MNP9r6xNObbAC93ef4AhA7HM","engine.js":"sha384-2bOelTnkf3yhdGt/u/en130wtWxRZzoPOXu7FXShO1hSoDE6IkJWJ0yMsSVsmK9G","engine3d.js":"sha384-t3CzDmyE+Wp5jLmXuC0bB01BVrfkBTonmEt+bxtiwto1SOhxOaiigmYZtyYCdgQ5","video.js":"sha384-XdJqd8yKyBJ6rW7xRPQSE/BB3nK4YSdBko/5wOPExc25RrKBj6+dg2GZv7him4vV","scene.js":"sha384-F6U8z2adnPE2UuvZEogC2tDvJOjPhvP5DHz28gCtfUH8gA+ANOUgx9TPL9SijQhT","tracker.js":"sha384-SRbdgHFhWgtq7p7LRGWK+pd+p4X/or3BFZooLfAkOBX1+YMCTw+f/nekDFUe+W2g","consistency.js":"sha384-egsyfi324RPc7oJC2xi3e51gY5mVMf8xEu1Vu0sw9+VqjDGv4YAR/gk9rUb5mEBp","insights.js":"sha384-W+uzHBKbTgMGxCvX90wAQjrytwFww7j/zS//TRHRDPiFWe+Md8fULXrsBU2rpSAG","posework.js":"sha384-8HuiaGqc1Ajwi0t7MBitzzxv6/AJFXfdAKGpnaOrTtftlrjlhKyknPZ+RYmYo1ma","probework.js":"sha384-Lj8KCOGQvdIkO4iQ5UJlm9IRJnKcS0Yczc+LblJIAaWWiBYp+vlDfgJW15vhQCt7","lib/mediabunny.min.js":"sha384-SEF8MimGKMKovEV20DE+ckATffpoq8mXBJjyUnk59WDyoLKPyHvMeAj8edRsJ0W9","mpt/vision_bundle.js":"sha384-y7ix6KszRf4y/2HhwHSvStGbargoLilxhSjeZAsTLo9MMWPS4dBNHOAWlOqqoxJr","mpt/vision_wasm_internal.js":"sha384-1htDoe0DSURKIKXZUzvs/M0J1waXG5mPy6xzjnWy/ePkBOGAzG1WL5oRnc1Mvxmt","mpt/vision_wasm_internal.wasm":"sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi","beat.js":"sha384-LHiqgZIDASbmVTj5fM52MEryVFRM5hS5p54jLtmmmvppyGkPYRualAZz1f5zbLEF","sample-line.js":"sha384-KIaLgmc/MA8Xp8nfB5MNWygdUqLNYhsCQTngJ+ae9pgZeNxNrIrVBbr6LTPIEcFf","beatkit.js":"sha384-OtKf3hBmMyhsMImovC9BxW/w+eEBA/u8zOHfU+xWA82xqt6Dd6rNK5TMpk7cOvIB","characters.js":"sha384-KwkcB+LX1ym7BTQzoxqzroTTPnnYDxUt5h05MG+Wc/CYGZkbZt1bbV65CXPXFyJu","mpt/pose_full.bin":"sha384-TnmKzKfh4Xj5j84nUfA/LcKXEuKq42dsmooUVR0Qa883BAvbhqAyQeqi5rkzaodx","mpt/pose_heavy.bin":"sha384-X4KBAEMyK3OGUpPWJbha6IzWAbi/D7xOpSLJF+cR8o5i1WHeZwg+D28U6/gJzd3C","lib/mediabunny-prores.min.js":"sha384-eteMVpJK3cCMPdBBaJ2j8R8XojWGSdFeuEeg+jBWzX9EioTYgpzVTtoUdioXj4M3"}/*SRI*/; // file fingerprints, filled in at build time
 const S = {file: null, play: null, src: null, scan: null, clips: [], W: 0, H: 0, model: 1, speed: 'bal', pose: null, cancel: false, results: [], sel: 0, selMove: -1, prev: null, compareNext: false, rate: 0.25};
 const SCREENS = ['load', 'prep', 'clips', 'proc', 'res', 'spot', 'battle', 'data', 'how', 'explore', 'lift', 'legal', 'lab'];
 const show = id => { for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); if (typeof menuSync === 'function') menuSync(id); if (id !== 'load' && id !== 'lift') stepIn(); };
@@ -117,7 +117,7 @@ const PW = window.__PW = {worker: null, ready: null, delegate: null, level: 1, s
       }
       const sp = PW.spawn(pref, level); await sp.ready; PW.worker = sp.w; PW.delegate = pref; PW.calls = 0;
       return true;
-    } catch (e) { console.warn('Pose worker unavailable:', e.message); if (/safety check/.test(e.message)) PW.badFile = true; PW.failed = true; PW.stop(); return false; }
+    } catch (e) { console.warn('Pose worker unavailable:', e.message); if (/safety check/.test(e.message)) PW.badFile = true; if (/no graphics/.test(e.message)) PW.old = true; PW.failed = true; PW.stop(); return false; }
   },
   stop() { if (PW.worker) PW.worker.terminate(); PW.worker = null; for (const p of PW.pending.values()) { clearTimeout(p.to); p.res(null); } PW.pending.clear(); },
   async detect(canvas, fresh) {
@@ -138,7 +138,7 @@ function loadPose() {
   if (posePromise) return posePromise;
   posePromise = (async () => {
     if (await PW.start(S.model || 1)) { S.pose = {worker: true}; return S.pose; }
-    throw new Error(PW.badFile ? 'A file of the app failed its safety check (it does not match the version that was tested), so the tracker was not started. Reload the page; if it keeps happening, the app has been changed and should not be used.' : PW.failed ? 'The tracking engine could not start in this browser. Hoptics needs a recent Chrome, Edge, Safari or Firefox with background workers and WebAssembly allowed.' : 'The tracking engine is not ready yet.');
+    throw new Error(PW.badFile ? 'A file of the app failed its safety check (it does not match the version that was tested), so the tracker was not started. Reload the page; if it keeps happening, the app has been changed and should not be used.' : PW.old ? 'This browser is too old for the body tracking, so no video can be measured here. Update it (on iPhone: iOS 17 or newer), or use a recent Chrome, Edge, Safari or Firefox with graphics acceleration on.' : PW.failed ? 'The tracking engine could not start in this browser. Hoptics needs a recent Chrome, Edge, Safari or Firefox with background workers and WebAssembly allowed.' : 'The tracking engine is not ready yet.');
   })().catch(err => { posePromise = null; throw err; });
   return posePromise;
 }
@@ -204,10 +204,8 @@ function stage(id, state, text, frac) {
   li.className = state; if (text != null) $('stt_' + id).textContent = text;
   const b = $('stb_' + id); if (frac != null) { b.classList.remove('hidden'); b.firstChild.style.width = (frac * 100).toFixed(1) + '%'; } else if (state === 'done') b.classList.add('hidden');
 }
-function canPlay(url) {
-  return new Promise(res => { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; let done = false; const fin = ok => { if (!done) { done = true; res(ok); } };
-    v.onloadeddata = () => fin(v.videoWidth > 0); v.onerror = () => fin(false); setTimeout(() => fin(false), 8000); v.src = url; });
-}
+// A 30 fps video has too few pictures of a landing or a flip. Says how to get 60 on a phone, and why a slo-mo clip can arrive as 30.
+const SLOW_FPS = f => `This video is ${Math.round(f)} fps. Hoptics needs at least 60 fps so landings and flips are not lost between frames. On iPhone: Settings > Camera > Record Video > 1080p at 60 fps. A Slo-mo clip picked from Photos arrives as a slowed-down 30 fps copy, so film in Video mode instead.`;
 $('file').addEventListener('change', e => e.target.files[0] && prepare(e.target.files[0]));
 $('sampleBtn').addEventListener('click', instantSample);
 // Opens a finished result for the sample clip in about a second: its athlete was tracked ahead of time, so there is
@@ -243,13 +241,11 @@ async function prepare(file) {
     stage('read', 'run', file.name);
     await probeVideo(file);
     let src = await AirVideo.VideoSource.open(file);
-    if (src.fps < 50) throw new Error(`This video is ${Math.round(src.fps)} fps. Hoptics needs at least 60 fps so landings and flips are not lost between frames.`);
-    const url = URL.createObjectURL(file);
-    const decodable = await src.supported(), playable = await canPlay(url);
-    stage('read', 'done', `${src.width}×${src.height}, ${Math.round(src.fps)} fps, ${src.duration.toFixed(1)} s, ${src.codec.split('.')[0].toUpperCase()}`);
-    S.play = file;
-    if (!decodable || !playable) throw new Error(`This browser cannot play this video format (${src.codec.split('.')[0].toUpperCase()}). Export it as H.264 MP4 (on iPhone: Settings > Camera > Formats > Most Compatible) or open Hoptics in Chrome or Safari.`);
-    URL.revokeObjectURL(url);
+    if (src.fps < 50) throw new Error(SLOW_FPS(src.fps));
+    stage('read', 'run', `${src.width}×${src.height}, ${Math.round(src.fps)} fps, ${src.format}`);
+    const way = await src.ready(); // reads the first picture for real, the quickest way this browser can
+    S.play = await AirVideo.playable(src, p => stage('read', 'run', `Making a copy to watch here… ${Math.round(p * 100)}%`, p));
+    stage('read', 'done', `${src.width}×${src.height}, ${Math.round(src.fps)} fps, ${src.duration.toFixed(1)} s, ${src.format}${way === 'player' ? '. This browser reads it picture by picture, so it takes longer; the numbers are the same.' : ''}`);
     S.src = src;
     // Track at native resolution up to 4K: small athletes in wide shots need every pixel.
     const sc = Math.min(1, 3840 / Math.max(src.width, src.height));
@@ -2047,9 +2043,9 @@ async function spotLoad(src) {
 }
 $('spotFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f);
-  if (f.type.startsWith('video/')) {
+  if (/^video\//.test(f.type) || (!f.type && /\.(mov|mp4|m4v|webm)$/i.test(f.name))) {
     const v = SP.vid = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = url;
-    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('This video could not be opened here.')); }).catch(err => { $('spotMsg').textContent = err.message; });
+    try { await AirVideo.wake(v); } catch (err) { $('spotMsg').textContent = err.message; return; }
     $('spotTime').max = v.duration || 0; $('spotTime').value = 0; $('spotTimeRow').classList.remove('hidden');
     await new Promise(r => { v.onseeked = r; v.currentTime = Math.min(0.1, v.duration || 0); });
     spotLoad(v);
@@ -2405,8 +2401,8 @@ function stillFor(R) {
   else {
     v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
     v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; v.setAttribute('aria-hidden', 'true'); document.body.appendChild(v);
-    v.addEventListener('loadeddata', run, {once: true}); v.addEventListener('error', () => { R._stillLoading = false; v.remove(); }, {once: true});
     v.src = vid2.currentSrc || vid2.src;
+    AirVideo.wake(v).then(run, () => { R._stillLoading = false; v.remove(); });
   }
   return null;
 }
